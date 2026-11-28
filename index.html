@@ -22,14 +22,14 @@
 
     body {
       margin: 0;
-      padding: 14px 14px 32px;
+      padding: 14px 14px 36px;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       background: var(--bg);
       color: var(--text);
     }
 
     .app {
-      max-width: 460px;
+      max-width: 470px;
       margin: 0 auto;
     }
 
@@ -88,8 +88,8 @@
 
     .tabs {
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 6px;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 5px;
       margin-bottom: 14px;
     }
 
@@ -97,9 +97,9 @@
       background: var(--card);
       color: var(--muted);
       border: 1px solid rgba(255,255,255,0.08);
-      border-radius: 12px;
-      padding: 9px 6px;
-      font-size: 12.5px;
+      border-radius: 11px;
+      padding: 8px 4px;
+      font-size: 11.5px;
       font-weight: 700;
       cursor: pointer;
     }
@@ -138,6 +138,7 @@
     .muted {
       color: var(--muted);
       font-size: 13px;
+      line-height: 1.45;
     }
 
     .wheel-box {
@@ -257,7 +258,8 @@
       margin-bottom: 10px;
     }
 
-    input[type="number"] {
+    input[type="number"],
+    input[type="text"] {
       flex: 1;
       background: var(--card-2);
       color: var(--text);
@@ -274,7 +276,42 @@
       gap: 8px;
     }
 
-    /* Модальное окно ивента при открытии */
+    .filters {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .filter-btn {
+      background: var(--card-2);
+      color: var(--muted);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 10px;
+      padding: 8px 6px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .filter-btn.active {
+      background: var(--accent);
+      color: #fff;
+      border-color: transparent;
+    }
+
+    .log-item {
+      font-size: 12.5px;
+      background: var(--card-2);
+      border-radius: 10px;
+      padding: 8px 10px;
+      margin-bottom: 6px;
+    }
+
+    .log-item:last-child {
+      margin-bottom: 0;
+    }
+
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -338,6 +375,7 @@
       <button class="tab-btn" data-tab="shop">🛒 Магазин</button>
       <button class="tab-btn" data-tab="robux">💎 Robux</button>
       <button class="tab-btn" data-tab="games">🎮 Игры</button>
+      <button class="tab-btn" data-tab="gifts">🎁 Gift Hub</button>
     </div>
 
     <!-- ВКЛАДКА 1: КОЛЕСО -->
@@ -414,6 +452,39 @@
         <button id="openBoxBtn" class="btn-primary" type="button">Открыть коробку удачи</button>
       </div>
     </div>
+
+    <!-- ВКЛАДКА 5: GIFT HUB -->
+    <div id="tab-gifts" class="section">
+      <div class="card">
+        <div class="card-title">
+          <span>🎁 Gift Hub — Подарки</span>
+          <span id="giftCount" class="muted"></span>
+        </div>
+        <div class="muted" style="margin-bottom:10px;">
+          Обменивай баксы ПС на призы и статусы. Выручка с покупок идёт администратору.
+        </div>
+        <div class="filters">
+          <button class="filter-btn active" data-cat="all" type="button">Все</button>
+          <button class="filter-btn" data-cat="digital" type="button">Цифровые</button>
+          <button class="filter-btn" data-cat="squad" type="button">Сквад-призы</button>
+        </div>
+        <div id="giftsContainer"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">🎟 Активация подарочного кода</div>
+        <div class="input-row">
+          <input id="promoInput" type="text" placeholder="Введи код (например, PUPSI2026)" />
+          <button id="promoBtn" class="btn-buy" type="button">Применить</button>
+        </div>
+        <div class="muted">Коды выдаёт администратор во время ивентов и раздач.</div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">📜 Последние заявки на подарки</div>
+        <div id="claimsLog" class="muted">Заявок пока нет.</div>
+      </div>
+    </div>
   </div>
 
   <!-- МОДАЛЬНОЕ ОКНО ИВЕНТА -->
@@ -425,7 +496,7 @@
         <li>Смена <code>/work</code> — <b>+15 очков</b></li>
         <li>Налоговый взнос <code>/taxpay</code> — <b>+20 очков</b></li>
         <li>Перевод <code>/pay</code> — <b>+10 очков</b></li>
-        <li>Квест <code>/quest</code> — <b>+25 очков</b></li>
+        <li>Квест <code>/quest</code> (до 5 заданий за 24ч) — <b>+25 очков</b></li>
         <li>Колесо или мини-игры — <b>+15 очков</b></li>
       </ul>
       <button id="closeEventModal" class="btn-primary" type="button">Погнали!</button>
@@ -475,8 +546,7 @@
       { id: "good_gold_badge", title: "Золотой знак Пупсика", sub: "Редкий значок отличия", price: 5000 }
     ];
 
-    const shopList = document.getElementById("shopList");
-    shopList.innerHTML = SHOP_ITEMS.map(
+    document.getElementById("shopList").innerHTML = SHOP_ITEMS.map(
       (item) => `
         <div class="list-row">
           <div>
@@ -559,6 +629,113 @@
       const bet = getGameBet();
       if (bet) sendPayload({ action: "minigame_box", bet });
     });
+
+    // Gift Hub
+    const GIFTS = [
+      {
+        id: "gift_robux_40",
+        cat: "digital",
+        title: "40 Robux (код / подарочная выдача)",
+        desc: "Выдаётся админом после проверки заявки",
+        price: 8500
+      },
+      {
+        id: "gift_boost_pack",
+        cat: "digital",
+        title: "Набор бустов + 2 спина колеса",
+        desc: "Дополнительные шансы в колесе и мини-играх",
+        price: 2200
+      },
+      {
+        id: "gift_vip_pass",
+        cat: "squad",
+        title: "VIP-пропуск Пупси Сквада",
+        desc: "Особый статус и значок в профиле",
+        price: 4500
+      },
+      {
+        id: "gift_custom_title",
+        cat: "squad",
+        title: "Личный титул на выбор",
+        desc: "Админ выдаст кастомный титул в профиле",
+        price: 6000
+      },
+      {
+        id: "gift_mystery_box",
+        cat: "digital",
+        title: "Мега-коробка подарков",
+        desc: "Случайный крупный бонус или редкий приз",
+        price: 3200
+      }
+    ];
+
+    let activeCategory = "all";
+    const claimsHistory = [];
+
+    function renderClaimsLog() {
+      const box = document.getElementById("claimsLog");
+      if (!claimsHistory.length) {
+        box.innerHTML = '<div class="muted">Заявок пока нет.</div>';
+        return;
+      }
+      box.innerHTML = claimsHistory
+        .slice(0, 6)
+        .map((c) => `<div class="log-item">🎁 <b>${c.title}</b> — <span>${c.price} ПС</span></div>`)
+        .join("");
+    }
+
+    function renderGifts() {
+      const list = GIFTS.filter((g) => activeCategory === "all" || g.cat === activeCategory);
+      document.getElementById("giftCount").textContent = `${list.length} шт.`;
+      document.getElementById("giftsContainer").innerHTML = list
+        .map(
+          (g) => `
+            <div class="list-row">
+              <div>
+                <div class="item-name">${g.title}</div>
+                <div class="item-sub">${g.desc}</div>
+              </div>
+              <button class="btn-buy" type="button" onclick="claimGift('${g.id}')">${g.price} ПС</button>
+            </div>
+          `
+        )
+        .join("");
+    }
+
+    window.claimGift = function (giftId) {
+      const gift = GIFTS.find((g) => g.id === giftId);
+      if (!gift) return;
+      claimsHistory.unshift({ title: gift.title, price: gift.price });
+      renderClaimsLog();
+      sendPayload({
+        action: "claim_gift",
+        gift_id: gift.id,
+        gift_title: gift.title,
+        price: gift.price
+      });
+    };
+
+    document.querySelectorAll(".filter-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".filter-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        activeCategory = btn.dataset.cat;
+        renderGifts();
+      });
+    });
+
+    document.getElementById("promoBtn").addEventListener("click", () => {
+      const code = document.getElementById("promoInput").value.trim();
+      if (!code) {
+        alert("Введи промокод");
+        return;
+      }
+      sendPayload({ action: "redeem_promo", code });
+      document.getElementById("promoInput").value = "";
+    });
+
+    renderGifts();
+    renderClaimsLog();
 
     // Колесо фортуны + звук + шансы
     const SECTORS = [
