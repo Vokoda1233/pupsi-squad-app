@@ -1,131 +1,729 @@
-<!DOCTYPE html>
-<html lang="ru">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Пупси Сквад — Mini App</title>
-  <script src="https://telegram.org/js/telegram-web-app.js"></script>
-  <style>
-    :root {
-      --bg: #0f1117;
-      --card: #181b24;
-      --accent: #7c5cff;
-      --accent-2: #00d4aa;
-      --text: #f3f5f8;
-      --muted: #9aa2b1;
-      --border: rgba(255, 255, 255, 0.08);
-    }
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      padding: 16px;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-    }
-    .header {
-      background: linear-gradient(135deg, rgba(124, 92, 255, 0.25), rgba(0, 212, 170, 0.12));
-      border: 1px solid var(--border);
-      border-radius: 18px;
-      padding: 16px;
-      margin-bottom: 14px;
-    }
-    .badge {
-      display: inline-block;
-      font-size: 12px;
-      padding: 4px 10px;
-      border-radius: 999px;
-      background: rgba(124, 92, 255, 0.25);
-      color: #c8baff;
-      margin-bottom: 8px;
-    }
-    h1 { margin: 0 0 6px; font-size: 20px; }
-    .sub { margin: 0; color: var(--muted); font-size: 13px; }
-    .grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-      margin-bottom: 14px;
-    }
-    .card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 14px;
-    }
-    .label { color: var(--muted); font-size: 12px; margin-bottom: 6px; }
-    .val { font-size: 18px; font-weight: 700; }
-    .actions { display: flex; flex-direction: column; gap: 10px; }
-    button {
-      width: 100%;
-      border: 0;
-      border-radius: 14px;
-      padding: 14px 16px;
-      font-size: 15px;
-      font-weight: 600;
-      cursor: pointer;
-      color: #fff;
-      background: var(--accent);
-    }
-    button.secondary {
-      background: #232836;
-      border: 1px solid var(--border);
-    }
-    button.teal {
-      background: #0b8f74;
-    }
-    .note {
-      margin-top: 14px;
-      font-size: 12px;
-      color: var(--muted);
-      line-height: 1.45;
-    }
-  </style>
-</head>
-<body>
-  <div class="header">
-    <div class="badge">ГОСУДАРСТВО ПУПСИКИ СКВАДА</div>
-    <h1 id="userTitle">Игрок сквада</h1>
-    <p class="sub" id="userHandle">Валюта: баксы ПС • Уровни работы 1–500</p>
-  </div>
+import asyncio
+import json
+import os
+import random
+import time
+from aiogram import Bot, Dispatcher, F
+from aiogram.exceptions import TelegramForbiddenError, TelegramRetryAfter
+from aiogram.filters import Command
+from aiogram.types import (
+    InlineKeyboardButton,
+    InlineKeyboardMarkup,
+    KeyboardButton,
+    Message,
+    ReplyKeyboardMarkup,
+    WebAppInfo,
+)
 
-  <div class="grid">
-    <div class="card">
-      <div class="label">Экономика</div>
-      <div class="val">1–500 ур.</div>
-    </div>
-    <div class="card">
-      <div class="label">Снаряжение</div>
-      <div class="val">Тиры 1–5</div>
-    </div>
-  </div>
+BOT_TOKEN = os.getenv("BOT_TOKEN", "9180008546:AAGpVx46IlXLE0i9G4GSgVYTwV30-Op7S1U")
+WEBAPP_URL = "https://vokoda1233.github.io/pupsi-squad-app/"
+BALANCES_FILE = "balances.json"
+AUCTION_FILE = "auction.json"
 
-  <div class="actions">
-    <button class="teal" onclick="sendAction({ action: 'work' })">💼 Отработать смену (/work)</button>
-    <button onclick="sendAction({ action: 'levelup', steps: 1 })">⬆️ Прокачать уровень +1 (/levelup)</button>
-    <button class="secondary" onclick="sendAction({ action: 'buygear' })">🛡 Улучшить снаряжение (/buygear)</button>
-  </div>
+ADMIN_IDS = {1193453604}
 
-  <p class="note">
-    Нажатие кнопки отправляет команду в бот через Telegram WebApp и выводит результат в чат.
-  </p>
+MAX_WORK_LEVEL = 500
+MAX_GEAR_TIER = 5
+BASE_WORK_COOLDOWN = 3600
+DAILY_COOLDOWN = 86400
+PRESPAY_COOLDOWN = 43200
 
-  <script>
-    const tg = window.Telegram.WebApp;
-    tg.expand();
+GEAR_TIERS = {
+    1: {"name": "Ржавый набор", "bonus": 1.00, "cooldown_reduction": 0, "cost": 0},
+    2: {"name": "Рабочий комплект", "bonus": 1.25, "cooldown_reduction": 300, "cost": 500},
+    3: {"name": "Усиленная экипа", "bonus": 1.55, "cooldown_reduction": 600, "cost": 1500},
+    4: {"name": "Сквад-профи", "bonus": 1.90, "cooldown_reduction": 900, "cost": 4000},
+    5: {"name": "Президентский сет", "bonus": 2.35, "cooldown_reduction": 1200, "cost": 10000},
+}
 
-    const user = tg.initDataUnsafe && tg.initDataUnsafe.user;
-    if (user) {
-      document.getElementById("userTitle").textContent =
-        [user.first_name, user.last_name].filter(Boolean).join(" ") || "Игрок";
-      document.getElementById("userHandle").textContent =
-        user.username ? `@${user.username} • баксы ПС` : `ID ${user.id} • баксы ПС`;
+ROBUX_BASE_PRICES = {
+    "robux_50": (50, 10000),
+    "robux_100": (100, 20000),
+    "robux_150": (150, 30000),
+    "robux_250": (250, 50000),
+}
+
+CATALOG_ITEMS = {
+    "perk_lvl_1": {"title": "+1 уровень работы", "price": 600, "kind": "lvl", "val": 1},
+    "perk_lvl_5": {"title": "+5 уровней работы", "price": 2700, "kind": "lvl", "val": 5},
+    "perk_gear_up": {"title": "Апгрейд снаряжения", "price": 1500, "kind": "gear", "val": 1},
+    "perk_shift_boost": {"title": "Бонус к смене", "price": 950, "kind": "shift_bonus", "val": 350},
+    "good_role_vip": {"title": "Должность «Офицер Сквада»", "price": 3500, "kind": "role", "val": "Офицер Сквада"},
+    "good_role_min": {"title": "Должность «Министр ПС»", "price": 7500, "kind": "role", "val": "Министр ПС"},
+    "good_meme_pass": {"title": "Пропуск «Свой в доску»", "price": 1200, "kind": "badge", "val": "Свой в доску"},
+    "good_gold_badge": {"title": "Золотой знак Пупсика", "price": 5000, "kind": "badge", "val": "Золотой знак Пупсика"},
+}
+
+UPDATE_TEXT = (
+    "🚨 <b>ОБНОВЛЕНИЕ ГОСУДАРСТВА ПУПСИКИ СКВАДА</b> 🚨\n\n"
+    "Запустили интерактивное <b>Mini App</b> и обновили экономику!\n\n"
+    "<b>Что добавили:</b>\n"
+    "• <b>Магазин и живой курс ПС</b> — пакеты Robux (50–250), плюшки для работы и наш товар\n"
+    "• <b>Вкладка команд</b> — быстрый справочник и копирование команд\n"
+    "• <b>Мини-игры и аукцион</b> — монетка, коробка удачи и ставки на лоты\n\n"
+    "🌐 <b>Ссылка:</b> https://vokoda1233.github.io/pupsi-squad-app/"
+)
+
+
+def make_default_user(uid: str, balance: int = 200, username: str = "", full_name: str = "") -> dict:
+    return {
+        "name": full_name or username or f"Игрок {uid}",
+        "username": username or "",
+        "balance": int(balance),
+        "work_level": 1,
+        "gear_tier": 1,
+        "role": "Гражданин",
+        "badges": [],
+        "last_work": 0,
+        "last_daily": 0,
+        "last_prespay": 0,
     }
 
-    function sendAction(obj) {
-      tg.sendData(JSON.stringify(obj));
-      tg.close();
+
+def normalize_entry(uid: str, raw_entry: object) -> dict:
+    if isinstance(raw_entry, dict):
+        base = make_default_user(
+            uid=uid,
+            balance=int(raw_entry.get("balance", 200)),
+            username=str(raw_entry.get("username") or ""),
+            full_name=str(raw_entry.get("name") or ""),
+        )
+        base["work_level"] = max(1, min(MAX_WORK_LEVEL, int(raw_entry.get("work_level", 1))))
+        base["gear_tier"] = max(1, min(MAX_GEAR_TIER, int(raw_entry.get("gear_tier", 1))))
+        base["role"] = str(raw_entry.get("role") or "Гражданин")
+        badges = raw_entry.get("badges")
+        base["badges"] = list(badges) if isinstance(badges, list) else []
+        base["last_work"] = int(raw_entry.get("last_work", 0))
+        base["last_daily"] = int(raw_entry.get("last_daily", 0))
+        base["last_prespay"] = int(raw_entry.get("last_prespay", 0))
+        return base
+
+    if isinstance(raw_entry, (int, float)):
+        return make_default_user(uid=uid, balance=int(raw_entry))
+
+    return make_default_user(uid=uid, balance=200)
+
+
+def load_db() -> dict[str, dict]:
+    if not os.path.exists(BALANCES_FILE):
+        return {}
+    try:
+        with open(BALANCES_FILE, "r", encoding="utf-8") as f:
+            data = json.load(f)
+            if not isinstance(data, dict):
+                return {}
+            raw_users = data.get("users") if isinstance(data.get("users"), dict) else data
+            return {str(k): normalize_entry(str(k), v) for k, v in raw_users.items()}
+    except Exception:
+        return {}
+
+
+def save_db(data: dict[str, dict]) -> None:
+    with open(BALANCES_FILE, "w", encoding="utf-8") as f:
+        json.dump(data, f, ensure_ascii=False, indent=2)
+
+
+def load_auction() -> dict:
+    default_auc = {
+        "lot_name": "Титул «Легенда Пупси Сквада» + Буст смены",
+        "highest_bid": 1500,
+        "leader_id": None,
+        "leader_name": "Стартовая цена",
     }
-  </script>
-</body>
-</html>
+    if not os.path.exists(AUCTION_FILE):
+        return default_auc
+    try:
+        with open(AUCTION_FILE, "r", encoding="utf-8") as f:
+            loaded = json.load(f)
+            if isinstance(loaded, dict):
+                default_auc.update(loaded)
+        return default_auc
+    except Exception:
+        return default_auc
+
+
+def save_auction(data: dict) -> None:
+    with open(AUCTION_FILE, "w", encoding="utf-8") as f:
+        json.dump(data, f, ensure_ascii=False, indent=2)
+
+
+db: dict[str, dict] = load_db()
+if db:
+    save_db(db)
+
+auction_state: dict = load_auction()
+save_auction(auction_state)
+
+
+def get_user(user_id: int, username: str | None = None, full_name: str | None = None) -> dict:
+    uid = str(user_id)
+    if uid not in db:
+        db[uid] = make_default_user(uid=uid, balance=200, username=username or "", full_name=full_name or "")
+        save_db(db)
+    else:
+        db[uid] = normalize_entry(uid, db[uid])
+        if full_name:
+            db[uid]["name"] = full_name
+        if username:
+            db[uid]["username"] = username
+    return db[uid]
+
+
+def format_duration(seconds: int) -> str:
+    seconds = max(0, int(seconds))
+    hours = seconds // 3600
+    minutes = (seconds % 3600) // 60
+    secs = seconds % 60
+    parts = []
+    if hours:
+        parts.append(f"{hours} ч")
+    if minutes:
+        parts.append(f"{minutes} мин")
+    if secs or not parts:
+        parts.append(f"{secs} сек")
+    return " ".join(parts)
+
+
+def get_tax_rate(balance: int) -> float:
+    if balance < 1000:
+        return 0.05
+    if balance < 5000:
+        return 0.08
+    if balance < 15000:
+        return 0.12
+    return 0.15
+
+
+def get_role_multiplier(role: str) -> float:
+    role_lower = (role or "").lower()
+    if "президент" in role_lower:
+        return 1.50
+    if "министр" in role_lower or "админ" in role_lower:
+        return 1.25
+    if "чиновник" in role_lower or "офицер" in role_lower:
+        return 1.15
+    return 1.00
+
+
+def get_levelup_cost(level: int) -> int:
+    return 120 + (level - 1) * 55
+
+
+def do_work(user: dict) -> str:
+    now = int(time.time())
+    tier = int(user.get("gear_tier", 1))
+    gear_info = GEAR_TIERS.get(tier, GEAR_TIERS[1])
+    cooldown = max(300, BASE_WORK_COOLDOWN - gear_info["cooldown_reduction"])
+    elapsed = now - int(user.get("last_work", 0))
+
+    if elapsed < cooldown:
+        left = cooldown - elapsed
+        return f"⏳ Смена на перезарядке! Следующая через <b>{format_duration(left)}</b>."
+
+    level = int(user.get("work_level", 1))
+    role_mult = get_role_multiplier(user.get("role", "Гражданин"))
+    level_mult = 1.0 + (level - 1) * 0.06
+    gear_mult = gear_info["bonus"]
+
+    base = random.randint(45, 95)
+    gross = max(1, int(round(base * level_mult * gear_mult * role_mult)))
+    tax_rate = get_tax_rate(int(user.get("balance", 0)))
+    tax_amount = max(1, int(round(gross * tax_rate)))
+    net = max(1, gross - tax_amount)
+
+    user["balance"] = int(user.get("balance", 0)) + net
+    user["last_work"] = now
+    save_db(db)
+
+    return (
+        f"💼 <b>Смена отработана!</b>\n"
+        f"• Выплата: <b>+{net} баксов ПС</b> (налог {int(tax_rate * 100)}%: -{tax_amount})\n"
+        f"• Баланс: <b>{user['balance']} баксов ПС</b>"
+    )
+
+
+def do_levelup(user: dict, steps: int = 1, free_steps: int = 0) -> str:
+    leveled = 0
+    spent = 0
+
+    for _ in range(max(0, free_steps)):
+        cur_level = int(user.get("work_level", 1))
+        if cur_level < MAX_WORK_LEVEL:
+            user["work_level"] = cur_level + 1
+            leveled += 1
+
+    for _ in range(max(0, steps)):
+        cur_level = int(user.get("work_level", 1))
+        if cur_level >= MAX_WORK_LEVEL:
+            break
+        cost = get_levelup_cost(cur_level)
+        if int(user.get("balance", 0)) < cost:
+            break
+        user["balance"] = int(user["balance"]) - cost
+        user["work_level"] = cur_level + 1
+        spent += cost
+        leveled += 1
+
+    if leveled == 0:
+        return f"❌ Не удалось повысить уровень (возможно, уже максимум {MAX_WORK_LEVEL} или не хватает ПС)."
+
+    save_db(db)
+    return (
+        f"⬆️ <b>Уровень работы повышен на +{leveled}!</b>\n"
+        f"• Текущий уровень: <b>{user['work_level']}/{MAX_WORK_LEVEL}</b>\n"
+        f"• Баланс: <b>{user['balance']} баксов ПС</b>"
+    )
+
+
+def do_buy_gear(user: dict, force_free: bool = False) -> str:
+    tier = int(user.get("gear_tier", 1))
+    if tier >= MAX_GEAR_TIER:
+        return f"🏆 У тебя уже максимальное снаряжение: <b>Тир {MAX_GEAR_TIER}</b>!"
+
+    next_tier = tier + 1
+    next_info = GEAR_TIERS[next_tier]
+    cost = 0 if force_free else next_info["cost"]
+    balance = int(user.get("balance", 0))
+
+    if balance < cost:
+        return f"❌ Не хватает ПС! Нужно <b>{cost}</b>, у тебя <b>{balance}</b>."
+
+    user["balance"] = balance - cost
+    user["gear_tier"] = next_tier
+    save_db(db)
+
+    return (
+        f"🛡 <b>Снаряжение улучшено до Тира {next_tier} ({next_info['name']})!</b>\n"
+        f"• Баланс: <b>{user['balance']} баксов ПС</b>"
+    )
+
+
+def format_profile(user_id: int, user: dict) -> str:
+    tier = int(user.get("gear_tier", 1))
+    gear_info = GEAR_TIERS.get(tier, GEAR_TIERS[1])
+    badges = user.get("badges") or []
+    badges_txt = ", ".join(badges) if badges else "нет"
+    return (
+        f"🪪 <b>Профиль: {user.get('name', user_id)}</b>\n"
+        f"• Баланс: <b>{user.get('balance', 0)} баксов ПС</b>\n"
+        f"• Должность: <b>{user.get('role', 'Гражданин')}</b>\n"
+        f"• Уровень работы: <b>{user.get('work_level', 1)}/{MAX_WORK_LEVEL}</b>\n"
+        f"• Снаряжение: <b>Тир {tier} ({gear_info['name']})</b>\n"
+        f"• Значки: <b>{badges_txt}</b>"
+    )
+
+
+def do_daily(user: dict) -> str:
+    now = int(time.time())
+    elapsed = now - int(user.get("last_daily", 0))
+    if elapsed < DAILY_COOLDOWN:
+        return f"🎁 Ежедневный бонус уже получен! Через <b>{format_duration(DAILY_COOLDOWN - elapsed)}</b>."
+
+    reward = random.randint(150, 350) + int(user.get("work_level", 1)) * 2
+    user["balance"] = int(user.get("balance", 0)) + reward
+    user["last_daily"] = now
+    save_db(db)
+    return f"🎁 Получено <b>+{reward} баксов ПС</b>! Баланс: <b>{user['balance']} баксов ПС</b>."
+
+
+def do_prespay(user: dict) -> str:
+    now = int(time.time())
+    elapsed = now - int(user.get("last_prespay", 0))
+    if elapsed < PRESPAY_COOLDOWN:
+        return f"🏛 Оклад уже получен! Через <b>{format_duration(PRESPAY_COOLDOWN - elapsed)}</b>."
+
+    payout = int(200 * get_role_multiplier(user.get("role", "Гражданин"))) + int(user.get("work_level", 1))
+    user["balance"] = int(user.get("balance", 0)) + payout
+    user["last_prespay"] = now
+    save_db(db)
+    return f"🏛 Начислен оклад <b>+{payout} баксов ПС</b>! Баланс: <b>{user['balance']} баксов ПС</b>."
+
+
+def format_top() -> str:
+    if not db:
+        return "🏆 База игроков пока пуста."
+    ranked = sorted(
+        db.items(),
+        key=lambda item: int(normalize_entry(item[0], item[1]).get("balance", 0)),
+        reverse=True,
+    )[:10]
+    lines = ["🏆 <b>ТОП БОГАЧЕЙ ПУПСИ СЛИВА / СКВАДА</b>\n"]
+    for idx, (uid, info) in enumerate(ranked, start=1):
+        norm = normalize_entry(uid, info)
+        lines.append(f"<b>{idx}.</b> {norm['name']} — <b>{norm['balance']} баксов ПС</b>")
+    return "\n".join(lines)
+
+
+async def broadcast_update(bot: Bot, user_ids: list[str]) -> tuple[int, int]:
+    sent = 0
+    failed = 0
+    kb = InlineKeyboardMarkup(
+        inline_keyboard=[
+            [InlineKeyboardButton(text="🚀 Открыть Mini App", web_app=WebAppInfo(url=WEBAPP_URL))]
+        ]
+    )
+    for uid in user_ids:
+        try:
+            await bot.send_message(chat_id=int(uid), text=UPDATE_TEXT, parse_mode="HTML", reply_markup=kb)
+            sent += 1
+            await asyncio.sleep(0.05)
+        except TelegramRetryAfter as e:
+            await asyncio.sleep(e.retry_after + 1)
+            try:
+                await bot.send_message(chat_id=int(uid), text=UPDATE_TEXT, parse_mode="HTML", reply_markup=kb)
+                sent += 1
+            except Exception:
+                failed += 1
+        except TelegramForbiddenError:
+            failed += 1
+        except Exception:
+            failed += 1
+    return sent, failed
+
+
+dp = Dispatcher()
+
+
+@dp.message(Command("start", "help"))
+async def cmd_start(message: Message) -> None:
+    if message.from_user:
+        get_user(message.from_user.id, message.from_user.username, message.from_user.full_name)
+    await message.answer(
+        "👋 <b>Банк Пупси Сквада запущен!</b>\n"
+        "Открой <code>/app</code> для магазина, живого курса ПС, игр и аукциона.",
+        parse_mode="HTML",
+    )
+
+
+@dp.message(Command("app"))
+async def cmd_app(message: Message) -> None:
+    if message.from_user:
+        get_user(message.from_user.id, message.from_user.username, message.from_user.full_name)
+    kb = ReplyKeyboardMarkup(
+        keyboard=[[KeyboardButton(text="🚀 Открыть Mini App Пупси Сквад", web_app=WebAppInfo(url=WEBAPP_URL))]],
+        resize_keyboard=True,
+    )
+    await message.answer("Открывай мини-приложение:", reply_markup=kb)
+
+
+@dp.message(Command("work"))
+async def cmd_work(message: Message) -> None:
+    if not message.from_user:
+        return
+    user = get_user(message.from_user.id, message.from_user.username, message.from_user.full_name)
+    await message.answer(do_work(user), parse_mode="HTML")
+
+
+@dp.message(Command("levelup"))
+async def cmd_levelup(message: Message) -> None:
+    if not message.from_user:
+        return
+    user = get_user(message.from_user.id, message.from_user.username, message.from_user.full_name)
+    parts = (message.text or "").split()
+    steps = int(parts[1]) if len(parts) > 1 and parts[1].isdigit() else 1
+    await message.answer(do_levelup(user, steps=steps), parse_mode="HTML")
+
+
+@dp.message(Command("gear"))
+async def cmd_gear(message: Message) -> None:
+    if not message.from_user:
+        return
+    user = get_user(message.from_user.id, message.from_user.username, message.from_user.full_name)
+    tier = int(user.get("gear_tier", 1))
+    info = GEAR_TIERS.get(tier, GEAR_TIERS[1])
+    await message.answer(f"🛡 Снаряжение: <b>Тир {tier} ({info['name']})</b>, бонус <b>x{info['bonus']:.2f}</b>.", parse_mode="HTML")
+
+
+@dp.message(Command("buygear"))
+async def cmd_buygear(message: Message) -> None:
+    if not message.from_user:
+        return
+    user = get_user(message.from_user.id, message.from_user.username, message.from_user.full_name)
+    await message.answer(do_buy_gear(user), parse_mode="HTML")
+
+
+@dp.message(Command("profile"))
+async def cmd_profile(message: Message) -> None:
+    if not message.from_user:
+        return
+    user = get_user(message.from_user.id, message.from_user.username, message.from_user.full_name)
+    await message.answer(format_profile(message.from_user.id, user), parse_mode="HTML")
+
+
+@dp.message(Command("prespay"))
+async def cmd_prespay(message: Message) -> None:
+    if not message.from_user:
+        return
+    user = get_user(message.from_user.id, message.from_user.username, message.from_user.full_name)
+    await message.answer(do_prespay(user), parse_mode="HTML")
+
+
+@dp.message(Command("daily"))
+async def cmd_daily(message: Message) -> None:
+    if not message.from_user:
+        return
+    user = get_user(message.from_user.id, message.from_user.username, message.from_user.full_name)
+    await message.answer(do_daily(user), parse_mode="HTML")
+
+
+@dp.message(Command("pay"))
+async def cmd_pay(message: Message) -> None:
+    if not message.from_user:
+        return
+    sender = get_user(message.from_user.id, message.from_user.username, message.from_user.full_name)
+    parts = (message.text or "").split()
+    if len(parts) < 3 or not parts[2].isdigit():
+        await message.answer("Использование: <code>/pay @username сумма</code>", parse_mode="HTML")
+        return
+    nick = parts[1].lstrip("@").lower()
+    amount = int(parts[2])
+    if amount <= 0 or int(sender.get("balance", 0)) < amount:
+        await message.answer("❌ Некорректная сумма или не хватает ПС.")
+        return
+    for uid, info in db.items():
+        norm = normalize_entry(uid, info)
+        db[uid] = norm
+        if (norm.get("username") or "").lower() == nick and uid != str(message.from_user.id):
+            sender["balance"] = int(sender["balance"]) - amount
+            norm["balance"] = int(norm.get("balance", 0)) + amount
+            save_db(db)
+            await message.answer(f"💸 Переведено <b>{amount} ПС</b> игроку <b>@{nick}</b>.", parse_mode="HTML")
+            return
+    await message.answer("❌ Получатель не найден.")
+
+
+@dp.message(Command("addbal"))
+async def cmd_addbal(message: Message) -> None:
+    if not message.from_user or message.from_user.id not in ADMIN_IDS:
+        await message.answer("⛔ Только для админа.")
+        return
+    parts = (message.text or "").split()
+    if len(parts) < 3:
+        await message.answer("Использование: <code>/addbal @username или ID сумма</code>", parse_mode="HTML")
+        return
+    raw_target = parts[1].strip()
+    try:
+        amount = int(parts[2])
+    except ValueError:
+        await message.answer("❌ Сумма должна быть числом.")
+        return
+    for uid, info in list(db.items()):
+        norm = normalize_entry(uid, info)
+        db[uid] = norm
+        if uid == raw_target or (norm.get("username") or "").lower() == raw_target.lstrip("@").lower():
+            norm["balance"] = int(norm.get("balance", 0)) + amount
+            save_db(db)
+            await message.answer(f"⚡ Баланс <b>{norm['name']}</b> изменён на <b>{amount:+d} ПС</b>. Новый баланс: <b>{norm['balance']}</b>.", parse_mode="HTML")
+            return
+    await message.answer("❌ Игрок не найден.")
+
+
+@dp.message(Command("top"))
+async def cmd_top(message: Message) -> None:
+    await message.answer(format_top(), parse_mode="HTML")
+
+
+@dp.message(Command("broadcast"))
+async def cmd_broadcast(message: Message, bot: Bot) -> None:
+    if not message.from_user or message.from_user.id not in ADMIN_IDS:
+        await message.answer("⛔ Только для админа.")
+        return
+    user_ids = list(db.keys())
+    if not user_ids:
+        await message.answer("⚠️ В базе никого нет.")
+        return
+    st = await message.answer(f"📨 Рассылка для <b>{len(user_ids)}</b> пользователей...", parse_mode="HTML")
+    sent, failed = await broadcast_update(bot, user_ids)
+    await st.edit_text(f"✅ Готово! Доставлено: <b>{sent}</b>, ошибок: <b>{failed}</b>.", parse_mode="HTML")
+
+
+@dp.message(F.web_app_data)
+async def handle_webapp_data(message: Message, bot: Bot) -> None:
+    if not message.from_user:
+        return
+    user = get_user(message.from_user.id, message.from_user.username, message.from_user.full_name)
+    try:
+        payload = json.loads(message.web_app_data.data)
+    except json.JSONDecodeError:
+        await message.answer("⚠️ Ошибка чтения данных из Mini App.")
+        return
+
+    action = payload.get("action")
+    bal = int(user.get("balance", 0))
+
+    if action == "buy_robux":
+        pack_id = str(payload.get("pack_id", ""))
+        if pack_id not in ROBUX_BASE_PRICES:
+            await message.answer("❌ Неизвестный пакет Robux.")
+            return
+        robux_cnt, base_ps = ROBUX_BASE_PRICES[pack_id]
+        rate = float(payload.get("rate", 1.0))
+        rate = max(0.85, min(1.50, rate))
+        final_price = max(100, int(round(base_ps * rate)))
+
+        if bal < final_price:
+            await message.answer(
+                f"❌ Не хватает ПС для <b>{robux_cnt} Robux</b>! Нужно <b>{final_price} ПС</b>, у тебя <b>{bal} ПС</b>.",
+                parse_mode="HTML",
+            )
+            return
+
+        user["balance"] = bal - final_price
+        save_db(db)
+
+        await message.answer(
+            f"💎 <b>Заявка на {robux_cnt} Robux создана!</b>\n"
+            f"• Списано: <b>{final_price} ПС</b> (курс {rate:.2f}x)\n"
+            f"• Остаток: <b>{user['balance']} ПС</b>\n"
+            f"Ожидай выдачи от администратора.",
+            parse_mode="HTML",
+        )
+        for admin_id in ADMIN_IDS:
+            try:
+                await bot.send_message(
+                    chat_id=admin_id,
+                    text=(
+                        f"🔔 <b>Новая заявка на Robux!</b>\n"
+                        f"• Игрок: <b>{user['name']}</b> (@{user.get('username') or 'нет'}, ID: <code>{message.from_user.id}</code>)\n"
+                        f"• Пакет: <b>{robux_cnt} Robux</b>\n"
+                        f"• Списано: <b>{final_price} ПС</b> (курс {rate:.2f}x)"
+                    ),
+                    parse_mode="HTML",
+                )
+            except Exception:
+                pass
+        return
+
+    if action == "buy_item":
+        item_id = str(payload.get("item_id", ""))
+        item = CATALOG_ITEMS.get(item_id)
+        if not item:
+            await message.answer("❌ Товар не найден.")
+            return
+        price = int(item["price"])
+        if bal < price:
+            await message.answer(f"❌ Не хватает ПС! Нужно <b>{price} ПС</b>, у тебя <b>{bal} ПС</b>.", parse_mode="HTML")
+            return
+
+        user["balance"] = bal - price
+        kind = item["kind"]
+        val = item["val"]
+
+        if kind == "lvl":
+            save_db(db)
+            res = do_levelup(user, steps=0, free_steps=int(val))
+            await message.answer(f"🛒 Куплено: <b>{item['title']}</b>!\n{res}", parse_mode="HTML")
+            return
+        if kind == "gear":
+            save_db(db)
+            res = do_buy_gear(user, force_free=True)
+            await message.answer(f"🛒 Куплено: <b>{item['title']}</b>!\n{res}", parse_mode="HTML")
+            return
+        if kind == "shift_bonus":
+            user["balance"] = int(user["balance"]) + int(val)
+            save_db(db)
+            await message.answer(
+                f"⚡ Активирован <b>{item['title']}</b>! Получено <b>+{val} ПС</b>. Баланс: <b>{user['balance']} ПС</b>.",
+                parse_mode="HTML",
+            )
+            return
+        if kind == "role":
+            user["role"] = str(val)
+            save_db(db)
+            await message.answer(
+                f"🎖 Новая должность: <b>{val}</b>! Баланс: <b>{user['balance']} ПС</b>.",
+                parse_mode="HTML",
+            )
+            return
+        if kind == "badge":
+            badges = user.get("badges") if isinstance(user.get("badges"), list) else []
+            if str(val) not in badges:
+                badges.append(str(val))
+            user["badges"] = badges
+            save_db(db)
+            await message.answer(
+                f"🏅 Получен значок <b>{val}</b>! Баланс: <b>{user['balance']} ПС</b>.",
+                parse_mode="HTML",
+            )
+            return
+
+    if action == "minigame_coinflip":
+        bet = int(payload.get("bet", 0))
+        side = "tails" if payload.get("side") == "tails" else "heads"
+        if bet < 50 or bet > 50000 or bal < bet:
+            await message.answer("❌ Некорректная ставка или не хватает ПС (лимит 50–50 000 ПС).")
+            return
+        rolled = random.choice(["heads", "tails"])
+        if rolled == side:
+            win = int(round(bet * 1.9)) - bet
+            user["balance"] = bal + win
+            save_db(db)
+            await message.answer(
+                f"🪙 <b>Победа в монетке!</b> Выпало: <b>{'Орёл' if rolled == 'heads' else 'Решка'}</b>.\n"
+                f"• Чистый выигрыш: <b>+{win} ПС</b> | Баланс: <b>{user['balance']} ПС</b>",
+                parse_mode="HTML",
+            )
+        else:
+            user["balance"] = bal - bet
+            save_db(db)
+            await message.answer(
+                f"🪙 <b>Проигрыш в монетке.</b> Выпало: <b>{'Орёл' if rolled == 'heads' else 'Решка'}</b>.\n"
+                f"• Потеряно: <b>-{bet} ПС</b> | Баланс: <b>{user['balance']} ПС</b>",
+                parse_mode="HTML",
+            )
+        return
+
+    if action == "minigame_box":
+        bet = int(payload.get("bet", 0))
+        if bet < 50 or bet > 50000 or bal < bet:
+            await message.answer("❌ Некорректная ставка или не хватает ПС (лимит 50–50 000 ПС).")
+            return
+        mult = random.choice([0.0, 0.5, 1.5, 2.5])
+        payout = int(round(bet * mult))
+        user["balance"] = bal - bet + payout
+        save_db(db)
+        await message.answer(
+            f"🎁 <b>Коробка удачи открыта!</b> Множитель: <b>x{mult}</b>.\n"
+            f"• Выплата: <b>{payout} ПС</b> | Баланс: <b>{user['balance']} ПС</b>",
+            parse_mode="HTML",
+        )
+        return
+
+    if action == "auction_bid":
+        cur_high = int(auction_state.get("highest_bid", 1500))
+        if "amount" in payload and payload["amount"] is not None:
+            new_bid = int(payload["amount"])
+        else:
+            delta = max(100, int(payload.get("delta", 500)))
+            new_bid = cur_high + delta
+
+        if new_bid <= cur_high:
+            await message.answer(f"❌ Ставка должна быть выше текущей (<b>{cur_high} ПС</b>).", parse_mode="HTML")
+            return
+        if bal < new_bid:
+            await message.answer(f"❌ Не хватает ПС для ставки <b>{new_bid} ПС</b> (баланс: <b>{bal} ПС</b>).", parse_mode="HTML")
+            return
+
+        auction_state["highest_bid"] = new_bid
+        auction_state["leader_id"] = message.from_user.id
+        auction_state["leader_name"] = user["name"]
+        save_auction(auction_state)
+        await message.answer(
+            f"🔨 <b>Новая ставка принята!</b>\n"
+            f"• Лот: <b>{auction_state['lot_name']}</b>\n"
+            f"• Лидер: <b>{user['name']}</b> — <b>{new_bid} ПС</b>",
+            parse_mode="HTML",
+        )
+        return
+
+    await message.answer("ℹ️ Действие получено.")
+
+
+async def main() -> None:
+    print("Бот Пупси Сквада запущен...")
+    bot = Bot(token=BOT_TOKEN)
+    await dp.start_polling(bot)
+
+
+if __name__ == "__main__":
+    asyncio.run(main())
