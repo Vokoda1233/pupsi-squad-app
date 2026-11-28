@@ -102,8 +102,8 @@
 
     .tabs {
       display: grid;
-      grid-template-columns: repeat(5, 1fr);
-      gap: 5px;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 4px;
       margin-bottom: 14px;
     }
 
@@ -112,8 +112,8 @@
       color: var(--muted);
       border: 1px solid rgba(255,255,255,0.08);
       border-radius: 11px;
-      padding: 8px 4px;
-      font-size: 11.5px;
+      padding: 8px 2px;
+      font-size: 11px;
       font-weight: 700;
       cursor: pointer;
     }
@@ -206,6 +206,18 @@
     .btn-buy {
       background: var(--green);
       color: #07130e;
+      border: none;
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 12.5px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .btn-gold {
+      background: var(--gold);
+      color: #161204;
       border: none;
       border-radius: 10px;
       padding: 8px 12px;
@@ -314,6 +326,32 @@
       border-color: transparent;
     }
 
+    .progress-bar {
+      width: 100%;
+      height: 10px;
+      background: var(--card-2);
+      border-radius: 999px;
+      overflow: hidden;
+      margin: 8px 0 10px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent-2), var(--gold));
+      transition: width 0.25s ease;
+    }
+
+    .badge-pro {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 8px;
+      font-size: 11px;
+      font-weight: 800;
+      background: rgba(255, 209, 102, 0.16);
+      color: var(--gold);
+    }
+
     .log-item {
       font-size: 12.5px;
       background: var(--card-2);
@@ -367,7 +405,7 @@
   </style>
 </head>
 <body>
-  <audio id="bgMusic" src="./music.mp3" loop preload="none"></audio>
+  <audio id="bgMusic" src="./music.mp3" loop preload="auto"></audio>
   <canvas id="snowCanvas"></canvas>
 
   <div class="app">
@@ -391,10 +429,11 @@
 
     <div class="tabs">
       <button class="tab-btn active" data-tab="wheel">🎡 Колесо</button>
-      <button class="tab-btn" data-tab="shop">🛒 Магазин</button>
+      <button class="tab-btn" data-tab="shop">🛒 Магаз</button>
       <button class="tab-btn" data-tab="robux">💎 Robux</button>
       <button class="tab-btn" data-tab="games">🎮 Игры</button>
-      <button class="tab-btn" data-tab="gifts">🎁 Gift Hub</button>
+      <button class="tab-btn" data-tab="pass">🎟 Пасс</button>
+      <button class="tab-btn" data-tab="gifts">🎁 Gifts</button>
     </div>
 
     <!-- ВКЛАДКА 1: КОЛЕСО -->
@@ -472,7 +511,33 @@
       </div>
     </div>
 
-    <!-- ВКЛАДКА 5: GIFT HUB -->
+    <!-- ВКЛАДКА 5: СЕЗОННЫЙ ПАСС -->
+    <div id="tab-pass" class="section">
+      <div class="card">
+        <div class="card-title">
+          <span>🎟 Сезон 1 — Боевой Пасс (10 ур.)</span>
+          <span id="passProBadge" class="badge-pro">FREE</span>
+        </div>
+        <div class="item-name" id="passLevelLabel">Уровень 1 / 10 • 0 / 100 XP</div>
+        <div class="progress-bar">
+          <div id="passProgressFill" class="progress-fill"></div>
+        </div>
+        <div class="game-btns" style="margin-bottom:8px;">
+          <button id="claimPassXpBtn" class="btn-buy" type="button">+50 XP за активность</button>
+          <button id="buyPassProBtn" class="btn-gold" type="button">Купить PRO (10 000 ПС)</button>
+        </div>
+        <div id="passStatusNote" class="muted">
+          На 10 уровне PRO-ветки открывается секретный код <b>PASS8000</b> на 8000 ПС.
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">📋 Награды по уровням (1–10)</div>
+        <div id="passLevelsList"></div>
+      </div>
+    </div>
+
+    <!-- ВКЛАДКА 6: GIFT HUB -->
     <div id="tab-gifts" class="section">
       <div class="card">
         <div class="card-title">
@@ -512,12 +577,12 @@
       <div class="modal-title">🎪 Битва за Казну Пупси Сквада</div>
       <div class="muted">Главный приз (только за 1 место): <b>5000 баксов ПС</b> • До 29 ноября в 21:00</div>
       <ul class="modal-list">
-        <li>Смена <code>/work</code> — <b>+15 очков</b></li>
-        <li>Налоговый взнос <code>/taxpay</code> — <b>+20 очков</b></li>
-        <li>Перевод <code>/pay</code> — <b>+10 очков</b></li>
-        <li>Квест <code>/quest</code> (до 5 заданий за 24ч) — <b>+25 очков</b></li>
+        <li>Смена /work — <b>+15 очков</b></li>
+        <li>Налоговый взнос /taxpay — <b>+20 очков</b></li>
+        <li>Перевод /pay — <b>+10 очков</b></li>
+        <li>Квест /quest (до 5 заданий за 24ч) — <b>+25 очков</b></li>
         <li>Колесо или мини-игры — <b>+15 очков</b></li>
-        <li>Сезонный пасс <code>/pass</code> (10 уровней, PRO за 10 000 ПС)</li>
+        <li>Сезонный пасс во вкладке <b>Пасс</b> (10 уровней, PRO за 10 000 ПС)</li>
       </ul>
       <button id="closeEventModal" class="btn-primary" type="button">Погнали!</button>
     </div>
@@ -534,7 +599,7 @@
       if (tg && tg.sendData) {
         tg.sendData(JSON.stringify(obj));
       } else {
-        alert("Открой внутри Telegram Mini App: " + JSON.stringify(obj));
+        console.log("Payload:", obj);
       }
     }
 
@@ -670,21 +735,23 @@
       }
 
       musicEnabled = true;
-      musicToggle.textContent = "🎶 Играет";
       usingSynthFallback = false;
 
       if (bgMusic) {
         try {
-          bgMusic.volume = 0.45;
+          bgMusic.volume = 0.5;
           await bgMusic.play();
+          musicToggle.textContent = "🎶 MP3 Играет";
           return;
         } catch (err) {
           usingSynthFallback = true;
+          musicToggle.textContent = "🎹 Синт (MP3 ошибка)";
           getAudioCtx();
           playFallbackStep();
         }
       } else {
         usingSynthFallback = true;
+        musicToggle.textContent = "🎹 Синт";
         getAudioCtx();
         playFallbackStep();
       }
@@ -737,10 +804,7 @@
     // Аукцион
     document.getElementById("sendBidBtn").addEventListener("click", () => {
       const val = parseInt(document.getElementById("bidAmountInput").value, 10);
-      if (!val || val <= 0) {
-        alert("Введи сумму ставки больше 0");
-        return;
-      }
+      if (!val || val <= 0) return;
       sendPayload({ action: "auction_bid", amount: val });
     });
 
@@ -780,10 +844,7 @@
     // Мини-игры
     function getGameBet() {
       const bet = parseInt(document.getElementById("gameBetInput").value, 10);
-      if (!bet || bet < 50 || bet > 50000) {
-        alert("Ставка должна быть от 50 до 50 000 ПС");
-        return null;
-      }
+      if (!bet || bet < 50 || bet > 50000) return null;
       return bet;
     }
 
@@ -801,6 +862,113 @@
       const bet = getGameBet();
       if (bet) sendPayload({ action: "minigame_box", bet });
     });
+
+    // Вкладка 5: Сезонный Пасс (10 уровней)
+    const PASS_LEVELS = [
+      { level: 1, xpNeed: 100, free: "+150 ПС", pro: "+400 ПС" },
+      { level: 2, xpNeed: 150, free: "+1 спин колеса", pro: "+2 спина колеса" },
+      { level: 3, xpNeed: 200, free: "+250 ПС", pro: "+600 ПС" },
+      { level: 4, xpNeed: 250, free: "+1 ур. работы", pro: "+2 ур. работы" },
+      { level: 5, xpNeed: 300, free: "Титул «Искатель Сквада»", pro: "+900 ПС" },
+      { level: 6, xpNeed: 350, free: "+400 ПС", pro: "+1000 ПС" },
+      { level: 7, xpNeed: 400, free: "Буст смены +350 ПС", pro: "Буст смены +700 ПС" },
+      { level: 8, xpNeed: 450, free: "+600 ПС", pro: "+1200 ПС" },
+      { level: 9, xpNeed: 500, free: "+800 ПС", pro: "+1500 ПС" },
+      { level: 10, xpNeed: 600, free: "+5000 ПС и «Герой 1 Сезона»", pro: "Код PASS8000 (8000 ПС)" }
+    ];
+
+    let passState = {
+      level: 1,
+      xp: 0,
+      hasPro: false,
+      claimedFree: [],
+      claimedPro: []
+    };
+
+    function getLevelReq(lvl) {
+      const found = PASS_LEVELS.find((x) => x.level === lvl);
+      return found ? found.xpNeed : 600;
+    }
+
+    function renderPass() {
+      const req = getLevelReq(passState.level);
+      const pct = Math.min(100, Math.round((passState.xp / req) * 100));
+
+      document.getElementById("passLevelLabel").textContent =
+        `Уровень ${passState.level} / 10 • ${passState.xp} / ${req} XP`;
+      document.getElementById("passProgressFill").style.width = `${pct}%`;
+      document.getElementById("passProBadge").textContent = passState.hasPro ? "PRO ACTIVE" : "FREE";
+
+      document.getElementById("passLevelsList").innerHTML = PASS_LEVELS.map((item) => {
+        const unlocked = passState.level > item.level || (passState.level === item.level && passState.xp >= item.xpNeed);
+        const isCurrentOrDone = passState.level >= item.level;
+        const freeClaimed = passState.claimedFree.includes(item.level);
+        const proClaimed = passState.claimedPro.includes(item.level);
+
+        const canClaimFree = isCurrentOrDone && !freeClaimed;
+        const canClaimPro = passState.hasPro && isCurrentOrDone && !proClaimed;
+
+        return `
+          <div class="list-row">
+            <div>
+              <div class="item-name">Ур. ${item.level} (${item.xpNeed} XP) • Free: ${item.free}</div>
+              <div class="item-sub">PRO: ${item.pro} ${unlocked ? "• Доступно" : ""}</div>
+            </div>
+            <div style="display:flex; gap:5px; flex-direction:column;">
+              <button class="btn-buy" type="button" ${canClaimFree ? "" : "disabled"} onclick="claimPassReward(${item.level}, 'free')">
+                ${freeClaimed ? "Взято" : "Free"}
+              </button>
+              <button class="btn-gold" type="button" ${canClaimPro ? "" : "disabled"} onclick="claimPassReward(${item.level}, 'pro')">
+                ${proClaimed ? "PRO взято" : "PRO"}
+              </button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function addPassXp(amount) {
+      passState.xp += amount;
+      while (passState.level < 10) {
+        const need = getLevelReq(passState.level);
+        if (passState.xp >= need) {
+          passState.xp -= need;
+          passState.level += 1;
+        } else {
+          break;
+        }
+      }
+      renderPass();
+      sendPayload({ action: "pass_xp", amount, level: passState.level, xp: passState.xp });
+    }
+
+    window.claimPassReward = function (level, track) {
+      if (track === "free" && !passState.claimedFree.includes(level)) {
+        passState.claimedFree.push(level);
+      }
+      if (track === "pro" && passState.hasPro && !passState.claimedPro.includes(level)) {
+        passState.claimedPro.push(level);
+        if (level === 10) {
+          document.getElementById("passStatusNote").innerHTML =
+            "🎉 Разблокирован код 10 уровня PRO: <b>PASS8000</b> (8000 ПС)! Введи его в Gift Hub или /promo.";
+        }
+      }
+      renderPass();
+      sendPayload({ action: "pass_claim", level, track });
+    };
+
+    document.getElementById("claimPassXpBtn").addEventListener("click", () => {
+      addPassXp(50);
+    });
+
+    document.getElementById("buyPassProBtn").addEventListener("click", () => {
+      if (passState.hasPro) return;
+      passState.hasPro = true;
+      renderPass();
+      sendPayload({ action: "pass_buy_pro", price: 10000 });
+    });
+
+    renderPass();
 
     // Gift Hub
     const GIFTS = [
@@ -898,10 +1066,7 @@
 
     document.getElementById("promoBtn").addEventListener("click", () => {
       const code = document.getElementById("promoInput").value.trim();
-      if (!code) {
-        alert("Введи промокод");
-        return;
-      }
+      if (!code) return;
       sendPayload({ action: "redeem_promo", code });
       document.getElementById("promoInput").value = "";
     });
