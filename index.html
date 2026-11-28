@@ -889,7 +889,40 @@
       const found = PASS_LEVELS.find((x) => x.level === lvl);
       return found ? found.xpNeed : 600;
     }
+    const urlParams = new URLSearchParams(window.location.search);
+const paramLevel = Number(urlParams.get("pass_level"));
+const paramXp = Number(urlParams.get("pass_xp"));
+const paramPro = urlParams.get("pass_premium");
 
+let calcLevel = 1;
+let leftoverXp = 0;
+
+if (Number.isFinite(paramXp) && paramXp >= 0) {
+  leftoverXp = Math.floor(paramXp);
+  while (calcLevel < 10) {
+    const reqForLvl = getLevelReq(calcLevel);
+    if (leftoverXp >= reqForLvl) {
+      leftoverXp -= reqForLvl;
+      calcLevel += 1;
+    } else {
+      break;
+    }
+  }
+}
+
+if (Number.isFinite(paramLevel) && paramLevel >= 1) {
+  passState.level = Math.min(10, Math.floor(paramLevel));
+} else if (Number.isFinite(paramXp) && paramXp >= 0) {
+  passState.level = calcLevel;
+}
+
+if (Number.isFinite(paramXp) && paramXp >= 0) {
+  passState.xp = passState.level === calcLevel ? leftoverXp : Math.floor(paramXp);
+}
+
+if (paramPro === "1" || paramPro === "true") {
+  passState.hasPro = true;
+}
     function renderPass() {
       const req = getLevelReq(passState.level);
       const pct = Math.min(100, Math.round((passState.xp / req) * 100));
