@@ -26,9 +26,21 @@
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       background: var(--bg);
       color: var(--text);
+      overflow-x: hidden;
+    }
+
+    canvas#snowCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 40;
     }
 
     .app {
+      position: relative;
+      z-index: 5;
       max-width: 470px;
       margin: 0 auto;
     }
@@ -37,8 +49,9 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
       margin-bottom: 12px;
+      flex-wrap: wrap;
     }
 
     .brand {
@@ -48,7 +61,8 @@
 
     .header-actions {
       display: flex;
-      gap: 6px;
+      gap: 5px;
+      flex-wrap: wrap;
     }
 
     .btn-mini {
@@ -56,8 +70,8 @@
       color: var(--text);
       border: 1px solid rgba(255,255,255,0.12);
       border-radius: 10px;
-      padding: 6px 10px;
-      font-size: 12.5px;
+      padding: 6px 9px;
+      font-size: 12px;
       font-weight: 600;
       cursor: pointer;
     }
@@ -320,7 +334,7 @@
       align-items: center;
       justify-content: center;
       padding: 16px;
-      z-index: 50;
+      z-index: 60;
     }
 
     .modal-backdrop.open {
@@ -353,10 +367,14 @@
   </style>
 </head>
 <body>
+  <canvas id="snowCanvas"></canvas>
+
   <div class="app">
     <div class="header">
       <div class="brand">💎 Пупси Сквад</div>
       <div class="header-actions">
+        <button id="musicToggle" class="btn-mini" type="button">🎵 Last Christmas</button>
+        <button id="snowToggle" class="btn-mini" type="button">❄️ Снег</button>
         <button id="soundToggle" class="btn-mini" type="button">🔊 Звук</button>
         <button id="openEventModal" class="btn-mini" type="button">🎪 Ивент</button>
       </div>
@@ -498,6 +516,7 @@
         <li>Перевод <code>/pay</code> — <b>+10 очков</b></li>
         <li>Квест <code>/quest</code> (до 5 заданий за 24ч) — <b>+25 очков</b></li>
         <li>Колесо или мини-игры — <b>+15 очков</b></li>
+        <li>Сезонный пасс <code>/pass</code> (10 уровней, PRO за 10 000 ПС)</li>
       </ul>
       <button id="closeEventModal" class="btn-primary" type="button">Погнали!</button>
     </div>
@@ -517,6 +536,131 @@
         alert("Открой внутри Telegram Mini App: " + JSON.stringify(obj));
       }
     }
+
+    // Погода: снег
+    const snowCanvas = document.getElementById("snowCanvas");
+    const snowCtx = snowCanvas.getContext("2d");
+    const snowToggle = document.getElementById("snowToggle");
+    let snowEnabled = true;
+    let flakes = [];
+
+    function resizeSnow() {
+      snowCanvas.width = window.innerWidth;
+      snowCanvas.height = window.innerHeight;
+    }
+
+    function initSnow() {
+      resizeSnow();
+      flakes = Array.from({ length: 65 }, () => ({
+        x: Math.random() * snowCanvas.width,
+        y: Math.random() * snowCanvas.height,
+        r: 1.5 + Math.random() * 3,
+        vy: 0.7 + Math.random() * 1.5,
+        vx: -0.4 + Math.random() * 0.8,
+        alpha: 0.45 + Math.random() * 0.55
+      }));
+    }
+
+    function renderSnow() {
+      snowCtx.clearRect(0, 0, snowCanvas.width, snowCanvas.height);
+      if (snowEnabled) {
+        flakes.forEach((f) => {
+          f.y += f.vy;
+          f.x += f.vx + Math.sin(f.y * 0.015) * 0.25;
+          if (f.y > snowCanvas.height) {
+            f.y = -6;
+            f.x = Math.random() * snowCanvas.width;
+          }
+          if (f.x > snowCanvas.width) f.x = 0;
+          if (f.x < 0) f.x = snowCanvas.width;
+
+          snowCtx.beginPath();
+          snowCtx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+          snowCtx.fillStyle = `rgba(255, 255, 255, ${f.alpha})`;
+          snowCtx.fill();
+        });
+      }
+      requestAnimationFrame(renderSnow);
+    }
+
+    snowToggle.addEventListener("click", () => {
+      snowEnabled = !snowEnabled;
+      snowToggle.textContent = snowEnabled ? "❄️ Снег" : "☁️ Без снега";
+    });
+
+    window.addEventListener("resize", resizeSnow);
+    initSnow();
+    renderSnow();
+
+    // Звук и фоновая мелодия в стиле Last Christmas на Web Audio API
+    let soundEnabled = true;
+    let musicEnabled = false;
+    let audioCtx = null;
+    let musicTimer = null;
+    let noteIndex = 0;
+
+    // Узнаваемый мотив в духе Last Christmas (частоты в Гц и длительности в долях)
+    const LAST_CHRISTMAS_MELODY = [
+      [783.99, 1], [783.99, 0.75], [659.25, 0.25], [783.99, 1],
+      [880.00, 1], [783.99, 1], [659.25, 1],
+      [587.33, 1], [587.33, 0.75], [659.25, 0.25], [587.33, 1],
+      [698.46, 1], [659.25, 1], [587.33, 1],
+      [523.25, 1.5], [587.33, 0.5], [659.25, 1],
+      [783.99, 1], [659.25, 1], [587.33, 1]
+    ];
+
+    function getAudioCtx() {
+      if (!audioCtx) {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (AudioContextClass) audioCtx = new AudioContextClass();
+      }
+      if (audioCtx && audioCtx.state === "suspended") {
+        audioCtx.resume().catch(() => {});
+      }
+      return audioCtx;
+    }
+
+    function playMelodyStep() {
+      if (!musicEnabled) return;
+      const ctxAudio = getAudioCtx();
+      if (!ctxAudio) return;
+
+      const [freq, beats] = LAST_CHRISTMAS_MELODY[noteIndex % LAST_CHRISTMAS_MELODY.length];
+      noteIndex += 1;
+
+      const durationSec = beats * 0.34;
+      const osc = ctxAudio.createOscillator();
+      const gain = ctxAudio.createGain();
+      osc.type = "triangle";
+      osc.frequency.setValueAtTime(freq, ctxAudio.currentTime);
+
+      gain.gain.setValueAtTime(0.001, ctxAudio.currentTime);
+      gain.gain.linearRampToValueAtTime(0.045, ctxAudio.currentTime + 0.03);
+      gain.gain.exponentialRampToValueAtTime(0.0008, ctxAudio.currentTime + durationSec);
+
+      osc.connect(gain);
+      gain.connect(ctxAudio.destination);
+      osc.start();
+      osc.stop(ctxAudio.currentTime + durationSec + 0.02);
+
+      musicTimer = setTimeout(playMelodyStep, Math.round(durationSec * 1000));
+    }
+
+    const musicToggle = document.getElementById("musicToggle");
+    musicToggle.addEventListener("click", () => {
+      musicEnabled = !musicEnabled;
+      if (musicTimer) {
+        clearTimeout(musicTimer);
+        musicTimer = null;
+      }
+      if (musicEnabled) {
+        musicToggle.textContent = "🎶 Играет";
+        getAudioCtx();
+        playMelodyStep();
+      } else {
+        musicToggle.textContent = "🎵 Last Christmas";
+      }
+    });
 
     // Переключение вкладок
     document.querySelectorAll(".tab-btn").forEach((btn) => {
@@ -757,24 +901,11 @@
     const chancesList = document.getElementById("chancesList");
     const soundToggle = document.getElementById("soundToggle");
 
-    let soundEnabled = true;
-    let audioCtx = null;
     let currentAngle = 0;
     let isSpinning = false;
 
-    function getAudioCtx() {
-      if (!soundEnabled) return null;
-      if (!audioCtx) {
-        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-        if (AudioContextClass) audioCtx = new AudioContextClass();
-      }
-      if (audioCtx && audioCtx.state === "suspended") {
-        audioCtx.resume().catch(() => {});
-      }
-      return audioCtx;
-    }
-
     function playTick() {
+      if (!soundEnabled) return;
       const ctxAudio = getAudioCtx();
       if (!ctxAudio) return;
       const osc = ctxAudio.createOscillator();
@@ -791,6 +922,7 @@
     }
 
     function playWin() {
+      if (!soundEnabled) return;
       const ctxAudio = getAudioCtx();
       if (!ctxAudio) return;
       const notes = [523.25, 659.25, 783.99, 1046.5];
