@@ -14,6 +14,9 @@
       --muted: #98a2b3;
       --accent: #6c5ce7;
       --accent-2: #00d2d3;
+      --warn-bg: rgba(245, 158, 11, 0.16);
+      --warn-border: #f59e0b;
+      --warn-text: #fbbf24;
       --up-bg: rgba(22, 163, 74, 0.22);
       --up-border: #22c55e;
       --up-text: #4ade80;
@@ -75,6 +78,21 @@
       color: var(--accent-2);
       font-weight: 700;
       white-space: nowrap;
+    }
+
+    .sync-banner {
+      background: var(--warn-bg);
+      border: 1px solid var(--warn-border);
+      border-radius: 16px;
+      padding: 12px 14px;
+      margin-bottom: 12px;
+      font-size: 12px;
+      line-height: 1.45;
+      color: var(--warn-text);
+    }
+
+    .sync-banner strong {
+      color: #fde68a;
     }
 
     .rate-box {
@@ -362,6 +380,10 @@
       <div class="pill" id="ratePill">Курс: 1.00x</div>
     </div>
 
+    <div class="sync-banner">
+      <strong>Проверка синхронизации:</strong> Если в редакторе GitHub код выглядит белым — значит туда попал Python-код (<code>bot.py</code>). В <code>index.html</code> должен быть только HTML-код, а Python-код (<code>/work</code>, <code>/hire</code>, <code>/prespay</code>, <code>/top</code>, <code>/broadcast</code>) остаётся в <code>bot.py</code> на ПК.
+    </div>
+
     <div class="rate-box" id="rateBox">
       <div class="rate-top">
         <span class="rate-label">Живой курс баксов ПС (коридор 0.85x – 1.50x)</span>
@@ -510,6 +532,9 @@
       { cmd: "/help", desc: "Список основных команд" },
       { cmd: "/app", desc: "Открыть это Mini App" },
       { cmd: "/work", desc: "Отработать смену (уровни 1–500, налог 5–15%)" },
+      { cmd: "/hire @user работа [ур]", desc: "Админ: устроить игрока на работу" },
+      { cmd: "/setrole @user Должность", desc: "Админ: назначить должность" },
+      { cmd: "/setworklvl @user 10", desc: "Админ: задать уровень работы" },
       { cmd: "/levelup 1", desc: "Прокачать уровень работы" },
       { cmd: "/gear", desc: "Посмотреть текущее снаряжение и тиры" },
       { cmd: "/buygear", desc: "Улучшить снаряжение до следующего тира" },
