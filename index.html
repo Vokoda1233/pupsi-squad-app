@@ -7,14 +7,16 @@
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
     :root {
-      --bg: #0c0f17;
-      --card: #161b29;
-      --card-2: #1e2538;
-      --text: #f4f6fb;
-      --muted: #9aa4bf;
+      --bg: #0b0e17;
+      --card: #151a28;
+      --card-2: #1d2438;
+      --card-3: #252e47;
+      --text: #f5f7fc;
+      --muted: #98a3bf;
       --accent: #ff9f1c;
       --accent-2: #ffbf69;
       --ok: #2ec4b6;
+      --danger: #ff595e;
       --border: rgba(255, 255, 255, 0.09);
     }
 
@@ -25,9 +27,12 @@
 
     body {
       margin: 0;
-      padding: 14px 14px 36px;
+      padding: 14px 14px 42px;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: radial-gradient(circle at top, #1b2338 0%, var(--bg) 58%);
+      background:
+        radial-gradient(circle at 15% 0%, rgba(255, 159, 28, 0.14), transparent 45%),
+        radial-gradient(circle at 85% 10%, rgba(46, 196, 182, 0.11), transparent 40%),
+        var(--bg);
       color: var(--text);
       min-height: 100vh;
     }
@@ -42,23 +47,24 @@
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      margin-bottom: 14px;
+      margin-bottom: 12px;
     }
 
     .brand h1 {
       margin: 0;
-      font-size: 19px;
-      letter-spacing: 0.2px;
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: -0.2px;
     }
 
     .brand p {
-      margin: 2px 0 0;
+      margin: 3px 0 0;
       font-size: 12px;
       color: var(--muted);
     }
 
     .event-pill-btn {
-      padding: 9px 13px;
+      padding: 9px 14px;
       border-radius: 999px;
       border: 1px solid rgba(255, 191, 105, 0.45);
       background: linear-gradient(135deg, var(--accent), var(--accent-2));
@@ -67,6 +73,25 @@
       font-size: 12px;
       cursor: pointer;
       white-space: nowrap;
+      box-shadow: 0 6px 20px rgba(255, 159, 28, 0.25);
+    }
+
+    .banner-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 13px;
+      border-radius: 14px;
+      background: rgba(255, 159, 28, 0.1);
+      border: 1px solid rgba(255, 159, 28, 0.28);
+      margin-bottom: 12px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    .banner-strip strong {
+      color: var(--accent-2);
     }
 
     .tabs {
@@ -76,45 +101,52 @@
       margin-bottom: 14px;
       background: var(--card);
       padding: 5px;
-      border-radius: 14px;
+      border-radius: 15px;
       border: 1px solid var(--border);
     }
 
     .tab-btn {
-      padding: 9px 6px;
+      padding: 10px 6px;
       border: none;
-      border-radius: 10px;
+      border-radius: 11px;
       background: transparent;
       color: var(--muted);
       font-weight: 700;
       font-size: 12px;
       cursor: pointer;
+      transition: all 0.15s ease;
     }
 
     .tab-btn.active {
       background: var(--card-2);
       color: var(--text);
-      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.25);
+      box-shadow: 0 3px 12px rgba(0, 0, 0, 0.28);
     }
 
     .panel {
       display: none;
+      animation: fadeIn 0.18s ease;
     }
 
     .panel.active {
       display: block;
     }
 
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
     .card {
       background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 16px;
+      border-radius: 18px;
       padding: 15px;
       margin-bottom: 12px;
     }
 
     .card h2 {
-      margin: 0 0 6px;
+      margin: 0 0 5px;
       font-size: 16px;
     }
 
@@ -127,12 +159,23 @@
 
     .wheel-box {
       text-align: center;
-      padding: 10px 0;
+      padding: 8px 0 4px;
+    }
+
+    .wheel-pointer {
+      width: 0;
+      height: 0;
+      margin: 0 auto -6px;
+      border-left: 10px solid transparent;
+      border-right: 10px solid transparent;
+      border-top: 16px solid #fff;
+      position: relative;
+      z-index: 2;
     }
 
     .wheel-disc {
-      width: 150px;
-      height: 150px;
+      width: 164px;
+      height: 164px;
       margin: 0 auto 14px;
       border-radius: 50%;
       border: 5px solid var(--accent);
@@ -147,39 +190,68 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      transition: transform 1.6s cubic-bezier(0.18, 0.89, 0.32, 1);
-      box-shadow: 0 10px 30px rgba(255, 159, 28, 0.22);
+      transition: transform 1.5s cubic-bezier(0.17, 0.88, 0.28, 1);
+      box-shadow: 0 12px 32px rgba(255, 159, 28, 0.24);
     }
 
     .wheel-center {
-      width: 58px;
-      height: 58px;
+      width: 62px;
+      height: 62px;
       border-radius: 50%;
       background: var(--bg);
       border: 2px solid #fff;
       display: flex;
       align-items: center;
       justify-content: center;
-      font-weight: 800;
-      font-size: 12px;
+      font-weight: 900;
+      font-size: 13px;
     }
 
     .wheel-result {
-      min-height: 20px;
+      min-height: 22px;
       margin-bottom: 12px;
       font-size: 13px;
       color: var(--accent-2);
       font-weight: 700;
     }
 
+    .chips {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .chip-btn {
+      padding: 7px 6px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--card-2);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .chip-btn.selected {
+      border-color: var(--accent);
+      background: rgba(255, 159, 28, 0.16);
+      color: var(--accent-2);
+    }
+
     .btn {
       width: 100%;
-      padding: 11px 14px;
+      padding: 12px 14px;
       border-radius: 12px;
       border: none;
-      font-weight: 700;
+      font-weight: 800;
       font-size: 13px;
       cursor: pointer;
+      transition: transform 0.08s ease, opacity 0.15s ease;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
     }
 
     .btn-primary {
@@ -197,6 +269,31 @@
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 8px;
+    }
+
+    .row-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .box-card {
+      padding: 14px 8px;
+      border-radius: 14px;
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-weight: 800;
+      font-size: 13px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .box-card span {
+      font-size: 22px;
     }
 
     .field-label {
@@ -217,6 +314,30 @@
       margin-bottom: 10px;
     }
 
+    .filter-bar {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+
+    .filter-pill {
+      padding: 6px 11px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--card-2);
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .filter-pill.active {
+      background: rgba(255, 159, 28, 0.18);
+      border-color: var(--accent);
+      color: var(--accent-2);
+    }
+
     .grid-list {
       display: grid;
       gap: 8px;
@@ -228,7 +349,7 @@
       justify-content: space-between;
       gap: 10px;
       padding: 11px 12px;
-      border-radius: 12px;
+      border-radius: 13px;
       background: var(--card-2);
       border: 1px solid var(--border);
     }
@@ -238,10 +359,17 @@
       font-size: 13px;
     }
 
+    .item-row small {
+      display: block;
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
     .item-row span {
       font-size: 12px;
       color: var(--accent-2);
-      font-weight: 700;
+      font-weight: 800;
     }
 
     .mini-btn {
@@ -263,11 +391,11 @@
       transform: translateX(-50%);
       background: #232b42;
       color: #fff;
-      padding: 9px 14px;
+      padding: 10px 15px;
       border-radius: 999px;
       font-size: 12px;
-      font-weight: 600;
-      border: 1px solid rgba(255, 255, 255, 0.14);
+      font-weight: 700;
+      border: 1px solid rgba(255, 255, 255, 0.16);
       opacity: 0;
       pointer-events: none;
       transition: opacity 0.2s ease;
@@ -287,7 +415,7 @@
       align-items: center;
       justify-content: center;
       padding: 16px;
-      background: rgba(8, 10, 18, 0.84);
+      background: rgba(8, 10, 18, 0.86);
       backdrop-filter: blur(8px);
     }
 
@@ -300,12 +428,12 @@
       max-width: 440px;
       max-height: 90vh;
       overflow-y: auto;
-      border-radius: 20px;
+      border-radius: 22px;
       padding: 20px;
-      background: #171b29;
+      background: #171c2b;
       color: var(--text);
       border: 1px solid rgba(255, 255, 255, 0.14);
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
     }
 
     .event-sheet__top {
@@ -319,10 +447,10 @@
       display: inline-block;
       font-size: 11px;
       font-weight: 800;
-      letter-spacing: 0.06em;
-      padding: 4px 8px;
+      letter-spacing: 0.05em;
+      padding: 4px 9px;
       border-radius: 8px;
-      background: rgba(255, 159, 28, 0.18);
+      background: rgba(255, 159, 28, 0.2);
       color: var(--accent-2);
     }
 
@@ -366,7 +494,7 @@
 
     .event-progress-fill {
       height: 100%;
-      width: 25%;
+      width: 30%;
       background: linear-gradient(90deg, var(--accent), var(--accent-2));
     }
 
@@ -426,6 +554,11 @@
       <button id="openEventModalBtn" class="event-pill-btn" type="button">🎪 Ивент</button>
     </div>
 
+    <div id="eventStrip" class="banner-strip">
+      <span>🏆 Приз за 1 место: <strong>5 000 ПС</strong> • До <strong>29.11 21:00</strong></span>
+      <span>Открыть →</span>
+    </div>
+
     <div class="tabs">
       <button class="tab-btn active" data-tab="wheel">🎡 Колесо</button>
       <button class="tab-btn" data-tab="games">🎲 Игры</button>
@@ -437,11 +570,12 @@
     <section id="tab-wheel" class="panel active">
       <div class="card wheel-box">
         <h2>Колесо фортуны</h2>
-        <p class="desc">Стоимость прокрута: 1500 ПС (или бесплатно, если есть спины).</p>
+        <p class="desc">1500 ПС за прокрут (или бесплатно, если есть спины). Даёт <b>+15 очков ивента</b> и засчитывает квест.</p>
+        <div class="wheel-pointer"></div>
         <div id="wheelDisc" class="wheel-disc">
           <div class="wheel-center">ПС</div>
         </div>
-        <div id="wheelResult" class="wheel-result">Нажми крутить, чтобы выбрать приз</div>
+        <div id="wheelResult" class="wheel-result">Нажми крутить и забери приз</div>
         <button id="spinWheelBtn" class="btn btn-primary" type="button">🎡 Крутить колесо</button>
       </div>
     </section>
@@ -450,29 +584,48 @@
     <section id="tab-games" class="panel">
       <div class="card">
         <h2>🪙 Монетка</h2>
-        <p class="desc">Ставка от 50 до 50 000 ПС. Победа — x1.9.</p>
-        <label class="field-label" for="coinBetInput">Сумма ставки (ПС)</label>
+        <p class="desc">Ставка от 50 до 50 000 ПС. Выигрыш — x1.9.</p>
+        <div class="chips" data-target="coinBetInput">
+          <button class="chip-btn" type="button" data-val="100">100</button>
+          <button class="chip-btn selected" type="button" data-val="250">250</button>
+          <button class="chip-btn" type="button" data-val="1000">1 000</button>
+          <button class="chip-btn" type="button" data-val="5000">5 000</button>
+        </div>
         <input id="coinBetInput" class="input" type="number" min="50" max="50000" value="250" />
         <div class="row-2">
-          <button id="coinHeadsBtn" class="btn btn-primary" type="button">Орёл</button>
-          <button id="coinTailsBtn" class="btn btn-secondary" type="button">Решка</button>
+          <button id="coinHeadsBtn" class="btn btn-primary" type="button">🦅 Орёл</button>
+          <button id="coinTailsBtn" class="btn btn-secondary" type="button">🪙 Решка</button>
         </div>
       </div>
 
       <div class="card">
         <h2>🎁 Коробка удачи</h2>
-        <p class="desc">Множители: x0, x0.5, x1.5 или x2.5.</p>
-        <label class="field-label" for="boxBetInput">Сумма ставки (ПС)</label>
+        <p class="desc">Выбери коробку: множители x0, x0.5, x1.5 или x2.5.</p>
+        <div class="chips" data-target="boxBetInput">
+          <button class="chip-btn" type="button" data-val="100">100</button>
+          <button class="chip-btn selected" type="button" data-val="250">250</button>
+          <button class="chip-btn" type="button" data-val="1000">1 000</button>
+          <button class="chip-btn" type="button" data-val="5000">5 000</button>
+        </div>
         <input id="boxBetInput" class="input" type="number" min="50" max="50000" value="250" />
-        <button id="openBoxBtn" class="btn btn-primary" type="button">🎁 Открыть коробку</button>
+        <div class="row-3">
+          <button class="box-card open-box-btn" type="button" data-box="1"><span>📦</span>Коробка #1</button>
+          <button class="box-card open-box-btn" type="button" data-box="2"><span>🎁</span>Коробка #2</button>
+          <button class="box-card open-box-btn" type="button" data-box="3"><span>👑</span>Коробка #3</button>
+        </div>
       </div>
 
       <div class="card">
-        <h2>🔨 Быстрая ставка на аукционе</h2>
-        <p class="desc">Отправляет ставку в бота.</p>
-        <div class="row-2">
+        <h2>🔨 Аукцион сквада</h2>
+        <p class="desc">Подними ставку на текущий лот (быстрый шаг или своя сумма).</p>
+        <div class="row-2" style="margin-bottom: 10px;">
           <button id="bid500Btn" class="btn btn-secondary" type="button">+500 ПС</button>
           <button id="bid1000Btn" class="btn btn-primary" type="button">+1000 ПС</button>
+        </div>
+        <label class="field-label" for="customBidInput">Или укажи свою ставку (ПС)</label>
+        <div class="row-2">
+          <input id="customBidInput" class="input" type="number" min="100" placeholder="Например, 3500" style="margin-bottom:0;" />
+          <button id="customBidBtn" class="btn btn-secondary" type="button">Поставить</button>
         </div>
       </div>
     </section>
@@ -482,6 +635,11 @@
       <div class="card">
         <h2>Магазин улучшений и статусов</h2>
         <p class="desc">Покупка списывает баксы ПС и сразу применяет бонус в боте.</p>
+        <div class="filter-bar">
+          <button class="filter-pill active" data-filter="all" type="button">Все</button>
+          <button class="filter-pill" data-filter="perk" type="button">Прокачка</button>
+          <button class="filter-pill" data-filter="good" type="button">Статусы и значки</button>
+        </div>
         <div id="catalogList" class="grid-list"></div>
       </div>
     </section>
@@ -489,8 +647,10 @@
     <!-- ROBUX -->
     <section id="tab-robux" class="panel">
       <div class="card">
-        <h2>Вывод Robux</h2>
-        <p class="desc">После заявки бот пришлёт инструкцию и ссылку. Код приходит от админа в течение 5 минут.</p>
+        <h2>💎 Вывод Robux</h2>
+        <p class="desc">
+          После заказа бот пришлёт инструкцию и ссылку. Администратор вышлет код в течение <b>5 минут</b>.
+        </p>
         <div id="robuxList" class="grid-list"></div>
       </div>
     </section>
@@ -501,7 +661,7 @@
     <div class="event-sheet">
       <div class="event-sheet__top">
         <div>
-          <span class="event-badge">МАСШТАБНЫЙ ИВЕНТ</span>
+          <span class="event-badge">ИВЕНТ • ДО 29.11 21:00</span>
           <h2 class="event-title">Битва за Казну Пупси Сквада</h2>
         </div>
         <button id="closeEventModalBtn" class="event-close-btn" type="button" aria-label="Закрыть">✕</button>
@@ -509,17 +669,17 @@
 
       <div class="event-goal-card">
         <div class="event-goal-row">
-          <span>Цель казны сквада</span>
-          <strong>25 000 ПС</strong>
+          <span>Приз только за 1 место</span>
+          <strong>5 000 ПС</strong>
         </div>
         <div class="event-progress-bar">
           <div class="event-progress-fill"></div>
         </div>
-        <small>Пополняй банк через /work, /taxpay и /fundbank, а также качай очки ивента</small>
+        <small>Окончание: 29 ноября в 21:00 • Цель казны: 25 000 ПС</small>
       </div>
 
       <div class="event-quests">
-        <h3>Задания ивента</h3>
+        <h3>Задания и очки ивента</h3>
         <ul class="event-quest-list">
           <li><span>💼 Смена на работе (/work)</span><b>+15 очков</b></li>
           <li><span>🧾 Налоговый взнос (/taxpay)</span><b>+20 очков</b></li>
@@ -549,6 +709,14 @@
         }
       }
 
+      function vibrate(style = "light") {
+        try {
+          if (tg && tg.HapticFeedback) {
+            tg.HapticFeedback.impactOccurred(style);
+          }
+        } catch (_) {}
+      }
+
       const toastEl = document.getElementById("toast");
       function showToast(text) {
         toastEl.textContent = text;
@@ -558,6 +726,7 @@
       }
 
       function sendToBot(payload) {
+        vibrate("medium");
         if (tg && typeof tg.sendData === "function") {
           tg.sendData(JSON.stringify(payload));
           tg.close();
@@ -569,6 +738,7 @@
       // Вкладки
       document.querySelectorAll(".tab-btn").forEach((btn) => {
         btn.addEventListener("click", () => {
+          vibrate("light");
           document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
           document.querySelectorAll(".panel").forEach((p) => p.classList.remove("active"));
           btn.classList.add("active");
@@ -579,23 +749,40 @@
       // Минюшка ивента
       const overlay = document.getElementById("eventOverlayModal");
       const openEventBtn = document.getElementById("openEventModalBtn");
+      const eventStrip = document.getElementById("eventStrip");
       const closeEventBtn = document.getElementById("closeEventModalBtn");
       const dismissEventBtn = document.getElementById("eventDismissBtn");
       const sendEventInfoBtn = document.getElementById("eventSendInfoBtn");
 
       function openEvent() {
+        vibrate("light");
         overlay.classList.add("active");
         overlay.setAttribute("aria-hidden", "false");
       }
       function closeEvent() {
+        vibrate("light");
         overlay.classList.remove("active");
         overlay.setAttribute("aria-hidden", "true");
       }
 
       openEventBtn.addEventListener("click", openEvent);
+      eventStrip.addEventListener("click", openEvent);
       closeEventBtn.addEventListener("click", closeEvent);
       dismissEventBtn.addEventListener("click", closeEvent);
       sendEventInfoBtn.addEventListener("click", () => sendToBot({ action: "event_info" }));
+
+      // Быстрые ставки
+      document.querySelectorAll(".chips").forEach((group) => {
+        const targetInput = document.getElementById(group.dataset.target);
+        group.querySelectorAll(".chip-btn").forEach((chip) => {
+          chip.addEventListener("click", () => {
+            vibrate("light");
+            group.querySelectorAll(".chip-btn").forEach((c) => c.classList.remove("selected"));
+            chip.classList.add("selected");
+            if (targetInput) targetInput.value = chip.dataset.val;
+          });
+        });
+      });
 
       // Колесо фортуны
       const wheelRewards = [
@@ -612,6 +799,7 @@
       document.getElementById("spinWheelBtn").addEventListener("click", () => {
         if (spinning) return;
         spinning = true;
+        vibrate("heavy");
         const picked = wheelRewards[Math.floor(Math.random() * wheelRewards.length)];
         currentAngle += 720 + picked.angle;
         document.getElementById("wheelDisc").style.transform = `rotate(${currentAngle}deg)`;
@@ -627,7 +815,7 @@
         }, 1250);
       });
 
-      // Монетка и коробка
+      // Монетка, коробки и аукцион
       function readBet(inputId) {
         const val = parseInt(document.getElementById(inputId).value, 10);
         if (Number.isNaN(val) || val < 50 || val > 50000) {
@@ -647,9 +835,11 @@
         if (bet) sendToBot({ action: "minigame_coinflip", bet, side: "tails" });
       });
 
-      document.getElementById("openBoxBtn").addEventListener("click", () => {
-        const bet = readBet("boxBetInput");
-        if (bet) sendToBot({ action: "minigame_box", bet });
+      document.querySelectorAll(".open-box-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const bet = readBet("boxBetInput");
+          if (bet) sendToBot({ action: "minigame_box", bet, box: Number(btn.dataset.box || 1) });
+        });
       });
 
       document.getElementById("bid500Btn").addEventListener("click", () => {
@@ -660,33 +850,57 @@
         sendToBot({ action: "auction_bid", delta: 1000 });
       });
 
-      // Каталог товаров (синхронизирован с CATALOG_ITEMS в bot.py)
+      document.getElementById("customBidBtn").addEventListener("click", () => {
+        const amount = parseInt(document.getElementById("customBidInput").value, 10);
+        if (Number.isNaN(amount) || amount < 100) {
+          showToast("Укажи сумму ставки от 100 ПС");
+          return;
+        }
+        sendToBot({ action: "auction_bid", amount });
+      });
+
+      // Каталог товаров
       const items = [
-        { id: "perk_lvl_1", title: "+1 уровень работы", price: 600 },
-        { id: "perk_lvl_5", title: "+5 уровней работы", price: 2700 },
-        { id: "perk_shift_boost", title: "Бонус к смене (+350 ПС)", price: 950 },
-        { id: "good_meme_pass", title: "Пропуск «Свой в доску»", price: 1200 },
-        { id: "perk_gear_up", title: "Апгрейд снаряжения", price: 1500 },
-        { id: "good_role_vip", title: "Должность «Офицер Сквада»", price: 3500 },
-        { id: "good_gold_badge", title: "Золотой знак Пупсика", price: 5000 },
-        { id: "good_role_min", title: "Должность «Министр ПС»", price: 7500 },
+        { id: "perk_lvl_1", cat: "perk", title: "+1 уровень работы", sub: "Увеличивает выплату за смену", price: 600 },
+        { id: "perk_shift_boost", cat: "perk", title: "Бонус к смене", sub: "Сразу +350 баксов ПС", price: 950 },
+        { id: "perk_gear_up", cat: "perk", title: "Апгрейд снаряжения", sub: "Повышает тир и режет кулдаун", price: 1500 },
+        { id: "perk_lvl_5", cat: "perk", title: "+5 уровней работы", sub: "Быстрый буст уровня смены", price: 2700 },
+        { id: "good_meme_pass", cat: "good", title: "Пропуск «Свой в доску»", sub: "Памятный значок в профиль", price: 1200 },
+        { id: "good_role_vip", cat: "good", title: "Должность «Офицер Сквада»", sub: "Бонус к выплатам на смене", price: 3500 },
+        { id: "good_gold_badge", cat: "good", title: "Золотой знак Пупсика", sub: "Редкий значок в профиль", price: 5000 },
+        { id: "good_role_min", cat: "good", title: "Должность «Министр ПС»", sub: "Высокий множитель должности", price: 7500 },
       ];
 
       const catalogList = document.getElementById("catalogList");
-      items.forEach((it) => {
-        const row = document.createElement("div");
-        row.className = "item-row";
-        row.innerHTML = `<div><strong>${it.title}</strong><span>${it.price} ПС</span></div>`;
-        const btn = document.createElement("button");
-        btn.className = "mini-btn";
-        btn.type = "button";
-        btn.textContent = "Купить";
-        btn.addEventListener("click", () => sendToBot({ action: "buy_item", item_id: it.id }));
-        row.appendChild(btn);
-        catalogList.appendChild(row);
+      function renderCatalog(filter = "all") {
+        catalogList.innerHTML = "";
+        items
+          .filter((it) => filter === "all" || it.cat === filter)
+          .forEach((it) => {
+            const row = document.createElement("div");
+            row.className = "item-row";
+            row.innerHTML = `<div><strong>${it.title}</strong><small>${it.sub}</small><span>${it.price} ПС</span></div>`;
+            const btn = document.createElement("button");
+            btn.className = "mini-btn";
+            btn.type = "button";
+            btn.textContent = "Купить";
+            btn.addEventListener("click", () => sendToBot({ action: "buy_item", item_id: it.id }));
+            row.appendChild(btn);
+            catalogList.appendChild(row);
+          });
+      }
+      renderCatalog("all");
+
+      document.querySelectorAll(".filter-pill").forEach((pill) => {
+        pill.addEventListener("click", () => {
+          vibrate("light");
+          document.querySelectorAll(".filter-pill").forEach((p) => p.classList.remove("active"));
+          pill.classList.add("active");
+          renderCatalog(pill.dataset.filter);
+        });
       });
 
-      // Пакеты Robux (синхронизированы с ROBUX_BASE_PRICES в bot.py)
+      // Пакеты Robux
       const robuxPacks = [
         { id: "robux_50", label: "50 Robux", price: 10000 },
         { id: "robux_100", label: "100 Robux", price: 20000 },
@@ -698,7 +912,7 @@
       robuxPacks.forEach((pk) => {
         const row = document.createElement("div");
         row.className = "item-row";
-        row.innerHTML = `<div><strong>💎 ${pk.label}</strong><span>${pk.price} ПС</span></div>`;
+        row.innerHTML = `<div><strong>💎 ${pk.label}</strong><small>Код от админа в течение 5 мин</small><span>${pk.price} ПС</span></div>`;
         const btn = document.createElement("button");
         btn.className = "mini-btn";
         btn.type = "button";
