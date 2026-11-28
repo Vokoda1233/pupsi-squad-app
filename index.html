@@ -77,6 +77,19 @@
       white-space: nowrap;
     }
 
+    .update-banner {
+      background: linear-gradient(135deg, rgba(108, 92, 231, 0.24), rgba(0, 210, 211, 0.16));
+      border: 1px solid rgba(108, 92, 231, 0.55);
+      border-radius: 16px;
+      padding: 12px 14px;
+      margin-bottom: 12px;
+      font-size: 12px;
+      line-height: 1.45;
+      color: #eef2ff;
+      font-weight: 700;
+      text-align: center;
+    }
+
     .rate-box {
       border-radius: 18px;
       padding: 14px 16px;
@@ -163,8 +176,8 @@
 
     .tabs {
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 6px;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 5px;
       background: var(--card);
       border: 1px solid var(--border);
       padding: 6px;
@@ -177,8 +190,8 @@
       color: var(--muted);
       border: none;
       border-radius: 12px;
-      padding: 10px 6px;
-      font-size: 12px;
+      padding: 9px 4px;
+      font-size: 11px;
       font-weight: 700;
       cursor: pointer;
       transition: 0.2s;
@@ -196,6 +209,8 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
     }
 
     .grid {
@@ -284,6 +299,11 @@
       transform: scale(0.98);
     }
 
+    .btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
     .btn-secondary {
       background: var(--card-2);
       color: var(--text);
@@ -357,9 +377,13 @@
     <div class="header">
       <div>
         <div class="brand-title">ПУПСИ СЛИВ / СКВАД</div>
-        <div class="brand-sub" id="userLabel">Экономика • Магазин • Игры • Аукцион</div>
+        <div class="brand-sub" id="userLabel">Экономика • Магазин • Колесо • Игры • Аукцион</div>
       </div>
       <div class="pill" id="ratePill">Курс: 1.00x</div>
+    </div>
+
+    <div class="update-banner">
+      🚨 АДМИН АБЬЮЗ В 11:00 В ЧЕСТЬ КРУПНОГО ОБНОВЛЕНИЯ 🚨
     </div>
 
     <div class="rate-box" id="rateBox">
@@ -378,10 +402,11 @@
     </div>
 
     <div class="tabs">
-      <button class="tab-btn active" data-tab="shop" onclick="switchTab('shop', this)">🛒 Магазин</button>
-      <button class="tab-btn" data-tab="commands" onclick="switchTab('commands', this)">📜 Команды</button>
+      <button class="tab-btn active" data-tab="shop" onclick="switchTab('shop', this)">🛒 Маг</button>
+      <button class="tab-btn" data-tab="wheel" onclick="switchTab('wheel', this)">🎡 Колесо</button>
       <button class="tab-btn" data-tab="games" onclick="switchTab('games', this)">🎮 Игры</button>
-      <button class="tab-btn" data-tab="auction" onclick="switchTab('auction', this)">🔨 Аукцион</button>
+      <button class="tab-btn" data-tab="auction" onclick="switchTab('auction', this)">🔨 Аук</button>
+      <button class="tab-btn" data-tab="commands" onclick="switchTab('commands', this)">📜 Ком</button>
     </div>
 
     <div id="tab-shop">
@@ -401,6 +426,45 @@
       <div class="grid" id="ourGoodsGrid"></div>
     </div>
 
+    <div id="tab-wheel" style="display:none;">
+      <div class="section-title">
+        <span>🎡 Колесо фортуны</span>
+        <span class="pill">1 прокрут = 1 500 ПС</span>
+      </div>
+      <div class="card" style="align-items:center; text-align:center;">
+        <div style="position:relative; width:240px; height:240px; margin:6px auto;">
+          <div style="position:absolute; top:-8px; left:50%; transform:translateX(-50%); z-index:5; font-size:24px;">🔻</div>
+          <div id="wheelDisc" style="
+            width:100%; height:100%; border-radius:50%;
+            border:4px solid rgba(255,255,255,0.2);
+            background: conic-gradient(
+              #16a34a 0deg 60deg,
+              #475569 60deg 120deg,
+              #9333ea 120deg 180deg,
+              #0284c7 180deg 240deg,
+              #d97706 240deg 300deg,
+              #e11d48 300deg 360deg
+            );
+            transition: transform 3.2s cubic-bezier(0.17, 0.67, 0.12, 0.99);
+            display:flex; align-items:center; justify-content:center;
+          ">
+            <div style="width:54px; height:54px; border-radius:50%; background:#141925; border:2px solid rgba(255,255,255,0.2); display:flex; align-items:center; justify-content:center; font-size:12px; font-weight:800;">ПС</div>
+          </div>
+        </div>
+
+        <div class="card-desc" style="text-align:left; width:100%;">
+          <b>Призы колеса:</b><br>
+          1. 3000 ПС • 2. Ничего • 3. Титул «Крутой»<br>
+          4. 1000 ПС • 5. Ещё один прокрут • 6. Буст на 2 часа при /work
+        </div>
+
+        <div class="card-desc" id="wheelStatus">Стоимость прокрута: 1 500 ПС</div>
+        <button class="btn btn-green" id="spinBtn" style="width:100%;" onclick="spinFortuneWheel()">
+          🎡 Крутить колесо (1 500 ПС)
+        </button>
+      </div>
+    </div>
+
     <div id="tab-commands" style="display:none;">
       <div class="section-title">
         <span>Все команды бота</span>
@@ -415,7 +479,7 @@
       <div class="card" style="margin-bottom:10px;">
         <div>
           <div class="card-title">🪙 Монетка 50/50</div>
-          <div class="card-desc">Выбирай сторону и ставку. При победе возврат x1.9 от ставки.</div>
+          <div class="card-desc">Выбирай сторону и ставку (50–50 000 ПС). При победе возврат x1.9 от ставки.</div>
         </div>
         <div class="row-gap">
           <input class="input" id="coinBet" type="number" min="50" max="50000" value="250" placeholder="Ставка в ПС" />
@@ -425,18 +489,18 @@
           </select>
         </div>
         <div class="row-gap">
-          <button class="btn btn-green" style="flex:1;" onclick="playCoinflip()">Сыграть в монетку</button>
+          <button class="btn btn-green" id="coinBtn" style="flex:1;" onclick="playCoinflip()">Сыграть в монетку</button>
         </div>
       </div>
 
       <div class="card">
         <div>
           <div class="card-title">🎁 Коробка удачи</div>
-          <div class="card-desc">Рискнуть ставкой и поймать множитель x0, x0.5, x1.5 или x2.5.</div>
+          <div class="card-desc">Рискнуть ставкой (50–50 000 ПС) и поймать множитель x0, x0.5, x1.5 или x2.5.</div>
         </div>
         <div class="row-gap">
           <input class="input" id="boxBet" type="number" min="50" max="50000" value="500" placeholder="Ставка в ПС" />
-          <button class="btn" onclick="playMysteryBox()">Открыть коробку</button>
+          <button class="btn" id="boxBtn" onclick="playMysteryBox()">Открыть коробку</button>
         </div>
       </div>
     </div>
@@ -484,6 +548,19 @@
     let currentRate = 1.00;
     let burstTimer = null;
 
+    let wheelRotation = 0;
+    let isSpinning = false;
+    let freeSpinNext = false;
+
+    const WHEEL_SEGMENTS = [
+      { index: 1, label: "3000 ПС", reward: "ps_3000" },
+      { index: 2, label: "Ничего", reward: "nothing" },
+      { index: 3, label: "Титул «Крутой»", reward: "title_cool" },
+      { index: 4, label: "1000 ПС", reward: "ps_1000" },
+      { index: 5, label: "Ещё один прокрут", reward: "free_spin" },
+      { index: 6, label: "Буст на 2 часа при /work", reward: "work_boost_2h" },
+    ];
+
     const ROBUX_PACKS = [
       { id: "robux_50", robux: 50, basePrice: 10000, title: "50 Robux", desc: "Заявка админу на 50 Robux" },
       { id: "robux_100", robux: 100, basePrice: 20000, title: "100 Robux", desc: "Заявка админу на 100 Robux" },
@@ -509,10 +586,12 @@
       { cmd: "/start", desc: "Запуск бота и приветственное меню" },
       { cmd: "/help", desc: "Список основных команд" },
       { cmd: "/app", desc: "Открыть это Mini App" },
-      { cmd: "/work", desc: "Отработать смену (уровни 1–500, налог 5–15%)" },
+      { cmd: "/bank", desc: "Посмотреть баланс общего банка сквада" },
+      { cmd: "/work", desc: "Отработать смену (налог идёт в банк)" },
       { cmd: "/hire @user работа [ур]", desc: "Админ: устроить игрока на работу" },
       { cmd: "/setrole @user Должность", desc: "Админ: назначить должность" },
       { cmd: "/setworklvl @user 10", desc: "Админ: задать уровень работы" },
+      { cmd: "/adminabuse", desc: "Админ: рандомный приз всем + опрос на 3 мин" },
       { cmd: "/levelup 1", desc: "Прокачать уровень работы" },
       { cmd: "/gear", desc: "Посмотреть текущее снаряжение и тиры" },
       { cmd: "/buygear", desc: "Улучшить снаряжение до следующего тира" },
@@ -533,6 +612,25 @@
       showToast._t = setTimeout(() => {
         el.style.display = "none";
       }, 2400);
+    }
+
+    function lockButtonTemp(btnId, ms = 1200) {
+      const btn = document.getElementById(btnId);
+      if (!btn) return;
+      btn.disabled = true;
+      setTimeout(() => {
+        btn.disabled = false;
+      }, ms);
+    }
+
+    function parseValidBet(inputId) {
+      const raw = document.getElementById(inputId).value;
+      const bet = parseInt(raw, 10);
+      if (!Number.isFinite(bet) || bet < 50 || bet > 50000) {
+        showToast("Ставка должна быть от 50 до 50 000 ПС");
+        return null;
+      }
+      return bet;
     }
 
     function calcRobuxPrice(basePrice) {
@@ -659,7 +757,7 @@
     }
 
     function switchTab(tabName, btnEl) {
-      ["shop", "commands", "games", "auction"].forEach((t) => {
+      ["shop", "wheel", "commands", "games", "auction"].forEach((t) => {
         document.getElementById("tab-" + t).style.display = t === tabName ? "block" : "none";
       });
       document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
@@ -673,6 +771,52 @@
         showToast("Отправлено (тест вне Telegram): " + payload.action);
         console.log("Payload:", payload);
       }
+    }
+
+    function spinFortuneWheel() {
+      if (isSpinning) return;
+      isSpinning = true;
+
+      const spinBtn = document.getElementById("spinBtn");
+      const statusEl = document.getElementById("wheelStatus");
+      spinBtn.disabled = true;
+
+      const wasFree = freeSpinNext;
+      freeSpinNext = false;
+
+      const segIdx = Math.floor(Math.random() * WHEEL_SEGMENTS.length);
+      const seg = WHEEL_SEGMENTS[segIdx];
+      const segCenterAngle = segIdx * 60 + 30;
+      const targetMod = (360 - segCenterAngle + 360) % 360;
+      const currentMod = ((wheelRotation % 360) + 360) % 360;
+      const deltaToTarget = (targetMod - currentMod + 360) % 360;
+
+      wheelRotation += 360 * 5 + deltaToTarget;
+      document.getElementById("wheelDisc").style.transform = `rotate(${wheelRotation}deg)`;
+      statusEl.textContent = wasFree ? "Бесплатный прокрут крутится..." : "Списываем 1 500 ПС и крутим...";
+
+      setTimeout(() => {
+        if (seg.reward === "free_spin") {
+          freeSpinNext = true;
+          statusEl.textContent = "🎉 Выпало: Ещё один прокрут! Следующий спин бесплатный.";
+          spinBtn.textContent = "🎡 Бесплатный прокрут!";
+        } else {
+          statusEl.textContent = `Выпало: ${seg.label}`;
+          spinBtn.textContent = "🎡 Крутить колесо (1 500 ПС)";
+        }
+
+        sendToBot({
+          action: "spin_wheel",
+          cost: wasFree ? 0 : 1500,
+          free_spin: wasFree,
+          sector: seg.index,
+          label: seg.label,
+          reward: seg.reward,
+        });
+
+        spinBtn.disabled = false;
+        isSpinning = false;
+      }, 3250);
     }
 
     function buyRobux(packId, robux, pricePs) {
@@ -695,12 +839,11 @@
     }
 
     function playCoinflip() {
-      const bet = parseInt(document.getElementById("coinBet").value, 10) || 0;
+      const bet = parseValidBet("coinBet");
+      if (bet === null) return;
       const side = document.getElementById("coinSide").value;
-      if (bet < 50) {
-        showToast("Минимальная ставка — 50 ПС");
-        return;
-      }
+      lockButtonTemp("coinBtn");
+      showToast("Отправляем ставку в монетку...");
       sendToBot({
         action: "minigame_coinflip",
         bet: bet,
@@ -709,11 +852,10 @@
     }
 
     function playMysteryBox() {
-      const bet = parseInt(document.getElementById("boxBet").value, 10) || 0;
-      if (bet < 50) {
-        showToast("Минимальная ставка — 50 ПС");
-        return;
-      }
+      const bet = parseValidBet("boxBet");
+      if (bet === null) return;
+      lockButtonTemp("boxBtn");
+      showToast("Открываем коробку удачи...");
       sendToBot({
         action: "minigame_box",
         bet: bet,
