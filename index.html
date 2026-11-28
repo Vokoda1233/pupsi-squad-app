@@ -910,18 +910,47 @@ if (Number.isFinite(paramXp) && paramXp >= 0) {
   }
 }
 
-if (Number.isFinite(paramLevel) && paramLevel >= 1) {
-  passState.level = Math.min(10, Math.floor(paramLevel));
-} else if (Number.isFinite(paramXp) && paramXp >= 0) {
-  passState.level = calcLevel;
-}
+    const STORAGE_KEY = "pupsi_pass_state_v1";
+const hasUrlLevel = Number.isFinite(paramLevel) && paramLevel >= 1;
+const hasUrlXp = Number.isFinite(paramXp) && paramXp >= 0;
 
-if (Number.isFinite(paramXp) && paramXp >= 0) {
-  passState.xp = passState.level === calcLevel ? leftoverXp : Math.floor(paramXp);
-}
+if (hasUrlLevel || hasUrlXp || paramPro === "1" || paramPro === "true") {
+  if (hasUrlLevel) {
+    passState.level = Math.min(10, Math.floor(paramLevel));
+  } else if (hasUrlXp) {
+    passState.level = calcLevel;
+  }
 
-if (paramPro === "1" || paramPro === "true") {
-  passState.hasPro = true;
+  if (hasUrlXp) {
+    passState.xp = passState.level === calcLevel ? leftoverXp : Math.floor(paramXp);
+  }
+
+  if (paramPro === "1" || paramPro === "true") {
+    passState.hasPro = true;
+  }
+
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({
+      level: passState.level,
+      xp: passState.xp,
+      hasPro: passState.hasPro
+    }));
+  } catch (e) {}
+} else {
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
+    if (saved) {
+      if (Number.isFinite(saved.level) && saved.level >= 1) {
+        passState.level = Math.min(10, Math.floor(saved.level));
+      }
+      if (Number.isFinite(saved.xp) && saved.xp >= 0) {
+        passState.xp = Math.floor(saved.xp);
+      }
+      if (typeof saved.hasPro === "boolean") {
+        passState.hasPro = saved.hasPro;
+      }
+    }
+  } catch (e) {}
 }
     function renderPass() {
       const req = getLevelReq(passState.level);
