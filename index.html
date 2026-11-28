@@ -367,13 +367,14 @@
   </style>
 </head>
 <body>
+  <audio id="bgMusic" src="./music.mp3" loop preload="none"></audio>
   <canvas id="snowCanvas"></canvas>
 
   <div class="app">
     <div class="header">
       <div class="brand">💎 Пупси Сквад</div>
       <div class="header-actions">
-        <button id="musicToggle" class="btn-mini" type="button">🎵 Last Christmas</button>
+        <button id="musicToggle" class="btn-mini" type="button">🎵 Трек</button>
         <button id="snowToggle" class="btn-mini" type="button">❄️ Снег</button>
         <button id="soundToggle" class="btn-mini" type="button">🔊 Звук</button>
         <button id="openEventModal" class="btn-mini" type="button">🎪 Ивент</button>
@@ -592,15 +593,18 @@
     initSnow();
     renderSnow();
 
-    // Звук и фоновая мелодия в стиле Last Christmas на Web Audio API
+    // Звук, тег <audio id="bgMusic" src="./music.mp3"> и запасной синтезатор
     let soundEnabled = true;
     let musicEnabled = false;
+    let usingSynthFallback = false;
     let audioCtx = null;
     let musicTimer = null;
     let noteIndex = 0;
 
-    // Узнаваемый мотив в духе Last Christmas (частоты в Гц и длительности в долях)
-    const LAST_CHRISTMAS_MELODY = [
+    const bgMusic = document.getElementById("bgMusic");
+    const musicToggle = document.getElementById("musicToggle");
+
+    const FALLBACK_MELODY = [
       [783.99, 1], [783.99, 0.75], [659.25, 0.25], [783.99, 1],
       [880.00, 1], [783.99, 1], [659.25, 1],
       [587.33, 1], [587.33, 0.75], [659.25, 0.25], [587.33, 1],
@@ -620,12 +624,12 @@
       return audioCtx;
     }
 
-    function playMelodyStep() {
-      if (!musicEnabled) return;
+    function playFallbackStep() {
+      if (!musicEnabled || !usingSynthFallback) return;
       const ctxAudio = getAudioCtx();
       if (!ctxAudio) return;
 
-      const [freq, beats] = LAST_CHRISTMAS_MELODY[noteIndex % LAST_CHRISTMAS_MELODY.length];
+      const [freq, beats] = FALLBACK_MELODY[noteIndex % FALLBACK_MELODY.length];
       noteIndex += 1;
 
       const durationSec = beats * 0.34;
@@ -643,22 +647,46 @@
       osc.start();
       osc.stop(ctxAudio.currentTime + durationSec + 0.02);
 
-      musicTimer = setTimeout(playMelodyStep, Math.round(durationSec * 1000));
+      musicTimer = setTimeout(playFallbackStep, Math.round(durationSec * 1000));
     }
 
-    const musicToggle = document.getElementById("musicToggle");
-    musicToggle.addEventListener("click", () => {
-      musicEnabled = !musicEnabled;
+    function stopMusic() {
+      musicEnabled = false;
+      usingSynthFallback = false;
       if (musicTimer) {
         clearTimeout(musicTimer);
         musicTimer = null;
       }
+      if (bgMusic) {
+        bgMusic.pause();
+      }
+      musicToggle.textContent = "🎵 Трек";
+    }
+
+    musicToggle.addEventListener("click", async () => {
       if (musicEnabled) {
-        musicToggle.textContent = "🎶 Играет";
-        getAudioCtx();
-        playMelodyStep();
+        stopMusic();
+        return;
+      }
+
+      musicEnabled = true;
+      musicToggle.textContent = "🎶 Играет";
+      usingSynthFallback = false;
+
+      if (bgMusic) {
+        try {
+          bgMusic.volume = 0.45;
+          await bgMusic.play();
+          return;
+        } catch (err) {
+          usingSynthFallback = true;
+          getAudioCtx();
+          playFallbackStep();
+        }
       } else {
-        musicToggle.textContent = "🎵 Last Christmas";
+        usingSynthFallback = true;
+        getAudioCtx();
+        playFallbackStep();
       }
     });
 
