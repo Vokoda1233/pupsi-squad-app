@@ -1769,8 +1769,20 @@
       </div>
     </div>
 
-    <!-- ВКЛАДКА 10: КРАФТ И ЛОТЕРЕЯ -->
+    <!-- ВКЛАДКА 10: КРАФТ, ПОЕЗД И ЛОТЕРЕЯ -->
     <div id="tab-market" class="section">
+      <div class="card" style="border-color: rgba(116, 215, 255, 0.36);">
+        <div class="card-title">
+          <span>🚂 Новогодний Экспресс</span>
+          <span id="trainStatusBadge" class="pct">На станции</span>
+        </div>
+        <div id="trainTrackNote" class="muted" style="margin-bottom:10px;">
+          Отправляй поезд в зимние экспедиции за ПС, снежинками и билетами!
+        </div>
+        <button id="claimTrainBtn" class="btn-gold" type="button" style="display:none; margin-bottom:10px;">🎁 Разгрузить вагон!</button>
+        <div id="trainRoutesList"></div>
+      </div>
+
       <div class="card">
         <div class="card-title">
           <span>🧪 Крафт из снежинок</span>
@@ -1887,6 +1899,8 @@
     const paramLotCnt = urlParams.has("lot_cnt") ? Number(urlParams.get("lot_cnt")) : 0;
     const paramNicholasStatus = urlParams.get("nicholas_status") || "";
     const paramNicholasTs = urlParams.has("nicholas_ts") ? Number(urlParams.get("nicholas_ts")) : Math.floor(new Date(2026, 11, 6, 0, 0, 0).getTime() / 1000);
+    const paramTrainRoute = urlParams.get("train_route") || "";
+    const paramTrainEndTs = urlParams.has("train_end_ts") ? Number(urlParams.get("train_end_ts")) : 0;
 
     const WINTER_END_TS = Number.isFinite(paramWinterEndTs) && paramWinterEndTs > 0
       ? paramWinterEndTs
@@ -3798,6 +3812,65 @@
 
     updateNicholasCard();
     setInterval(updateNicholasCard, 1000);
+
+    // Новогодний Экспресс (Экспедиции)
+    const TRAIN_ROUTES_LIST = [
+      { id: "forest", name: "🌲 Заснеженный лес (1ч)", cost: 0, reward: "+300 ПС, +2–4 ❄️, +20 XP" },
+      { id: "cave", name: "🧊 Ледяная пещера (2ч)", cost: 250, reward: "+750 ПС, +4–7 ❄️, 45% билет" },
+      { id: "palace", name: "🏰 Резиденция Мороза (4ч)", cost: 600, reward: "+2000 ПС, +8–12 ❄️, 70% билет" }
+    ];
+
+    window.startTrainRoute = function (routeId) {
+      sendPayload({ action: "start_train", route: routeId });
+    };
+
+    function renderTrainExpress() {
+      const badge = document.getElementById("trainStatusBadge");
+      const note = document.getElementById("trainTrackNote");
+      const claimBtn = document.getElementById("claimTrainBtn");
+      const listEl = document.getElementById("trainRoutesList");
+      const nowSec = Math.floor(Date.now() / 1000);
+      const inTrip = Boolean(paramTrainRoute);
+      const arrived = inTrip && paramTrainEndTs <= nowSec;
+
+      if (inTrip && !arrived) {
+        const rem = Math.max(0, paramTrainEndTs - nowSec);
+        if (badge) badge.textContent = "🚂💨 В пути";
+        if (note) note.innerHTML = `Поезд едет! Прибытие через: <b>${formatCountdown(rem, true)}</b>`;
+        if (claimBtn) claimBtn.style.display = "none";
+      } else if (arrived) {
+        if (badge) badge.textContent = "🎉 Прибыл!";
+        if (note) note.innerHTML = "<b>Экспресс вернулся с добычей!</b> Нажми кнопку ниже, чтобы разгрузить вагон:";
+        if (claimBtn) {
+          claimBtn.style.display = "block";
+          claimBtn.onclick = () => {
+            claimBtn.disabled = true;
+            sendPayload({ action: "claim_train" });
+          };
+        }
+      } else {
+        if (badge) badge.textContent = "На станции";
+        if (note) note.textContent = "Отправляй поезд в зимние экспедиции за ПС, снежинками и билетами!";
+        if (claimBtn) claimBtn.style.display = "none";
+      }
+
+      if (listEl) {
+        listEl.innerHTML = TRAIN_ROUTES_LIST.map((r) => `
+          <div class="list-row">
+            <div>
+              <div class="item-name">${r.name}</div>
+              <div class="item-sub">${r.reward}</div>
+            </div>
+            <button class="btn-buy" type="button" ${inTrip ? "disabled" : ""} onclick="startTrainRoute('${r.id}')">
+              ${r.cost === 0 ? "Бесплатно" : `${r.cost} ПС`}
+            </button>
+          </div>
+        `).join("");
+      }
+    }
+
+    renderTrainExpress();
+    setInterval(renderTrainExpress, 1000);
 
     // Вкладка 5: Сезонный Пасс (10 уровней, каждый сезон 1 месяц)
     const ticketWord = winterActive ? "билет" : "спин";
