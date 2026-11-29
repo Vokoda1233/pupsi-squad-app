@@ -1548,6 +1548,69 @@
         ]
       },
       {
+        id: "winter_xp",
+        icon: "🎟",
+        title: "Пасс-кейс Снеговика",
+        price: 750,
+        allowTicket: true,
+        desc: "Для пасса: +120 до +350 XP, билеты, ПС или титул «Мастер Пасса»",
+        rewards: [
+          { label: "+120 XP пасса", chance: "30%", color: "#06b6d4" },
+          { label: "+220 XP пасса", chance: "22%", color: "#3b82f6" },
+          { label: "+350 XP пасса", chance: "12%", color: "#8b5cf6" },
+          { label: "350 ПС", chance: "18%", color: "#64748b" },
+          { label: "+500 ПС и +1 билет", chance: "10%", color: "#10b981" },
+          { label: "Титул «Мастер Пасса» (повтор +800 ПС)", chance: "8%", color: "#ec4899" }
+        ]
+      },
+      {
+        id: "winter_work",
+        icon: "🛠",
+        title: "Шкатулка Трудяги",
+        price: 1400,
+        allowTicket: false,
+        desc: "Для заработка: +2/+4 ур. работы, бусты 4ч–8ч или апгрейд снаряги",
+        rewards: [
+          { label: "+2 уровня работы", chance: "25%", color: "#8b5cf6" },
+          { label: "+4 уровня работы", chance: "15%", color: "#a855f7" },
+          { label: "Буст /work x1.5 (4ч)", chance: "22%", color: "#06b6d4" },
+          { label: "Буст /work x1.5 (8ч)", chance: "12%", color: "#10b981" },
+          { label: "+1 тир снаряжения (макс -> +2000 ПС)", chance: "10%", color: "#f59e0b" },
+          { label: "1000 ПС", chance: "16%", color: "#64748b" }
+        ]
+      },
+      {
+        id: "winter_luck",
+        icon: "🎲",
+        title: "Рулетка Мороза",
+        price: 2400,
+        allowTicket: false,
+        desc: "Риск x0.25 или куш x2 / x3 (до 7200 ПС) и +2 билета!",
+        rewards: [
+          { label: "600 ПС (x0.25 — риск!)", chance: "26%", color: "#64748b" },
+          { label: "2400 ПС (возврат)", chance: "22%", color: "#3b82f6" },
+          { label: "4800 ПС (x2!)", chance: "24%", color: "#10b981" },
+          { label: "7200 ПС (x3 Джекпот!)", chance: "12%", color: "#ef4444" },
+          { label: "+1200 ПС и +2 билета", chance: "16%", color: "#f59e0b" }
+        ]
+      },
+      {
+        id: "winter_royal",
+        icon: "💎",
+        title: "Ледяной Сейф",
+        price: 4200,
+        allowTicket: false,
+        desc: "Премиум: до 8400 ПС, снаряга +2000 ПС, PRO Пасс или титул",
+        rewards: [
+          { label: "2100 ПС (x0.5)", chance: "24%", color: "#64748b" },
+          { label: "6000 ПС", chance: "20%", color: "#3b82f6" },
+          { label: "8400 ПС (x2!)", chance: "16%", color: "#10b981" },
+          { label: "+1 тир экипы + 2000 ПС", chance: "16%", color: "#06b6d4" },
+          { label: "PRO Пасс (или +6500 ПС)", chance: "10%", color: "#ffd166" },
+          { label: "Титул «Хранитель Льда» + 2500 ПС", chance: "14%", color: "#ec4899" }
+        ]
+      },
+      {
         id: "winter_5",
         icon: "🌟",
         title: "ГЛАВНЫЙ ОГРОМНЫЙ ПОДАРОК",
@@ -1763,6 +1826,22 @@
         winter_4: {
           bg: "linear-gradient(135deg, #8b5cf6, #4f46e5)",
           svg: '<svg viewBox="0 0 24 24" fill="none"><rect x="3" y="9" width="18" height="3.5" rx="1" fill="#ddd6fe"/><rect x="4.5" y="12.5" width="15" height="8.5" rx="1.5" fill="#a78bfa"/><rect x="10.8" y="9" width="2.4" height="12" fill="#74d7ff"/><path d="M12 9H8.5a2.3 2.3 0 1 1 0-4.6C11 4.4 12 9 12 9zm0 0h3.5a2.3 2.3 0 1 0 0-4.6C13 4.4 12 9 12 9z" stroke="#74d7ff" stroke-width="1.9" stroke-linecap="round"/></svg>'
+        },
+        winter_xp: {
+          bg: "linear-gradient(135deg, #06b6d4, #2563eb)",
+          svg: '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M4 8a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-2a2 2 0 0 0 0-4V8z"/><path d="M9 12h6M12 9v6"/></svg>'
+        },
+        winter_work: {
+          bg: "linear-gradient(135deg, #f97316, #ea580c)",
+          svg: '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>'
+        },
+        winter_luck: {
+          bg: "linear-gradient(135deg, #ec4899, #be185d)",
+          svg: '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><rect x="4" y="4" width="16" height="16" rx="3"/><circle cx="9" cy="9" r="1.2" fill="#fff"/><circle cx="15" cy="9" r="1.2" fill="#fff"/><circle cx="12" cy="12" r="1.2" fill="#fff"/><circle cx="9" cy="15" r="1.2" fill="#fff"/><circle cx="15" cy="15" r="1.2" fill="#fff"/></svg>'
+        },
+        winter_royal: {
+          bg: "linear-gradient(135deg, #0ea5e9, #1d4ed8)",
+          svg: '<svg viewBox="0 0 24 24" fill="none" stroke="#e0f2fe" stroke-width="2"><polygon points="12 2 20 8 16 21 8 21 4 8"/><path d="M4 8h16M12 2v19"/></svg>'
         },
         winter_5: {
           bg: "linear-gradient(135deg, #ffd166, #f59e0b)",
