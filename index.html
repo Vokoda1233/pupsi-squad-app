@@ -2087,20 +2087,20 @@
       const driftsEl = document.getElementById("snowdriftsLayer");
       const nyEl = document.getElementById("newYearCountdown");
 
-      if (tempEl) tempEl.textContent = `${dayLabel} • ${temp}°C`;
-      if (condEl) condEl.textContent = snowEnabled ? "❄️ Снегопад" : "☁️ Ясно";
+      if (tempEl) tempEl.textContent = translateString(`${dayLabel} • ${temp}°C`, currentLang);
+      if (condEl) condEl.textContent = translateString(snowEnabled ? "❄️ Снегопад" : "☁️ Ясно", currentLang);
       if (driftsEl) driftsEl.style.opacity = snowEnabled ? "1" : "0.45";
 
       if (snowCdEl) {
         if (!winterActive) {
-          snowCdEl.textContent = "Зима завершена";
+          snowCdEl.textContent = translateString("Зима завершена", currentLang);
         } else if (inPause) {
           const remSec = ((pauseStartMin + pauseDurationMin) - curMin) * 60 - curSec;
           const mm = String(Math.floor(Math.max(0, remSec) / 60)).padStart(2, "0");
           const ss = String(Math.max(0, remSec) % 60).padStart(2, "0");
-          snowCdEl.textContent = `След. снег через ${mm}:${ss}`;
+          snowCdEl.textContent = translateString(`След. снег через ${mm}:${ss}`, currentLang);
         } else {
-          snowCdEl.textContent = "❄️ Снег идёт";
+          snowCdEl.textContent = translateString("❄️ Снег идёт", currentLang);
         }
       }
 
@@ -2108,11 +2108,11 @@
         const nyDate = new Date(now.getFullYear(), 11, 31, 23, 59, 59);
         const diffSec = Math.max(0, Math.floor((nyDate.getTime() - now.getTime()) / 1000));
         if (diffSec <= 0) {
-          nyEl.textContent = "С Новым годом!";
+          nyEl.textContent = translateString("С Новым годом!", currentLang);
         } else {
           const d = Math.floor(diffSec / 86400);
           const h = Math.floor((diffSec % 86400) / 3600);
-          nyEl.textContent = `${d}д ${h}ч`;
+          nyEl.textContent = currentLang === "en" ? `${d}d ${h}h` : `${d}д ${h}ч`;
         }
       }
     }
@@ -2234,15 +2234,6 @@
           [659.25, 0.8], [659.25, 0.8], [659.25, 1.5],
           [659.25, 0.8], [659.25, 0.8], [659.25, 1.5],
           [659.25, 0.8], [783.99, 0.8], [523.25, 1.1], [587.33, 0.5], [659.25, 2.0]
-        ]
-      },
-      {
-        name: "All I Want for Christmas",
-        src: "./music2.mp3",
-        melody: [
-          [783.99, 0.7], [880.00, 0.7], [987.77, 0.7], [1174.66, 0.9], [1046.50, 0.7], [987.77, 0.7], [880.00, 1.1],
-          [783.99, 0.7], [987.77, 0.7], [880.00, 0.7], [783.99, 0.9], [659.25, 0.7], [587.33, 1.2],
-          [523.25, 0.7], [659.25, 0.7], [783.99, 0.7], [880.00, 0.9], [783.99, 0.7], [659.25, 0.7], [587.33, 1.4]
         ]
       }
     ];
@@ -3040,20 +3031,20 @@
       const resetEl = document.getElementById("treeResetNote");
       const fillEl = document.getElementById("treeProgressFill");
 
-      if (badge) badge.textContent = `${treeLeft} / 300 тапов`;
+      if (badge) badge.textContent = translateString(`${treeLeft} / 300 тапов`, currentLang);
       if (earnedEl) earnedEl.textContent = String(treeSessionEarned);
       if (fillEl) fillEl.style.width = `${Math.round((treeLeft / 300) * 100)}%`;
 
       if (claimBtn) {
         if (treeSessionEarned > 0) {
           claimBtn.disabled = false;
-          claimBtn.textContent = `💰 Забрать +${treeSessionEarned} ПС в баланс`;
+          claimBtn.textContent = translateString(`💰 Забрать +${treeSessionEarned} ПС в баланс`, currentLang);
         } else if (treeLeft <= 0) {
           claimBtn.disabled = true;
-          claimBtn.textContent = "⏳ Лимит 300 тапов за 12ч исчерпан";
+          claimBtn.textContent = translateString("⏳ Лимит 300 тапов за 12ч исчерпан", currentLang);
         } else {
           claimBtn.disabled = true;
-          claimBtn.textContent = "💰 Нажми на ёлку, чтобы собрать ПС";
+          claimBtn.textContent = translateString("💰 Нажми на ёлку, чтобы собрать ПС", currentLang);
         }
       }
 
@@ -3062,7 +3053,8 @@
         if (rem > 0) {
           const h = Math.floor(rem / 3600);
           const m = Math.floor((rem % 3600) / 60);
-          resetEl.textContent = `Сброс лимита через ${h}ч ${m}м`;
+          const suffix = currentLang === "en" ? `${h}h ${m}m` : `${h}ч ${m}м`;
+          resetEl.textContent = `${translateString("Сброс лимита через", currentLang)} ${suffix}`;
         }
       }
     }
@@ -3840,11 +3832,11 @@
           const rem = Math.max(0, (paramNicholasTs || startTs) - nowSec);
           badge.textContent = formatCountdown(rem, false);
         } else if (st === "ready") {
-          badge.textContent = "🎉 СЕГОДНЯ!";
+          badge.textContent = translateString("🎉 СЕГОДНЯ!", currentLang);
         } else if (st === "claimed") {
-          badge.textContent = "✅ Получено";
+          badge.textContent = translateString("✅ Получено", currentLang);
         } else {
-          badge.textContent = "Завершён";
+          badge.textContent = translateString("Завершён", currentLang);
         }
       }
 
@@ -3852,20 +3844,20 @@
         if (st === "ready") {
           if (pillowShakes < 5) {
             btn.disabled = true;
-            btn.textContent = `🛏 Потряси подушку (${pillowShakes} / 5)`;
+            btn.textContent = translateString(`🛏 Потряси подушку (${pillowShakes} / 5)`, currentLang);
           } else {
             btn.disabled = false;
-            btn.textContent = "🎁 Отправить награды в бот!";
+            btn.textContent = translateString("🎁 Отправить награды в бот!", currentLang);
           }
         } else if (st === "claimed") {
           btn.disabled = true;
-          btn.textContent = "✅ Подарок под подушкой уже получен";
+          btn.textContent = translateString("✅ Подарок под подушкой уже получен", currentLang);
         } else if (st === "ended") {
           btn.disabled = true;
-          btn.textContent = "❄️ Праздник завершился";
+          btn.textContent = translateString("❄️ Праздник завершился", currentLang);
         } else {
           btn.disabled = true;
-          btn.textContent = "⏳ Откроется 6 декабря";
+          btn.textContent = translateString("⏳ Откроется 6 декабря", currentLang);
         }
       }
     }
@@ -3893,7 +3885,7 @@
           const btn = document.getElementById("claimNicholasBtn");
           if (btn) {
             btn.disabled = true;
-            btn.textContent = "⏳ Бот отправляет награды...";
+            btn.textContent = translateString("⏳ Бот отправляет награды...", currentLang);
           }
           setTimeout(() => {
             sendPayload({ action: "claim_nicholas" });
@@ -3927,12 +3919,12 @@
 
       if (inTrip && !arrived) {
         const rem = Math.max(0, paramTrainEndTs - nowSec);
-        if (badge) badge.textContent = "🚂💨 В пути";
-        if (note) note.innerHTML = `Поезд едет! Прибытие через: <b>${formatCountdown(rem, true)}</b>`;
+        if (badge) badge.textContent = translateString("🚂💨 В пути", currentLang);
+        if (note) note.innerHTML = `${translateString("Поезд едет! Прибытие через:", currentLang)} <b>${formatCountdown(rem, true)}</b>`;
         if (claimBtn) claimBtn.style.display = "none";
       } else if (arrived) {
-        if (badge) badge.textContent = "🎉 Прибыл!";
-        if (note) note.innerHTML = "<b>Экспресс вернулся с добычей!</b> Нажми кнопку ниже, чтобы разгрузить вагон:";
+        if (badge) badge.textContent = translateString("🎉 Прибыл!", currentLang);
+        if (note) note.innerHTML = `<b>${translateString("Экспресс вернулся с добычей!", currentLang)}</b> ${translateString("Нажми кнопку ниже, чтобы разгрузить вагон:", currentLang)}`;
         if (claimBtn) {
           claimBtn.style.display = "block";
           claimBtn.onclick = () => {
@@ -3941,8 +3933,8 @@
           };
         }
       } else {
-        if (badge) badge.textContent = "На станции";
-        if (note) note.textContent = "Отправляй поезд в зимние экспедиции за ПС, снежинками и билетами!";
+        if (badge) badge.textContent = translateString("На станции", currentLang);
+        if (note) note.textContent = translateString("Отправляй поезд в зимние экспедиции за ПС, снежинками и билетами!", currentLang);
         if (claimBtn) claimBtn.style.display = "none";
       }
 
@@ -3950,11 +3942,11 @@
         listEl.innerHTML = TRAIN_ROUTES_LIST.map((r) => `
           <div class="list-row">
             <div>
-              <div class="item-name">${r.name}</div>
-              <div class="item-sub">${r.reward}</div>
+              <div class="item-name">${translateString(r.name, currentLang)}</div>
+              <div class="item-sub">${translateString(r.reward, currentLang)}</div>
             </div>
             <button class="btn-buy" type="button" ${inTrip ? "disabled" : ""} onclick="startTrainRoute('${r.id}')">
-              ${r.cost === 0 ? "Бесплатно" : `${r.cost} ПС`}
+              ${r.cost === 0 ? translateString("Бесплатно", currentLang) : translateString(`${r.cost} ПС`, currentLang)}
             </button>
           </div>
         `).join("");
@@ -4000,6 +3992,294 @@
       else if (savedLang && UI_I18N[savedLang]) currentLang = savedLang;
     } catch (e) {}
 
+    const TEXT_ORIGINALS = new WeakMap();
+    const PHRASE_MAP = {
+      uk: [
+        ["Пупси Сквад", "Пупсі Сквад"],
+        ["Главная Новогодняя Ёлка", "Головна Новорічна Ялинка"],
+        ["1 тап по ёлке =", "1 тап по ялинці ="],
+        ["Лимит 300 тапов каждые 12 часов", "Ліміт 300 тапів кожні 12 годин"],
+        ["Натапано:", "Натапано:"],
+        ["Лимит обновляется каждые 12ч", "Ліміт оновлюється кожні 12г"],
+        ["Нажми на ёлку, чтобы собрать ПС", "Натисни на ялинку, щоб зібрати ПС"],
+        ["Забрать +", "Забрати +"],
+        ["Подушка Святого Николая (6 дек.)", "Подушка Святого Миколая (6 груд.)"],
+        ["6 декабря потряси подушку 5 раз — появятся награды и бот сразу их зачислит!", "6 грудня потряси подушку 5 разів — з'являться нагороди і бот одразу їх зарахує!"],
+        ["Откроется 6 декабря", "Відкриється 6 грудня"],
+        ["Потряси подушку", "Потряси подушку"],
+        ["Письмо Деду Морозу", "Лист Діду Морозу"],
+        ["Напиши, что хочешь на Новый год — за первое письмо получишь", "Напиши, що хочеш на Новий рік — за перший лист отримаєш"],
+        ["Отправить", "Надіслати"],
+        ["Моё новогоднее желание...", "Моє новорічне бажання..."],
+        ["Золотая", "Золота"],
+        ["Ледяная", "Крижана"],
+        ["Рубин", "Рубін"],
+        ["Зимние подарки вместо колеса", "Зимові подарунки замість колеса"],
+        ["Акция до 15 января 23:59", "Акція до 15 січня 23:59"],
+        ["Лента удачи (Кто что выбил)", "Стрічка удачі (Хто що вибив)"],
+        ["Пока нет редких дропов — открой первый подарок!", "Поки немає рідкісних дропів — відкрий перший подарунок!"],
+        ["Гарант Мега-подарка (5000 ПС)", "Гарант Мега-подарунка (5000 ПС)"],
+        ["На 5-е открытие без топ-дропа — гарантированный суперприз!", "На 5-те відкриття без топ-дропу — гарантований суперприз!"],
+        ["Нажми на любой подарок — бот откроет его, начислит награду,", "Натисни на будь-який подарунок — бот відкриє його, нарахує нагороду,"],
+        ["очков ивента", "очок івенту"],
+        ["XP пасса", "XP пасу"],
+        ["Магазин улучшений и титулов", "Крамниця покращень і титулів"],
+        ["Аукцион лота", "Аукціон лота"],
+        ["Поставить", "Поставити"],
+        ["Вывод Robux", "Виведення Robux"],
+        ["Курс:", "Курс:"],
+        ["После заявки администратор вышлет код в течение 5 минут.", "Після заявки адміністратор надішле код протягом 5 хвилин."],
+        ["Ледяной Голем", "Крижаний Голем"],
+        ["Ударить Босса", "Ударити Боса"],
+        ["Новогодняя Память (Скилл)", "Новорічна Пам'ять (Скіл)"],
+        ["Ходов:", "Ходів:"],
+        ["Заново", "Заново"],
+        ["Собери все пары", "Збери всі пари"],
+        ["Поймай Подарок (Реакция 15с)", "Спіймай Подарунок (Реакція 15с)"],
+        ["Очки:", "Очки:"],
+        ["Старт (15 сек)", "Старт (15 сек)"],
+        ["Забрать", "Забрати"],
+        ["Новогодний Сейф (Логика)", "Новорічний Сейф (Логіка)"],
+        ["Попытки:", "Спроби:"],
+        ["Проверить", "Перевірити"],
+        ["Новый код", "Новий код"],
+        ["Взломай сейф", "Зламай сейф"],
+        ["Мини-игры на удачу", "Міні-ігри на удачу"],
+        ["Монетка", "Монетка"],
+        ["Орёл", "Орел"],
+        ["Решка", "Решка"],
+        ["Коробка удачи", "Коробка удачі"],
+        ["Открыть коробку удачи", "Відкрити коробку удачі"],
+        ["Боевой Пасс", "Бойовий Пас"],
+        ["Сезон", "Сезон"],
+        ["Уровень", "Рівень"],
+        ["Забрать награды", "Забрати нагороди"],
+        ["Купить PRO", "Купити PRO"],
+        ["До следующего сезона (1 мес.):", "До наступного сезону (1 міс.):"],
+        ["Зимний адвент-календарь", "Зимовий адвент-календар"],
+        ["Забрать награду дня", "Забрати нагороду дня"],
+        ["Твой профиль в Пупси Скваде", "Твій профіль у Пупсі Скваді"],
+        ["Баланс", "Баланс"],
+        ["Билеты", "Квитки"],
+        ["Билетов:", "Квитків:"],
+        ["Работа", "Робота"],
+        ["Снаряжение", "Спорядження"],
+        ["Очки ивента", "Очки івенту"],
+        ["Титулы", "Титули"],
+        ["Все достижения", "Усі досягнення"],
+        ["Твой питомец", "Твій улюбленець"],
+        ["Накоплено:", "Накопичено:"],
+        ["Собрать доход", "Зібрати дохід"],
+        ["Улучшить", "Покращити"],
+        ["Магазин питомцев", "Крамниця улюбленців"],
+        ["Новогодний бизнес", "Новорічний бізнес"],
+        ["Выручка:", "Виручка:"],
+        ["Забрать выручку", "Забрати виручку"],
+        ["Новогодний Экспресс", "Новорічний Експрес"],
+        ["На станции", "На станції"],
+        ["Крафт из снежинок", "Крафт зі сніжинок"],
+        ["Лотерея Сквада", "Лотерея Скваду"],
+        ["Джекпот:", "Джекпот:"],
+        ["Купить билет", "Купити квиток"],
+        ["Открыть", "Відкрити"],
+        ["Шансы", "Шанси"],
+        ["День", "День"],
+        ["Ночь", "Ніч"],
+        ["Снегопад", "Снігопад"],
+        ["Снег идёт", "Сніг іде"],
+        ["След. снег через", "Наст. сніг через"],
+        ["До НГ:", "До НР:"],
+        ["тапов", "тапів"],
+        ["подарок", "подарунок"],
+        ["Салют", "Салют"],
+        ["Звук", "Звук"],
+        ["Ивент", "Івент"],
+        ["Трек", "Трек"],
+        ["Бесплатно", "Безкоштовно"],
+        ["Ясно", "Ясно"],
+        ["Зима завершена", "Зима завершена"],
+        ["С Новым годом!", "З Новим роком!"],
+        ["Лимит 300 тапов за 12ч исчерпан", "Ліміт 300 тапів за 12год вичерпано"],
+        ["Сброс лимита через", "Скидання ліміту через"],
+        ["СЕГОДНЯ!", "СЬОГОДНІ!"],
+        ["Получено", "Отримано"],
+        ["Завершён", "Завершено"],
+        ["Отправить награды в бот!", "Надіслати нагороди в бот!"],
+        ["Подарок под подушкой уже получен", "Подарунок під подушкою вже отримано"],
+        ["Праздник завершился", "Свято завершилося"],
+        ["Бот отправляет награды...", "Бот надсилає нагороди..."],
+        ["В пути", "У дорозі"],
+        ["Поезд едет! Прибытие через:", "Поїзд їде! Прибуття через:"],
+        ["Прибыл!", "Прибув!"],
+        ["Экспресс вернулся с добычей!", "Експрес повернувся зі здобиччю!"],
+        ["Нажми кнопку ниже, чтобы разгрузить вагон:", "Натисни кнопку нижче, щоб розвантажити вагон:"],
+        ["Отправляй поезд в зимние экспедиции за ПС, снежинками и билетами!", "Відправляй поїзд у зимові експедиції за ПС, сніжинками та квитками!"],
+        ["Заснеженный лес (1ч)", "Засніжений ліс (1год)"],
+        ["Ледяная пещера (2ч)", "Крижана печера (2год)"],
+        ["Резиденция Мороза (4ч)", "Резиденція Мороза (4год)"],
+        ["билет", "квиток"]
+      ],
+      en: [
+        ["Пупси Сквад", "Pupsi Squad"],
+        ["Главная Новогодняя Ёлка", "Main New Year Tree"],
+        ["1 тап по ёлке =", "1 tap on tree ="],
+        ["Лимит 300 тапов каждые 12 часов", "Limit 300 taps every 12h"],
+        ["Натапано:", "Tapped:"],
+        ["Лимит обновляется каждые 12ч", "Resets every 12h"],
+        ["Нажми на ёлку, чтобы собрать ПС", "Tap the tree to earn PS"],
+        ["Забрать +", "Claim +"],
+        ["в баланс", "to balance"],
+        ["Подушка Святого Николая (6 дек.)", "St. Nicholas Pillow (Dec 6)"],
+        ["6 декабря потряси подушку 5 раз — появятся награды и бот сразу их зачислит!", "On Dec 6 shake the pillow 5 times to reveal rewards and claim them!"],
+        ["Откроется 6 декабря", "Unlocks on Dec 6"],
+        ["Потряси подушку", "Shake the pillow"],
+        ["Письмо Деду Морозу", "Letter to Santa"],
+        ["Напиши, что хочешь на Новый год — за первое письмо получишь", "Write your New Year wish — first letter grants"],
+        ["Отправить", "Send"],
+        ["Моё новогоднее желание...", "My New Year wish..."],
+        ["Золотая", "Gold"],
+        ["Ледяная", "Ice"],
+        ["Неон", "Neon"],
+        ["Рубин", "Ruby"],
+        ["Зимние подарки вместо колеса", "Winter Gifts instead of Wheel"],
+        ["Акция до 15 января 23:59", "Event until Jan 15 23:59"],
+        ["Лента удачи (Кто что выбил)", "Luck Feed (Recent Drops)"],
+        ["Пока нет редких дропов — открой первый подарок!", "No rare drops yet — open the first gift!"],
+        ["Гарант Мега-подарка (5000 ПС)", "Mega Gift Pity (5000 PS)"],
+        ["На 5-е открытие без топ-дропа — гарантированный суперприз!", "On 5th open without top drop — guaranteed super prize!"],
+        ["Нажми на любой подарок — бот откроет его, начислит награду,", "Tap any gift — bot opens it and grants reward,"],
+        ["очков ивента", "event pts"],
+        ["XP пасса", "Pass XP"],
+        ["Магазин улучшений и титулов", "Upgrades & Titles Shop"],
+        ["Аукцион лота", "Lot Auction"],
+        ["Поставить", "Place Bid"],
+        ["Вывод Robux", "Robux Withdraw"],
+        ["Курс:", "Rate:"],
+        ["После заявки администратор вышлет код в течение 5 минут.", "Admin sends the code within 5 minutes after request."],
+        ["Ледяной Голем", "Ice Golem"],
+        ["Ударить Босса", "Attack Boss"],
+        ["Новогодняя Память (Скилл)", "New Year Memory (Skill)"],
+        ["Ходов:", "Moves:"],
+        ["Заново", "Restart"],
+        ["Собери все пары", "Match all pairs"],
+        ["Поймай Подарок (Реакция 15с)", "Catch Gift (15s Reaction)"],
+        ["Очки:", "Score:"],
+        ["Старт (15 сек)", "Start (15s)"],
+        ["Забрать", "Claim"],
+        ["Новогодний Сейф (Логика)", "New Year Safe (Logic)"],
+        ["Попытки:", "Tries:"],
+        ["Проверить", "Check"],
+        ["Новый код", "New Code"],
+        ["Взломай сейф", "Crack Safe"],
+        ["Мини-игры на удачу", "Luck Mini-Games"],
+        ["Монетка", "Coin Flip"],
+        ["Орёл", "Heads"],
+        ["Решка", "Tails"],
+        ["Коробка удачи", "Lucky Box"],
+        ["Открыть коробку удачи", "Open Lucky Box"],
+        ["Боевой Пасс", "Battle Pass"],
+        ["Сезон", "Season"],
+        ["Уровень", "Level"],
+        ["Забрать награды", "Claim Rewards"],
+        ["Купить PRO", "Buy PRO"],
+        ["До следующего сезона (1 мес.):", "Next season (1 mo):"],
+        ["Зимний адвент-календарь", "Winter Advent Calendar"],
+        ["Забрать награду дня", "Claim Daily Reward"],
+        ["Твой профиль в Пупси Скваде", "Your Pupsi Squad Profile"],
+        ["Баланс", "Balance"],
+        ["Билеты", "Tickets"],
+        ["Билетов:", "Tickets:"],
+        ["Работа", "Work"],
+        ["Снаряжение", "Gear"],
+        ["Очки ивента", "Event Pts"],
+        ["Титулы", "Titles"],
+        ["Все достижения", "All Achievements"],
+        ["Твой питомец", "Your Pet"],
+        ["Накоплено:", "Pending:"],
+        ["Собрать доход", "Collect Income"],
+        ["Улучшить", "Upgrade"],
+        ["Магазин питомцев", "Pet Shop"],
+        ["Новогодний бизнес", "New Year Business"],
+        ["Выручка:", "Revenue:"],
+        ["Забрать выручку", "Collect Revenue"],
+        ["Новогодний Экспресс", "New Year Express"],
+        ["На станции", "At Station"],
+        ["Крафт из снежинок", "Snowflake Craft"],
+        ["Лотерея Сквада", "Squad Lottery"],
+        ["Джекпот:", "Jackpot:"],
+        ["Купить билет", "Buy Ticket"],
+        ["Открыть", "Open"],
+        ["Шансы", "Odds"],
+        ["День", "Day"],
+        ["Ночь", "Night"],
+        ["Снегопад", "Snowfall"],
+        ["Снег идёт", "Snowing"],
+        ["След. снег через", "Next snow in"],
+        ["До НГ:", "New Year:"],
+        ["тапов", "taps"],
+        ["Салют", "Fireworks"],
+        ["Звук", "Sound"],
+        ["Ивент", "Event"],
+        ["Трек", "Track"],
+        ["Бесплатно", "Free"],
+        ["Ясно", "Clear"],
+        ["Зима завершена", "Winter ended"],
+        ["С Новым годом!", "Happy New Year!"],
+        ["Лимит 300 тапов за 12ч исчерпан", "300 taps / 12h limit reached"],
+        ["Сброс лимита через", "Limit resets in"],
+        ["СЕГОДНЯ!", "TODAY!"],
+        ["Получено", "Claimed"],
+        ["Завершён", "Ended"],
+        ["Отправить награды в бот!", "Send rewards to bot!"],
+        ["Подарок под подушкой уже получен", "Pillow gift already claimed"],
+        ["Праздник завершился", "Holiday ended"],
+        ["Бот отправляет награды...", "Sending rewards to bot..."],
+        ["В пути", "En route"],
+        ["Поезд едет! Прибытие через:", "Train is on the way! Arrives in:"],
+        ["Прибыл!", "Arrived!"],
+        ["Экспресс вернулся с добычей!", "Express returned with loot!"],
+        ["Нажми кнопку ниже, чтобы разгрузить вагон:", "Press the button below to unload the cargo:"],
+        ["Отправляй поезд в зимние экспедиции за ПС, снежинками и билетами!", "Send the train on winter expeditions for PS, snowflakes & tickets!"],
+        ["Заснеженный лес (1ч)", "Snowy Forest (1h)"],
+        ["Ледяная пещера (2ч)", "Ice Cave (2h)"],
+        ["Резиденция Мороза (4ч)", "Frost Residence (4h)"],
+        ["билет", "ticket"],
+        ["ПС", "PS"]
+      ]
+    };
+
+    function translateString(str, lang) {
+      if (lang === "ru" || !PHRASE_MAP[lang]) return str;
+      let out = str;
+      for (const [src, dst] of PHRASE_MAP[lang]) {
+        if (out.includes(src)) out = out.split(src).join(dst);
+      }
+      return out;
+    }
+
+    function translateDomTree(lang) {
+      const roots = [document.querySelector(".app"), document.getElementById("eventModal"), document.getElementById("giftDetailsModal")];
+      roots.forEach((root) => {
+        if (!root) return;
+        const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null);
+        let node;
+        while ((node = walker.nextNode())) {
+          if (!node.nodeValue || !node.nodeValue.trim()) continue;
+          const p = node.parentElement;
+          if (p && (p.tagName === "SCRIPT" || p.tagName === "STYLE")) continue;
+          if (!TEXT_ORIGINALS.has(node)) {
+            TEXT_ORIGINALS.set(node, node.nodeValue);
+          }
+          const orig = TEXT_ORIGINALS.get(node);
+          node.nodeValue = lang === "ru" ? orig : translateString(orig, lang);
+        }
+        root.querySelectorAll("input[placeholder]").forEach((inp) => {
+          if (!inp.dataset.ruPlaceholder) inp.dataset.ruPlaceholder = inp.placeholder;
+          inp.placeholder = lang === "ru" ? inp.dataset.ruPlaceholder : translateString(inp.dataset.ruPlaceholder, lang);
+        });
+      });
+    }
+
     function applyUiLanguage(lang) {
       const dict = UI_I18N[lang] || UI_I18N.ru;
       currentLang = lang;
@@ -4017,6 +4297,7 @@
         const key = b.dataset.tab;
         if (dict.tabs[key]) b.textContent = dict.tabs[key];
       });
+      translateDomTree(lang);
       try { localStorage.setItem("pupsi_ui_lang_v1", lang); } catch (e) {}
     }
 
@@ -4027,7 +4308,7 @@
         applyUiLanguage(LANG_CYCLE[nextIdx]);
       });
     }
-    applyUiLanguage(currentLang);
+    setTimeout(() => applyUiLanguage(currentLang), 0);
 
     // Вкладка 5: Сезонный Пасс (10 уровней, каждый сезон 1 месяц)
     const ticketWord = winterActive ? "билет" : "спин";
