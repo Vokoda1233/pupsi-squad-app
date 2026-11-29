@@ -147,7 +147,7 @@
     }
 
     .giant-tree-btn {
-      background: radial-gradient(circle at center, rgba(16, 185, 129, 0.2), transparent 70%);
+      background: radial-gradient(circle at center, rgba(16, 185, 129, 0.28), rgba(255, 209, 102, 0.08) 45%, transparent 72%);
       border: none;
       cursor: pointer;
       padding: 8px;
@@ -158,14 +158,49 @@
 
     .giant-tree-btn:active,
     .giant-tree-btn.tapped {
-      transform: scale(0.93);
+      transform: scale(0.94);
+    }
+
+    .giant-tree-btn.shaking svg {
+      animation: treeShake 0.28s ease-in-out;
+    }
+
+    @keyframes treeShake {
+      0% { transform: rotate(0deg) scale(0.96); }
+      25% { transform: rotate(-3.5deg) scale(1.02); }
+      55% { transform: rotate(3.2deg) scale(1.01); }
+      80% { transform: rotate(-1.5deg) scale(1); }
+      100% { transform: rotate(0deg) scale(1); }
     }
 
     .giant-tree-btn svg {
-      width: 240px;
-      height: 270px;
+      width: 255px;
+      height: 285px;
       display: block;
-      filter: drop-shadow(0 10px 26px rgba(16, 185, 129, 0.4));
+      filter: drop-shadow(0 12px 30px rgba(16, 185, 129, 0.45));
+    }
+
+    .tree-star {
+      transform-origin: 120px 24px;
+      animation: starPulse 2.2s ease-in-out infinite alternate;
+    }
+
+    .tree-ornament {
+      animation: ornamentTwinkle 1.7s ease-in-out infinite alternate;
+    }
+
+    .tree-ornament:nth-child(even) {
+      animation-delay: 0.85s;
+    }
+
+    @keyframes starPulse {
+      0% { transform: scale(0.95); filter: drop-shadow(0 0 6px rgba(255, 209, 102, 0.6)); }
+      100% { transform: scale(1.08); filter: drop-shadow(0 0 16px rgba(255, 209, 102, 1)); }
+    }
+
+    @keyframes ornamentTwinkle {
+      0% { opacity: 0.72; }
+      100% { opacity: 1; }
     }
 
     .tap-float {
@@ -1029,8 +1064,15 @@
         <div class="tree-tap-wrap">
           <button id="giantTreeBtn" class="giant-tree-btn" type="button" aria-label="Тапнуть по ёлке">
             <svg viewBox="0 0 240 270" fill="none">
-              <ellipse cx="120" cy="252" rx="84" ry="12" fill="rgba(224,242,254,0.28)"/>
-              <rect x="103" y="218" width="34" height="34" rx="5" fill="#78350f"/>
+              <defs>
+                <radialGradient id="treeGlow" cx="50%" cy="45%" r="50%">
+                  <stop offset="0%" stop-color="#ffd166" stop-opacity="0.22"/>
+                  <stop offset="100%" stop-color="#10b981" stop-opacity="0"/>
+                </radialGradient>
+              </defs>
+              <circle cx="120" cy="135" r="112" fill="url(#treeGlow)"/>
+              <ellipse cx="120" cy="254" rx="92" ry="12" fill="rgba(224,242,254,0.32)"/>
+              <rect x="103" y="218" width="34" height="36" rx="5" fill="#78350f"/>
               <!-- 4 пышных яруса ёлки -->
               <polygon points="120,24 68,88 172,88" fill="#047857"/>
               <polygon points="120,56 50,132 190,132" fill="#059669"/>
@@ -1045,28 +1087,35 @@
               <path d="M74,98 Q120,116 168,94" stroke="#ffd166" stroke-width="3" stroke-dasharray="5 5" stroke-linecap="round"/>
               <path d="M52,146 Q120,168 188,142" stroke="#ffd166" stroke-width="3.2" stroke-dasharray="5 5" stroke-linecap="round"/>
               <path d="M34,196 Q120,220 206,192" stroke="#ffd166" stroke-width="3.5" stroke-dasharray="6 5" stroke-linecap="round"/>
-              <!-- Звезда на макушке -->
-              <polygon points="120,2 126,18 144,18 130,29 135,45 120,35 105,45 110,29 96,18 114,18" fill="#ffd166"/>
-              <!-- Игрушки -->
-              <circle cx="98" cy="76" r="5.5" fill="#ff5f6d"/>
-              <circle cx="142" cy="80" r="5.5" fill="#74d7ff"/>
-              <circle cx="80" cy="118" r="6.5" fill="#ffd166"/>
-              <circle cx="122" cy="112" r="6" fill="#f472b6"/>
-              <circle cx="158" cy="122" r="6.5" fill="#a29bfe"/>
-              <circle cx="66" cy="164" r="7" fill="#74d7ff"/>
-              <circle cx="110" cy="156" r="7.5" fill="#ff5f6d"/>
-              <circle cx="164" cy="166" r="7" fill="#ffd166"/>
-              <circle cx="52" cy="208" r="7.5" fill="#f472b6"/>
-              <circle cx="96" cy="204" r="8" fill="#ffd166"/>
-              <circle cx="144" cy="208" r="7.5" fill="#74d7ff"/>
-              <circle cx="186" cy="210" r="7" fill="#ff5f6d"/>
-              <!-- Подарки под ёлкой -->
-              <rect x="48" y="232" width="24" height="18" rx="3" fill="#e11d48"/>
-              <rect x="58" y="232" width="4" height="18" fill="#ffd166"/>
-              <rect x="166" y="230" width="26" height="20" rx="3" fill="#2563eb"/>
-              <rect x="177" y="230" width="4" height="20" fill="#74d7ff"/>
+              <!-- Пульсирующая звезда на макушке -->
+              <polygon class="tree-star" points="120,2 126,18 144,18 130,29 135,45 120,35 105,45 110,29 96,18 114,18" fill="#ffd166"/>
+              <!-- Мерцающие игрушки -->
+              <circle class="tree-ornament" cx="98" cy="76" r="5.5" fill="#ff5f6d"/>
+              <circle class="tree-ornament" cx="142" cy="80" r="5.5" fill="#74d7ff"/>
+              <circle class="tree-ornament" cx="80" cy="118" r="6.5" fill="#ffd166"/>
+              <circle class="tree-ornament" cx="122" cy="112" r="6" fill="#f472b6"/>
+              <circle class="tree-ornament" cx="158" cy="122" r="6.5" fill="#a29bfe"/>
+              <circle class="tree-ornament" cx="66" cy="164" r="7" fill="#74d7ff"/>
+              <circle class="tree-ornament" cx="110" cy="156" r="7.5" fill="#ff5f6d"/>
+              <circle class="tree-ornament" cx="164" cy="166" r="7" fill="#ffd166"/>
+              <circle class="tree-ornament" cx="52" cy="208" r="7.5" fill="#f472b6"/>
+              <circle class="tree-ornament" cx="96" cy="204" r="8" fill="#ffd166"/>
+              <circle class="tree-ornament" cx="144" cy="208" r="7.5" fill="#74d7ff"/>
+              <circle class="tree-ornament" cx="186" cy="210" r="7" fill="#ff5f6d"/>
+              <!-- 3 подарка под ёлкой -->
+              <rect x="40" y="232" width="26" height="20" rx="3" fill="#e11d48"/>
+              <rect x="51" y="232" width="4" height="20" fill="#ffd166"/>
+              <rect x="108" y="236" width="24" height="17" rx="3" fill="#8b5cf6"/>
+              <rect x="118" y="236" width="4" height="17" fill="#fff"/>
+              <rect x="172" y="230" width="28" height="22" rx="3" fill="#2563eb"/>
+              <rect x="184" y="230" width="4" height="22" fill="#74d7ff"/>
             </svg>
           </button>
+          <div style="width:100%; max-width:280px; margin:6px 0 4px;">
+            <div class="progress-bar" style="height:8px; margin:0;">
+              <div id="treeProgressFill" class="progress-fill" style="width:100%; background:linear-gradient(90deg, #10b981, #ffd166);"></div>
+            </div>
+          </div>
           <div style="font-size:15px; font-weight:800; color:var(--gold); margin-top:4px;">
             Натапано: <span id="treeSessionEarned">0</span> ПС
           </div>
@@ -2513,9 +2562,11 @@
       const earnedEl = document.getElementById("treeSessionEarned");
       const claimBtn = document.getElementById("claimTreeTapsBtn");
       const resetEl = document.getElementById("treeResetNote");
+      const fillEl = document.getElementById("treeProgressFill");
 
       if (badge) badge.textContent = `${treeLeft} / 300 тапов`;
       if (earnedEl) earnedEl.textContent = String(treeSessionEarned);
+      if (fillEl) fillEl.style.width = `${Math.round((treeLeft / 300) * 100)}%`;
 
       if (claimBtn) {
         if (treeSessionEarned > 0) {
@@ -2561,18 +2612,59 @@
         if (treeLeft <= 0) return;
         treeLeft -= 1;
         treeSessionEarned += 1;
-        getAudioCtx();
-        playTick();
+        const audioCtxObj = getAudioCtx();
+        if (soundEnabled && audioCtxObj) {
+          // Звук тряски веток (мягкий шорох) + звонкий перезвон игрушек
+          const nowT = audioCtxObj.currentTime;
+          const bufSize = Math.floor(audioCtxObj.sampleRate * 0.08);
+          const noiseBuf = audioCtxObj.createBuffer(1, bufSize, audioCtxObj.sampleRate);
+          const data = noiseBuf.getChannelData(0);
+          for (let i = 0; i < bufSize; i += 1) data[i] = (Math.random() * 2 - 1) * (1 - i / bufSize);
+          const noiseSrc = audioCtxObj.createBufferSource();
+          noiseSrc.buffer = noiseBuf;
+          const filter = audioCtxObj.createBiquadFilter();
+          filter.type = "bandpass";
+          filter.frequency.setValueAtTime(1600, nowT);
+          const nGain = audioCtxObj.createGain();
+          nGain.gain.setValueAtTime(0.08, nowT);
+          nGain.gain.exponentialRampToValueAtTime(0.001, nowT + 0.08);
+          noiseSrc.connect(filter);
+          filter.connect(nGain);
+          nGain.connect(audioCtxObj.destination);
+          noiseSrc.start(nowT);
 
-        giantTreeBtn.classList.add("tapped");
+          const chimeNotes = [1318.5, 1567.98, 1975.5, 2093.0, 2349.3];
+          const freq = chimeNotes[treeSessionEarned % chimeNotes.length];
+          const osc = audioCtxObj.createOscillator();
+          const oGain = audioCtxObj.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(freq, nowT);
+          oGain.gain.setValueAtTime(0.001, nowT);
+          oGain.gain.linearRampToValueAtTime(0.055, nowT + 0.01);
+          oGain.gain.exponentialRampToValueAtTime(0.0008, nowT + 0.22);
+          osc.connect(oGain);
+          oGain.connect(audioCtxObj.destination);
+          osc.start(nowT);
+          osc.stop(nowT + 0.23);
+        }
+
+        if (tg && tg.HapticFeedback && tg.HapticFeedback.impactOccurred) {
+          try { tg.HapticFeedback.impactOccurred("light"); } catch (e) {}
+        }
+
+        giantTreeBtn.classList.remove("shaking");
+        void giantTreeBtn.offsetWidth;
+        giantTreeBtn.classList.add("tapped", "shaking");
         setTimeout(() => giantTreeBtn.classList.remove("tapped"), 90);
+        setTimeout(() => giantTreeBtn.classList.remove("shaking"), 300);
 
         const rect = giantTreeBtn.getBoundingClientRect();
         const x = ev.clientX || (rect.left + rect.width / 2);
         const y = ev.clientY || (rect.top + rect.height / 2);
+        const tapIcons = ["+1 ПС 🎄", "+1 ПС ✨", "+1 ПС ❄️", "+1 ПС ⭐"];
         const pop = document.createElement("div");
         pop.className = "tap-float";
-        pop.textContent = "+1 ПС";
+        pop.textContent = tapIcons[treeSessionEarned % tapIcons.length];
         pop.style.left = `${x - 16}px`;
         pop.style.top = `${y - 16}px`;
         document.body.appendChild(pop);
