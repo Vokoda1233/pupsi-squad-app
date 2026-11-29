@@ -16,6 +16,7 @@
       --accent-2: #00cec9;
       --gold: #ffd166;
       --green: #10b981;
+      --ice: #74d7ff;
     }
 
     * { box-sizing: border-box; }
@@ -24,7 +25,7 @@
       margin: 0;
       padding: 14px 14px 36px;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: var(--bg);
+      background: radial-gradient(circle at top, #172038 0%, var(--bg) 52%);
       color: var(--text);
       overflow-x: hidden;
     }
@@ -77,8 +78,8 @@
     }
 
     .event-banner {
-      background: linear-gradient(135deg, rgba(108,92,231,0.25), rgba(0,206,201,0.16));
-      border: 1px solid rgba(255,209,102,0.35);
+      background: linear-gradient(135deg, rgba(108,92,231,0.28), rgba(0,206,201,0.16));
+      border: 1px solid rgba(116,215,255,0.38);
       border-radius: 16px;
       padding: 12px 14px;
       margin-bottom: 12px;
@@ -147,12 +148,137 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 8px;
     }
 
     .muted {
       color: var(--muted);
       font-size: 13px;
       line-height: 1.45;
+    }
+
+    .winter-hero-bar {
+      background: linear-gradient(135deg, rgba(116,215,255,0.16), rgba(108,92,231,0.18));
+      border: 1px solid rgba(116,215,255,0.32);
+      border-radius: 14px;
+      padding: 10px 12px;
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .winter-pill {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+      background: rgba(116, 215, 255, 0.16);
+      color: var(--ice);
+    }
+
+    .gifts-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .gift-card {
+      background: linear-gradient(180deg, #1d2230, #161a24);
+      border: 1px solid rgba(116,215,255,0.18);
+      border-radius: 16px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 8px;
+      transition: transform 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .gift-card.opening {
+      animation: giftShake 0.45s ease-in-out infinite;
+      box-shadow: 0 0 22px rgba(255, 209, 102, 0.45);
+    }
+
+    @keyframes giftShake {
+      0%, 100% { transform: rotate(0deg) scale(1); }
+      25% { transform: rotate(-4deg) scale(1.04); }
+      75% { transform: rotate(4deg) scale(1.04); }
+    }
+
+    .gift-card.mega {
+      grid-column: 1 / -1;
+      background: linear-gradient(135deg, rgba(255,209,102,0.16), rgba(108,92,231,0.22), rgba(0,206,201,0.14));
+      border: 1.5px solid rgba(255,209,102,0.65);
+      box-shadow: 0 8px 24px rgba(255,209,102,0.12);
+      padding: 14px;
+    }
+
+    .gift-icon {
+      font-size: 28px;
+      line-height: 1;
+    }
+
+    .gift-card.mega .gift-icon {
+      font-size: 36px;
+    }
+
+    .gift-name {
+      font-size: 13.5px;
+      font-weight: 800;
+      line-height: 1.25;
+    }
+
+    .gift-card.mega .gift-name {
+      font-size: 16px;
+      color: var(--gold);
+    }
+
+    .gift-desc {
+      font-size: 11.5px;
+      color: var(--muted);
+      line-height: 1.35;
+    }
+
+    .gift-actions {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+      margin-top: 2px;
+    }
+
+    .gift-actions .btn-open {
+      flex: 1;
+      border: none;
+      border-radius: 10px;
+      padding: 9px 8px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      color: #fff;
+      background: linear-gradient(135deg, var(--accent), #00a8ff);
+    }
+
+    .gift-card.mega .gift-actions .btn-open {
+      background: linear-gradient(135deg, #f59e0b, #ffd166);
+      color: #191303;
+      font-size: 13.5px;
+      padding: 11px 12px;
+    }
+
+    .gift-actions .btn-chances {
+      background: rgba(255,255,255,0.08);
+      color: var(--text);
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 10px;
+      padding: 9px 9px;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
     }
 
     .wheel-box {
@@ -352,6 +478,25 @@
       color: var(--gold);
     }
 
+    .season-timer-box {
+      background: rgba(0, 206, 201, 0.1);
+      border: 1px solid rgba(0, 206, 201, 0.28);
+      border-radius: 12px;
+      padding: 9px 11px;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 12.5px;
+    }
+
+    .season-timer-val {
+      font-weight: 800;
+      color: var(--accent-2);
+      font-variant-numeric: tabular-nums;
+    }
+
     .log-item {
       font-size: 12.5px;
       background: var(--card-2);
@@ -386,6 +531,8 @@
       border: 1px solid rgba(255,209,102,0.4);
       border-radius: 18px;
       padding: 18px;
+      max-height: 85vh;
+      overflow-y: auto;
     }
 
     .modal-title {
@@ -410,7 +557,7 @@
 
   <div class="app">
     <div class="header">
-      <div class="brand">💎 Пупси Сквад</div>
+      <div class="brand">❄️ Пупси Сквад</div>
       <div class="header-actions">
         <button id="musicToggle" class="btn-mini" type="button">🎵 Трек</button>
         <button id="snowToggle" class="btn-mini" type="button">❄️ Снег</button>
@@ -421,14 +568,14 @@
 
     <div class="event-banner">
       <div>
-        <div class="event-banner-title">🎪 Ивент: Битва за Казну</div>
-        <div class="event-banner-sub">Приз за 1 место: 5000 ПС • До 29 ноября в 21:00</div>
+        <div class="event-banner-title" id="eventBannerTitle">❄️ Зимнее обновление до 15 января</div>
+        <div class="event-banner-sub" id="eventBannerSub">5 зимних подарков вместо колеса • Сезонный пасс по 1 мес.</div>
       </div>
       <button id="sendEventInfoBtn" class="btn-mini" type="button">Статус в чат</button>
     </div>
 
     <div class="tabs">
-      <button class="tab-btn active" data-tab="wheel">🎡 Колесо</button>
+      <button id="mainLuckyTabBtn" class="tab-btn active" data-tab="lucky">🎁 Подарки</button>
       <button class="tab-btn" data-tab="shop">🛒 Магаз</button>
       <button class="tab-btn" data-tab="robux">💎 Robux</button>
       <button class="tab-btn" data-tab="games">🎮 Игры</button>
@@ -436,25 +583,46 @@
       <button class="tab-btn" data-tab="gifts">🎁 Gifts</button>
     </div>
 
-    <!-- ВКЛАДКА 1: КОЛЕСО -->
-    <div id="tab-wheel" class="section active">
-      <div class="card">
-        <div class="wheel-box">
-          <div class="pointer"></div>
-          <canvas id="wheel" width="600" height="600"></canvas>
+    <!-- ВКЛАДКА 1: ЗИМНИЕ ПОДАРКИ (до 15 января) ИЛИ КОЛЕСО (после 15 января) -->
+    <div id="tab-lucky" class="section active">
+      <div id="winterGiftsContainer">
+        <div class="winter-hero-bar">
+          <div>
+            <div style="font-size:13.5px; font-weight:800; color:var(--ice);">🎄 Зимние подарки вместо колеса</div>
+            <div class="muted" style="font-size:11.5px;">Акция до 15 января 23:59 • <span id="winterCountdown">--д --ч --м</span></div>
+          </div>
+          <div style="text-align:right;">
+            <div id="userBalanceBadge" class="winter-pill" style="display:none; margin-bottom:4px;"></div>
+            <div id="userTicketsBadge" class="winter-pill">🎫 Билетов: 0</div>
+          </div>
         </div>
-        <button id="spinBtn" class="btn-primary" type="button">Крутить колесо (1500 ПС / спин)</button>
-        <div id="statusNote" class="muted" style="text-align:center; margin-top:8px;">
-          Награды и очки ивента начисляет бот после прокрута
+
+        <div id="winterGiftsGrid" class="gifts-grid"></div>
+
+        <div id="winterStatusNote" class="card muted" style="text-align:center; padding:10px 14px;">
+          Нажми на любой подарок — бот откроет его, начислит награду, <b>+15 очков ивента</b> и <b>+30 XP пасса</b>!
         </div>
       </div>
 
-      <div class="card">
-        <div class="card-title">
-          <span>📊 Шансы выпадения</span>
-          <span class="muted">9 секторов</span>
+      <div id="wheelModeContainer" style="display:none;">
+        <div class="card">
+          <div class="wheel-box">
+            <div class="pointer"></div>
+            <canvas id="wheel" width="600" height="600"></canvas>
+          </div>
+          <button id="spinBtn" class="btn-primary" type="button">Крутить колесо (1500 ПС / спин)</button>
+          <div id="statusNote" class="muted" style="text-align:center; margin-top:8px;">
+            Награды и очки ивента начисляет бот после прокрута
+          </div>
         </div>
-        <div id="chancesList"></div>
+
+        <div class="card">
+          <div class="card-title">
+            <span>📊 Шансы выпадения</span>
+            <span class="muted">9 секторов</span>
+          </div>
+          <div id="chancesList"></div>
+        </div>
       </div>
     </div>
 
@@ -515,19 +683,23 @@
     <div id="tab-pass" class="section">
       <div class="card">
         <div class="card-title">
-          <span>🎟 Сезон 1 — Боевой Пасс (10 ур.)</span>
+          <span id="passSeasonTitle">🎟 Сезон 1 — Боевой Пасс (10 ур.)</span>
           <span id="passProBadge" class="badge-pro">FREE</span>
+        </div>
+        <div class="season-timer-box">
+          <span>⏳ До следующего сезона (1 мес.):</span>
+          <span id="passSeasonCountdown" class="season-timer-val">--д --ч --м --с</span>
         </div>
         <div class="item-name" id="passLevelLabel">Уровень 1 / 10 • 0 / 100 XP</div>
         <div class="progress-bar">
           <div id="passProgressFill" class="progress-fill"></div>
         </div>
         <div class="game-btns" style="margin-bottom:8px;">
-          <button id="claimPassXpBtn" class="btn-buy" type="button">+50 XP за активность</button>
+          <button id="claimPassRewardsBtn" class="btn-buy" type="button">🔄 Забрать награды</button>
           <button id="buyPassProBtn" class="btn-gold" type="button">Купить PRO (10 000 ПС)</button>
         </div>
         <div id="passStatusNote" class="muted">
-          На 10 уровне PRO-ветки открывается секретный код <b>PASS8000</b> на 8000 ПС.
+          XP идёт за <code>/work</code>, <code>/quest</code>, <code>/taxpay</code>, <code>/pay</code>, зимние подарки и мини-игры. На 10 ур. PRO — код <b>PASS8000</b> (8000 ПС).
         </div>
       </div>
 
@@ -574,17 +746,27 @@
   <!-- МОДАЛЬНОЕ ОКНО ИВЕНТА -->
   <div id="eventModal" class="modal-backdrop open">
     <div class="modal-card">
-      <div class="modal-title">🎪 Битва за Казну Пупси Сквада</div>
-      <div class="muted">Главный приз (только за 1 место): <b>5000 баксов ПС</b> • До 29 ноября в 21:00</div>
+      <div class="modal-title">❄️ Зимнее обновление Пупси Сквада</div>
+      <div class="muted">До конца <b>15 января</b> вместо колеса доступны <b>5 зимних подарков</b>! Главный приз ивента: <b>5000 ПС</b>.</div>
       <ul class="modal-list">
-        <li>Смена /work — <b>+15 очков</b></li>
-        <li>Налоговый взнос /taxpay — <b>+20 очков</b></li>
-        <li>Перевод /pay — <b>+10 очков</b></li>
-        <li>Квест /quest (до 5 заданий за 24ч) — <b>+25 очков</b></li>
-        <li>Колесо или мини-игры — <b>+15 очков</b></li>
-        <li>Сезонный пасс во вкладке <b>Пасс</b> (10 уровней, PRO за 10 000 ПС)</li>
+        <li><b>5 подарков (500 – 5000 ПС)</b> — шанс выбить x2/x3, уровни работы, бусты, снарягу и PRO Пасс!</li>
+        <li>Смена <code>/work</code> — <b>+15 очков</b> и <b>+30 XP</b></li>
+        <li>Налоговый взнос <code>/taxpay</code> — <b>+20 очков</b> и <b>+40 XP</b></li>
+        <li>Квест <code>/quest</code> — <b>+25 очков</b> и <b>+40 XP</b></li>
+        <li>Зимние подарки или мини-игры — <b>+15 очков</b> и <b>+30 XP</b></li>
+        <li><b>Сезонный пасс</b> обновляется каждый месяц — таймер во вкладке <b>Пасс</b></li>
       </ul>
       <button id="closeEventModal" class="btn-primary" type="button">Погнали!</button>
+    </div>
+  </div>
+
+  <!-- МОДАЛЬНОЕ ОКНО ШАНСОВ ПОДАРКА -->
+  <div id="giftDetailsModal" class="modal-backdrop">
+    <div class="modal-card">
+      <div id="giftDetailsTitle" class="modal-title">🎁 Содержимое подарка</div>
+      <div id="giftDetailsSub" class="muted" style="margin-bottom:10px;"></div>
+      <div id="giftDetailsList" style="margin-bottom:14px;"></div>
+      <button id="closeGiftDetailsModal" class="btn-primary" type="button">Закрыть</button>
     </div>
   </div>
 
@@ -601,6 +783,66 @@
       } else {
         console.log("Payload:", obj);
       }
+    }
+
+    // URL параметры от /app
+    const urlParams = new URLSearchParams(window.location.search);
+    const paramBalance = urlParams.has("balance") ? Number(urlParams.get("balance")) : NaN;
+    const paramTickets = urlParams.has("free_tickets") ? Number(urlParams.get("free_tickets")) : NaN;
+    const paramWinterActive = urlParams.get("winter_active");
+    const paramWinterEndTs = urlParams.has("winter_end_ts") ? Number(urlParams.get("winter_end_ts")) : NaN;
+    const paramPassSeason = urlParams.has("pass_season") ? Number(urlParams.get("pass_season")) : NaN;
+    const paramPassEndTs = urlParams.has("pass_end_ts") ? Number(urlParams.get("pass_end_ts")) : NaN;
+
+    const WINTER_END_TS = Number.isFinite(paramWinterEndTs) && paramWinterEndTs > 0
+      ? paramWinterEndTs
+      : Math.floor(new Date(2027, 0, 15, 23, 59, 59).getTime() / 1000);
+
+    const winterActive = paramWinterActive !== null
+      ? paramWinterActive === "1"
+      : Math.floor(Date.now() / 1000) <= WINTER_END_TS;
+
+    const freeTicketsCount = Number.isFinite(paramTickets) && paramTickets > 0 ? Math.floor(paramTickets) : 0;
+
+    // Расчёт 1-месячного сезона пасса (fallback на клиенте, если открыто без параметров бота)
+    function computeFallbackSeasonInfo() {
+      const season1Start = new Date(2026, 10, 29, 0, 0, 0);
+      const now = new Date();
+      let season = 1;
+      let start = new Date(season1Start.getTime());
+      function nextMonthDate(dt) {
+        const targetMonth = dt.getMonth() + 1;
+        const targetYear = dt.getFullYear() + Math.floor(targetMonth / 12);
+        const m = targetMonth % 12;
+        const daysInTarget = new Date(targetYear, m + 1, 0).getDate();
+        return new Date(targetYear, m, Math.min(dt.getDate(), daysInTarget), dt.getHours(), dt.getMinutes(), dt.getSeconds());
+      }
+      let end = nextMonthDate(start);
+      while (now >= end) {
+        season += 1;
+        start = end;
+        end = nextMonthDate(start);
+      }
+      return { season, endTs: Math.floor(end.getTime() / 1000) };
+    }
+
+    const fallbackSeason = computeFallbackSeasonInfo();
+    const currentPassSeason = Number.isFinite(paramPassSeason) && paramPassSeason >= 1
+      ? Math.floor(paramPassSeason)
+      : fallbackSeason.season;
+    const passSeasonEndTs = Number.isFinite(paramPassEndTs) && paramPassEndTs > 0
+      ? Math.floor(paramPassEndTs)
+      : fallbackSeason.endTs;
+
+    function formatCountdown(totalSeconds, withSeconds = true) {
+      const s = Math.max(0, Math.floor(totalSeconds));
+      const d = Math.floor(s / 86400);
+      const h = Math.floor((s % 86400) / 3600);
+      const m = Math.floor((s % 3600) / 60);
+      const sec = s % 60;
+      const pad = (n) => String(n).padStart(2, "0");
+      if (withSeconds) return `${d}д ${pad(h)}ч ${pad(m)}м ${pad(sec)}с`;
+      return `${d}д ${pad(h)}ч ${pad(m)}м`;
     }
 
     // Погода: снег
@@ -658,7 +900,7 @@
     initSnow();
     renderSnow();
 
-    // Звук, тег <audio id="bgMusic" src="./music.mp3"> и запасной синтезатор
+    // Звук, музыка и синтезатор
     let soundEnabled = true;
     let musicEnabled = false;
     let usingSynthFallback = false;
@@ -745,7 +987,7 @@
           return;
         } catch (err) {
           usingSynthFallback = true;
-          musicToggle.textContent = "🎹 Синт (MP3 ошибка)";
+          musicToggle.textContent = "🎹 Синт";
           getAudioCtx();
           playFallbackStep();
         }
@@ -755,6 +997,50 @@
         getAudioCtx();
         playFallbackStep();
       }
+    });
+
+    function playTick() {
+      if (!soundEnabled) return;
+      const ctxAudio = getAudioCtx();
+      if (!ctxAudio) return;
+      const osc = ctxAudio.createOscillator();
+      const gain = ctxAudio.createGain();
+      osc.type = "triangle";
+      osc.frequency.setValueAtTime(760, ctxAudio.currentTime);
+      osc.frequency.exponentialRampToValueAtTime(240, ctxAudio.currentTime + 0.035);
+      gain.gain.setValueAtTime(0.08, ctxAudio.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctxAudio.currentTime + 0.035);
+      osc.connect(gain);
+      gain.connect(ctxAudio.destination);
+      osc.start();
+      osc.stop(ctxAudio.currentTime + 0.04);
+    }
+
+    function playWin() {
+      if (!soundEnabled) return;
+      const ctxAudio = getAudioCtx();
+      if (!ctxAudio) return;
+      const notes = [523.25, 659.25, 783.99, 1046.5];
+      notes.forEach((freq, idx) => {
+        const osc = ctxAudio.createOscillator();
+        const gain = ctxAudio.createGain();
+        const start = ctxAudio.currentTime + idx * 0.08;
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(freq, start);
+        gain.gain.setValueAtTime(0.09, start);
+        gain.gain.exponentialRampToValueAtTime(0.001, start + 0.22);
+        osc.connect(gain);
+        gain.connect(ctxAudio.destination);
+        osc.start(start);
+        osc.stop(start + 0.23);
+      });
+    }
+
+    const soundToggle = document.getElementById("soundToggle");
+    soundToggle.addEventListener("click", () => {
+      soundEnabled = !soundEnabled;
+      soundToggle.textContent = soundEnabled ? "🔊 Звук" : "🔇 Тихо";
+      if (soundEnabled) playTick();
     });
 
     // Переключение вкладок
@@ -772,6 +1058,189 @@
     document.getElementById("openEventModal").addEventListener("click", () => eventModal.classList.add("open"));
     document.getElementById("closeEventModal").addEventListener("click", () => eventModal.classList.remove("open"));
     document.getElementById("sendEventInfoBtn").addEventListener("click", () => sendPayload({ action: "event_info" }));
+
+    // Модалка шансов подарков
+    const giftDetailsModal = document.getElementById("giftDetailsModal");
+    document.getElementById("closeGiftDetailsModal").addEventListener("click", () => {
+      giftDetailsModal.classList.remove("open");
+    });
+
+    // ЗИМНИЕ ПОДАРКИ (5 штук с разной стоимостью + главный огромный за 5000 ПС)
+    const WINTER_GIFTS = [
+      {
+        id: "winter_1",
+        icon: "❄️",
+        title: "Маленький ледяной подарок",
+        price: 500,
+        allowTicket: true,
+        desc: "От 250 до 1000 ПС (x0.5 / x2), +1 ур. работы, буст 2ч или +100 XP",
+        rewards: [
+          { label: "250 ПС (в 2 раза меньше)", chance: "28%", color: "#64748b" },
+          { label: "500 ПС (возврат)", chance: "22%", color: "#3b82f6" },
+          { label: "1000 ПС (в 2 раза больше!)", chance: "20%", color: "#10b981" },
+          { label: "+1 уровень работы", chance: "12%", color: "#8b5cf6" },
+          { label: "Буст /work x1.5 (2ч)", chance: "10%", color: "#06b6d4" },
+          { label: "+100 XP пасса", chance: "8%", color: "#f59e0b" }
+        ]
+      },
+      {
+        id: "winter_2",
+        icon: "🎀",
+        title: "Новогодний бокс",
+        price: 1000,
+        allowTicket: true,
+        desc: "От 500 до 2000 ПС (x0.5 / x2), +2 ур., буст 3ч или титул",
+        rewards: [
+          { label: "500 ПС (в 2 раза меньше)", chance: "24%", color: "#64748b" },
+          { label: "1000 ПС (возврат)", chance: "20%", color: "#3b82f6" },
+          { label: "2000 ПС (в 2 раза больше!)", chance: "22%", color: "#10b981" },
+          { label: "+2 уровня работы", chance: "14%", color: "#8b5cf6" },
+          { label: "Буст /work x1.5 (3ч)", chance: "12%", color: "#06b6d4" },
+          { label: "Титул «Снежный пупсик» (повтор +700 ПС)", chance: "8%", color: "#ec4899" }
+        ]
+      },
+      {
+        id: "winter_3",
+        icon: "🎄",
+        title: "Праздничный мешок Сквада",
+        price: 2000,
+        allowTicket: false,
+        desc: "От 1000 до 4000 ПС, +4 ур. работы, буст 6ч или +1200 ПС + билет",
+        rewards: [
+          { label: "1000 ПС (x0.5)", chance: "22%", color: "#64748b" },
+          { label: "2000 ПС (возврат)", chance: "18%", color: "#3b82f6" },
+          { label: "4000 ПС (x2!)", chance: "22%", color: "#10b981" },
+          { label: "+4 уровня работы", chance: "15%", color: "#8b5cf6" },
+          { label: "Буст /work x1.5 (6ч)", chance: "13%", color: "#06b6d4" },
+          { label: "+1200 ПС и +1 билет на подарок", chance: "10%", color: "#f59e0b" }
+        ]
+      },
+      {
+        id: "winter_4",
+        icon: "🧊",
+        title: "Морозный сундук элиты",
+        price: 3500,
+        allowTicket: false,
+        desc: "От 1750 до 7000 ПС, +7 ур., апгрейд снаряжения или редкий титул",
+        rewards: [
+          { label: "1750 ПС (x0.5)", chance: "24%", color: "#64748b" },
+          { label: "3500 ПС (возврат)", chance: "18%", color: "#3b82f6" },
+          { label: "7000 ПС (x2!)", chance: "20%", color: "#10b981" },
+          { label: "+7 уровней работы", chance: "14%", color: "#8b5cf6" },
+          { label: "+1 тир снаряжения (макс -> +4000 ПС)", chance: "12%", color: "#06b6d4" },
+          { label: "Титул «Морозный Магнат» (повтор +2500 ПС)", chance: "12%", color: "#eab308" }
+        ]
+      },
+      {
+        id: "winter_5",
+        icon: "🌟",
+        title: "ГЛАВНЫЙ ОГРОМНЫЙ ПОДАРОК",
+        price: 5000,
+        allowTicket: false,
+        mega: true,
+        desc: "Самые сладкие награды: до 15 000 ПС (x3!), +12 ур. + буст 12ч, апгрейд экипы, PRO Пасс и титул «Легенда Зимы»!",
+        rewards: [
+          { label: "2500 ПС (x0.5 — риск!)", chance: "25%", color: "#64748b" },
+          { label: "10 000 ПС (x2 джекпот!)", chance: "20%", color: "#10b981" },
+          { label: "15 000 ПС (x3 МЕГА-КУШ!)", chance: "5%", color: "#ef4444" },
+          { label: "+12 ур. работы + буст x1.5 на 12ч", chance: "16%", color: "#8b5cf6" },
+          { label: "+1 тир снаряжения + 3000 ПС (макс -> +7000 ПС)", chance: "12%", color: "#06b6d4" },
+          { label: "PRO Пасс на сезон (если уже есть -> +6500 ПС)", chance: "10%", color: "#ffd166" },
+          { label: "Титул «Легенда Зимы» + 2500 ПС (повтор +5000 ПС)", chance: "12%", color: "#ec4899" }
+        ]
+      }
+    ];
+
+    let isOpeningGift = false;
+
+    window.showGiftDetails = function (giftId) {
+      const g = WINTER_GIFTS.find((x) => x.id === giftId);
+      if (!g) return;
+      document.getElementById("giftDetailsTitle").textContent = `${g.icon} ${g.title}`;
+      document.getElementById("giftDetailsSub").textContent = `Стоимость открытия: ${g.price} ПС` + (g.allowTicket ? " (или 1 бесплатный билет)" : "");
+      document.getElementById("giftDetailsList").innerHTML = g.rewards.map((r) => `
+        <div class="list-row" style="padding:8px 10px; margin-bottom:6px;">
+          <div style="font-size:12.5px;"><span class="dot" style="background:${r.color};"></span>${r.label}</div>
+          <div class="pct">${r.chance}</div>
+        </div>
+      `).join("");
+      giftDetailsModal.classList.add("open");
+    };
+
+    window.openWinterGift = function (giftId) {
+      if (isOpeningGift) return;
+      const g = WINTER_GIFTS.find((x) => x.id === giftId);
+      if (!g) return;
+      isOpeningGift = true;
+      getAudioCtx();
+      playTick();
+
+      const cardEl = document.getElementById("gift-card-" + giftId);
+      if (cardEl) cardEl.classList.add("opening");
+      const statusEl = document.getElementById("winterStatusNote");
+      statusEl.innerHTML = `Открываем <b>${g.icon} ${g.title}</b>...`;
+
+      setTimeout(() => {
+        playWin();
+        if (cardEl) cardEl.classList.remove("opening");
+        statusEl.innerHTML = `Запрос на открытие <b>${g.title}</b> отправлен боту!`;
+        sendPayload({ action: "open_winter_gift", gift_id: giftId });
+        setTimeout(() => {
+          isOpeningGift = false;
+        }, 900);
+      }, 650);
+    };
+
+    function renderWinterGifts() {
+      const balBadge = document.getElementById("userBalanceBadge");
+      if (Number.isFinite(paramBalance) && urlParams.has("balance")) {
+        balBadge.style.display = "inline-block";
+        balBadge.textContent = `💵 Баланс: ${Math.floor(paramBalance)} ПС`;
+      }
+      document.getElementById("userTicketsBadge").textContent = `🎫 Билетов: ${freeTicketsCount}`;
+
+      document.getElementById("winterGiftsGrid").innerHTML = WINTER_GIFTS.map((g) => {
+        const useTicket = g.allowTicket && freeTicketsCount > 0;
+        const btnLabel = useTicket ? "Открыть (🎫 Билет)" : `Открыть (${g.price} ПС)`;
+        const ticketHint = g.allowTicket
+          ? `<div style="font-size:10.5px; color:var(--ice); font-weight:700;">🎫 Можно за билет</div>`
+          : (g.mega ? `<div style="font-size:11px; color:var(--gold); font-weight:800;">👑 САМЫЕ СЛАДКИЕ НАГРАДЫ</div>` : "");
+        return `
+          <div id="gift-card-${g.id}" class="gift-card ${g.mega ? "mega" : ""}">
+            <div>
+              <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:6px; margin-bottom:6px;">
+                <div class="gift-icon">${g.icon}</div>
+                ${ticketHint}
+              </div>
+              <div class="gift-name">${g.title}</div>
+              <div class="gift-desc">${g.desc}</div>
+            </div>
+            <div class="gift-actions">
+              <button class="btn-open" type="button" onclick="openWinterGift('${g.id}')">${btnLabel}</button>
+              <button class="btn-chances" type="button" onclick="showGiftDetails('${g.id}')">Шансы</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    // Переключатель режима: Зимние подарки до 15 января / Колесо после 15 января
+    const mainLuckyTabBtn = document.getElementById("mainLuckyTabBtn");
+    const winterGiftsContainer = document.getElementById("winterGiftsContainer");
+    const wheelModeContainer = document.getElementById("wheelModeContainer");
+
+    if (winterActive) {
+      mainLuckyTabBtn.textContent = "🎁 Подарки";
+      winterGiftsContainer.style.display = "block";
+      wheelModeContainer.style.display = "none";
+      renderWinterGifts();
+    } else {
+      mainLuckyTabBtn.textContent = "🎡 Колесо";
+      winterGiftsContainer.style.display = "none";
+      wheelModeContainer.style.display = "block";
+      document.getElementById("eventBannerTitle").textContent = "🎪 Ивент: Битва за Казну";
+      document.getElementById("eventBannerSub").textContent = "Главный приз: 5000 ПС • Сезонный пасс (1 мес.)";
+    }
 
     // Магазин
     const SHOP_ITEMS = [
@@ -863,174 +1332,145 @@
       if (bet) sendPayload({ action: "minigame_box", bet });
     });
 
-    // Вкладка 5: Сезонный Пасс (10 уровней)
+    // Вкладка 5: Сезонный Пасс (10 уровней, каждый сезон 1 месяц)
+    const ticketWord = winterActive ? "билет" : "спин";
     const PASS_LEVELS = [
-      { level: 1, xpNeed: 100, free: "+150 ПС", pro: "+400 ПС" },
-      { level: 2, xpNeed: 150, free: "+1 спин колеса", pro: "+2 спина колеса" },
-      { level: 3, xpNeed: 200, free: "+250 ПС", pro: "+600 ПС" },
-      { level: 4, xpNeed: 250, free: "+1 ур. работы", pro: "+2 ур. работы" },
-      { level: 5, xpNeed: 300, free: "Титул «Искатель Сквада»", pro: "+900 ПС" },
-      { level: 6, xpNeed: 350, free: "+400 ПС", pro: "+1000 ПС" },
-      { level: 7, xpNeed: 400, free: "Буст смены +350 ПС", pro: "Буст смены +700 ПС" },
-      { level: 8, xpNeed: 450, free: "+600 ПС", pro: "+1200 ПС" },
-      { level: 9, xpNeed: 500, free: "+800 ПС", pro: "+1500 ПС" },
-      { level: 10, xpNeed: 600, free: "+5000 ПС и «Герой 1 Сезона»", pro: "Код PASS8000 (8000 ПС)" }
+      { level: 1, xpNeed: 100, free: "+100 ПС", pro: "+300 ПС" },
+      { level: 2, xpNeed: 150, free: "+150 ПС", pro: `+500 ПС и +1 ${ticketWord}` },
+      { level: 3, xpNeed: 200, free: "+1 ур. работы", pro: "+650 ПС и +2 ур. работы" },
+      { level: 4, xpNeed: 250, free: `+250 ПС и +1 ${ticketWord}`, pro: "+850 ПС и буст 2ч" },
+      { level: 5, xpNeed: 300, free: "+200 ПС и титул «Искатель Сквада»", pro: `+1000 ПС и +2 ${ticketWord}а` },
+      { level: 6, xpNeed: 350, free: "+300 ПС и буст 1ч", pro: "+1150 ПС и +3 ур. работы" },
+      { level: 7, xpNeed: 400, free: "+350 ПС и +1 ур. работы", pro: "+1300 ПС и буст 4ч" },
+      { level: 8, xpNeed: 450, free: `+400 ПС и +1 ${ticketWord}`, pro: `+1400 ПС и +3 ${ticketWord}а` },
+      { level: 9, xpNeed: 500, free: "+500 ПС и буст 2ч", pro: "+1500 ПС и +5 ур. работы" },
+      { level: 10, xpNeed: 550, free: `+5000 ПС и «Герой ${currentPassSeason} Сезона»`, pro: "Код PASS8000 (8000 ПС)" }
     ];
 
     let passState = {
+      season: currentPassSeason,
       level: 1,
       xp: 0,
-      hasPro: false,
-      claimedFree: [],
-      claimedPro: []
+      hasPro: false
     };
 
     function getLevelReq(lvl) {
       const found = PASS_LEVELS.find((x) => x.level === lvl);
-      return found ? found.xpNeed : 600;
+      return found ? found.xpNeed : 550;
     }
-    const urlParams = new URLSearchParams(window.location.search);
-const paramLevel = Number(urlParams.get("pass_level"));
-const paramXp = Number(urlParams.get("pass_xp"));
-const paramPro = urlParams.get("pass_premium");
 
-let calcLevel = 1;
-let leftoverXp = 0;
+    const paramLevel = urlParams.has("pass_level") ? Number(urlParams.get("pass_level")) : NaN;
+    const paramXp = urlParams.has("pass_xp") ? Number(urlParams.get("pass_xp")) : NaN;
+    const paramPro = urlParams.get("pass_premium");
 
-if (Number.isFinite(paramXp) && paramXp >= 0) {
-  leftoverXp = Math.floor(paramXp);
-  while (calcLevel < 10) {
-    const reqForLvl = getLevelReq(calcLevel);
-    if (leftoverXp >= reqForLvl) {
-      leftoverXp -= reqForLvl;
-      calcLevel += 1;
+    let calcLevel = 1;
+    let leftoverXp = 0;
+
+    if (Number.isFinite(paramXp) && paramXp >= 0) {
+      leftoverXp = Math.floor(paramXp);
+      while (calcLevel < 10) {
+        const reqForLvl = getLevelReq(calcLevel);
+        if (leftoverXp >= reqForLvl) {
+          leftoverXp -= reqForLvl;
+          calcLevel += 1;
+        } else {
+          break;
+        }
+      }
+    }
+
+    const STORAGE_KEY = "pupsi_pass_state_v2";
+    const hasUrlLevel = Number.isFinite(paramLevel) && paramLevel >= 1;
+    const hasUrlXp = Number.isFinite(paramXp) && paramXp >= 0;
+
+    if (hasUrlLevel || hasUrlXp || paramPro === "1" || paramPro === "true") {
+      passState.level = hasUrlLevel ? Math.min(10, Math.floor(paramLevel)) : calcLevel;
+      if (hasUrlXp) {
+        passState.xp = leftoverXp;
+      }
+      if (paramPro === "1" || paramPro === "true") {
+        passState.hasPro = true;
+      }
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(passState));
+      } catch (e) {}
     } else {
-      break;
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
+        if (saved && saved.season === currentPassSeason) {
+          if (Number.isFinite(saved.level) && saved.level >= 1) {
+            passState.level = Math.min(10, Math.floor(saved.level));
+          }
+          if (Number.isFinite(saved.xp) && saved.xp >= 0) {
+            passState.xp = Math.floor(saved.xp);
+          }
+          if (typeof saved.hasPro === "boolean") {
+            passState.hasPro = saved.hasPro;
+          }
+        }
+      } catch (e) {}
     }
-  }
-}
 
-    const STORAGE_KEY = "pupsi_pass_state_v1";
-const hasUrlLevel = Number.isFinite(paramLevel) && paramLevel >= 1;
-const hasUrlXp = Number.isFinite(paramXp) && paramXp >= 0;
-
-if (hasUrlLevel || hasUrlXp || paramPro === "1" || paramPro === "true") {
-  if (hasUrlLevel) {
-    passState.level = Math.min(10, Math.floor(paramLevel));
-  } else if (hasUrlXp) {
-    passState.level = calcLevel;
-  }
-
-  if (hasUrlXp) {
-    passState.xp = passState.level === calcLevel ? leftoverXp : Math.floor(paramXp);
-  }
-
-  if (paramPro === "1" || paramPro === "true") {
-    passState.hasPro = true;
-  }
-
-  try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify({
-      level: passState.level,
-      xp: passState.xp,
-      hasPro: passState.hasPro
-    }));
-  } catch (e) {}
-} else {
-  try {
-    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
-    if (saved) {
-      if (Number.isFinite(saved.level) && saved.level >= 1) {
-        passState.level = Math.min(10, Math.floor(saved.level));
-      }
-      if (Number.isFinite(saved.xp) && saved.xp >= 0) {
-        passState.xp = Math.floor(saved.xp);
-      }
-      if (typeof saved.hasPro === "boolean") {
-        passState.hasPro = saved.hasPro;
-      }
-    }
-  } catch (e) {}
-}
     function renderPass() {
+      document.getElementById("passSeasonTitle").textContent = `🎟 Сезон ${currentPassSeason} — Боевой Пасс (10 ур.)`;
       const req = getLevelReq(passState.level);
-      const pct = Math.min(100, Math.round((passState.xp / req) * 100));
+      const pct = passState.level >= 10 ? 100 : Math.min(100, Math.round((passState.xp / req) * 100));
 
-      document.getElementById("passLevelLabel").textContent =
-        `Уровень ${passState.level} / 10 • ${passState.xp} / ${req} XP`;
+      document.getElementById("passLevelLabel").textContent = passState.level >= 10
+        ? "Уровень 10 / 10 • МАКС. УРОВЕНЬ"
+        : `Уровень ${passState.level} / 10 • ${passState.xp} / ${req} XP`;
       document.getElementById("passProgressFill").style.width = `${pct}%`;
       document.getElementById("passProBadge").textContent = passState.hasPro ? "PRO ACTIVE" : "FREE";
 
+      const buyProBtn = document.getElementById("buyPassProBtn");
+      if (passState.hasPro) {
+        buyProBtn.textContent = "👑 PRO Активен";
+        buyProBtn.disabled = true;
+      }
+
       document.getElementById("passLevelsList").innerHTML = PASS_LEVELS.map((item) => {
-        const unlocked = passState.level > item.level || (passState.level === item.level && passState.xp >= item.xpNeed);
-        const isCurrentOrDone = passState.level >= item.level;
-        const freeClaimed = passState.claimedFree.includes(item.level);
-        const proClaimed = passState.claimedPro.includes(item.level);
-
-        const canClaimFree = isCurrentOrDone && !freeClaimed;
-        const canClaimPro = passState.hasPro && isCurrentOrDone && !proClaimed;
-
+        const unlocked = passState.level >= item.level;
+        const badgeFree = unlocked ? "✅" : "🔒";
+        const badgePro = unlocked && passState.hasPro ? "👑" : (passState.hasPro ? "🔒" : "PRO");
         return `
           <div class="list-row">
             <div>
-              <div class="item-name">Ур. ${item.level} (${item.xpNeed} XP) • Free: ${item.free}</div>
-              <div class="item-sub">PRO: ${item.pro} ${unlocked ? "• Доступно" : ""}</div>
+              <div class="item-name">${badgeFree} Ур. ${item.level} (${item.xpNeed} XP) • Free: ${item.free}</div>
+              <div class="item-sub">PRO: ${item.pro}</div>
             </div>
-            <div style="display:flex; gap:5px; flex-direction:column;">
-              <button class="btn-buy" type="button" ${canClaimFree ? "" : "disabled"} onclick="claimPassReward(${item.level}, 'free')">
-                ${freeClaimed ? "Взято" : "Free"}
-              </button>
-              <button class="btn-gold" type="button" ${canClaimPro ? "" : "disabled"} onclick="claimPassReward(${item.level}, 'pro')">
-                ${proClaimed ? "PRO взято" : "PRO"}
-              </button>
-            </div>
+            <span class="badge-pro">${badgePro}</span>
           </div>
         `;
       }).join("");
     }
 
-    function addPassXp(amount) {
-      passState.xp += amount;
-      while (passState.level < 10) {
-        const need = getLevelReq(passState.level);
-        if (passState.xp >= need) {
-          passState.xp -= need;
-          passState.level += 1;
-        } else {
-          break;
-        }
-      }
-      renderPass();
-      sendPayload({ action: "pass_xp", amount, level: passState.level, xp: passState.xp });
-    }
-
-    window.claimPassReward = function (level, track) {
-      if (track === "free" && !passState.claimedFree.includes(level)) {
-        passState.claimedFree.push(level);
-      }
-      if (track === "pro" && passState.hasPro && !passState.claimedPro.includes(level)) {
-        passState.claimedPro.push(level);
-        if (level === 10) {
-          document.getElementById("passStatusNote").innerHTML =
-            "🎉 Разблокирован код 10 уровня PRO: <b>PASS8000</b> (8000 ПС)! Введи его в Gift Hub или /promo.";
-        }
-      }
-      renderPass();
-      sendPayload({ action: "pass_claim", level, track });
-    };
-
-    document.getElementById("claimPassXpBtn").addEventListener("click", () => {
-      addPassXp(50);
+    document.getElementById("claimPassRewardsBtn").addEventListener("click", () => {
+      sendPayload({ action: "pass_claim" });
     });
 
     document.getElementById("buyPassProBtn").addEventListener("click", () => {
       if (passState.hasPro) return;
-      passState.hasPro = true;
-      renderPass();
       sendPayload({ action: "pass_buy_pro", price: 10000 });
     });
 
     renderPass();
+
+    // Живые таймеры: до конца зимних подарков и до следующего сезона пасса
+    function updateTimers() {
+      const nowSec = Math.floor(Date.now() / 1000);
+      const winterEl = document.getElementById("winterCountdown");
+      if (winterEl) {
+        const remWinter = WINTER_END_TS - nowSec;
+        winterEl.textContent = remWinter > 0 ? formatCountdown(remWinter, false) : "Акция завершена";
+      }
+      const passEl = document.getElementById("passSeasonCountdown");
+      if (passEl) {
+        const remPass = passSeasonEndTs - nowSec;
+        passEl.textContent = remPass > 0 ? formatCountdown(remPass, true) : "Смена сезона!";
+      }
+    }
+    updateTimers();
+    setInterval(updateTimers, 1000);
 
     // Gift Hub
     const GIFTS = [
@@ -1044,8 +1484,8 @@ if (hasUrlLevel || hasUrlXp || paramPro === "1" || paramPro === "true") {
       {
         id: "gift_boost_pack",
         cat: "digital",
-        title: "Набор бустов + 2 спина колеса",
-        desc: "Дополнительные шансы в колесе и мини-играх",
+        title: "Набор бустов + 2 билета подарков",
+        desc: "Дополнительные билеты на зимние подарки и мини-игры",
         price: 2200
       },
       {
@@ -1136,7 +1576,7 @@ if (hasUrlLevel || hasUrlXp || paramPro === "1" || paramPro === "true") {
     renderGifts();
     renderClaimsLog();
 
-    // Колесо фортуны + звук + шансы
+    // Колесо фортуны (включится автоматически после 15 января)
     const SECTORS = [
       { label: "+300 ПС", chance: "22%", color: "#3b82f6" },
       { label: "+500 ПС", chance: "20%", color: "#10b981" },
@@ -1150,161 +1590,113 @@ if (hasUrlLevel || hasUrlXp || paramPro === "1" || paramPro === "true") {
     ];
 
     const canvas = document.getElementById("wheel");
-    const ctx = canvas.getContext("2d");
-    const spinBtn = document.getElementById("spinBtn");
-    const statusNote = document.getElementById("statusNote");
-    const chancesList = document.getElementById("chancesList");
-    const soundToggle = document.getElementById("soundToggle");
+    if (canvas && !winterActive) {
+      const ctx = canvas.getContext("2d");
+      const spinBtn = document.getElementById("spinBtn");
+      const statusNote = document.getElementById("statusNote");
+      const chancesList = document.getElementById("chancesList");
+      let currentAngle = 0;
+      let isSpinning = false;
 
-    let currentAngle = 0;
-    let isSpinning = false;
+      function drawWheel(angleRad) {
+        const size = canvas.width;
+        const cx = size / 2;
+        const cy = size / 2;
+        const r = size / 2 - 10;
+        const step = (Math.PI * 2) / SECTORS.length;
+        ctx.clearRect(0, 0, size, size);
 
-    function playTick() {
-      if (!soundEnabled) return;
-      const ctxAudio = getAudioCtx();
-      if (!ctxAudio) return;
-      const osc = ctxAudio.createOscillator();
-      const gain = ctxAudio.createGain();
-      osc.type = "triangle";
-      osc.frequency.setValueAtTime(760, ctxAudio.currentTime);
-      osc.frequency.exponentialRampToValueAtTime(240, ctxAudio.currentTime + 0.035);
-      gain.gain.setValueAtTime(0.08, ctxAudio.currentTime);
-      gain.gain.exponentialRampToValueAtTime(0.001, ctxAudio.currentTime + 0.035);
-      osc.connect(gain);
-      gain.connect(ctxAudio.destination);
-      osc.start();
-      osc.stop(ctxAudio.currentTime + 0.04);
-    }
+        SECTORS.forEach((sec, i) => {
+          const start = angleRad + i * step - Math.PI / 2;
+          const end = start + step;
+          ctx.beginPath();
+          ctx.moveTo(cx, cy);
+          ctx.arc(cx, cy, r, start, end);
+          ctx.closePath();
+          ctx.fillStyle = sec.color;
+          ctx.fill();
+          ctx.lineWidth = 3;
+          ctx.strokeStyle = "#0f1117";
+          ctx.stroke();
 
-    function playWin() {
-      if (!soundEnabled) return;
-      const ctxAudio = getAudioCtx();
-      if (!ctxAudio) return;
-      const notes = [523.25, 659.25, 783.99, 1046.5];
-      notes.forEach((freq, idx) => {
-        const osc = ctxAudio.createOscillator();
-        const gain = ctxAudio.createGain();
-        const start = ctxAudio.currentTime + idx * 0.08;
-        osc.type = "sine";
-        osc.frequency.setValueAtTime(freq, start);
-        gain.gain.setValueAtTime(0.09, start);
-        gain.gain.exponentialRampToValueAtTime(0.001, start + 0.22);
-        osc.connect(gain);
-        gain.connect(ctxAudio.destination);
-        osc.start(start);
-        osc.stop(start + 0.23);
-      });
-    }
-
-    soundToggle.addEventListener("click", () => {
-      soundEnabled = !soundEnabled;
-      soundToggle.textContent = soundEnabled ? "🔊 Звук" : "🔇 Тихо";
-      if (soundEnabled) playTick();
-    });
-
-    function drawWheel(angleRad) {
-      const size = canvas.width;
-      const cx = size / 2;
-      const cy = size / 2;
-      const r = size / 2 - 10;
-      const step = (Math.PI * 2) / SECTORS.length;
-
-      ctx.clearRect(0, 0, size, size);
-
-      SECTORS.forEach((sec, i) => {
-        const start = angleRad + i * step - Math.PI / 2;
-        const end = start + step;
+          ctx.save();
+          ctx.translate(cx, cy);
+          ctx.rotate(start + step / 2);
+          ctx.textAlign = "right";
+          ctx.fillStyle = "#ffffff";
+          ctx.font = "bold 24px -apple-system, sans-serif";
+          ctx.fillText(sec.label, r - 22, 8);
+          ctx.restore();
+        });
 
         ctx.beginPath();
-        ctx.moveTo(cx, cy);
-        ctx.arc(cx, cy, r, start, end);
-        ctx.closePath();
-        ctx.fillStyle = sec.color;
+        ctx.arc(cx, cy, 34, 0, Math.PI * 2);
+        ctx.fillStyle = "#181b24";
         ctx.fill();
-        ctx.lineWidth = 3;
-        ctx.strokeStyle = "#0f1117";
+        ctx.lineWidth = 4;
+        ctx.strokeStyle = "#ffd166";
         ctx.stroke();
-
-        ctx.save();
-        ctx.translate(cx, cy);
-        ctx.rotate(start + step / 2);
-        ctx.textAlign = "right";
-        ctx.fillStyle = "#ffffff";
-        ctx.font = "bold 24px -apple-system, sans-serif";
-        ctx.fillText(sec.label, r - 22, 8);
-        ctx.restore();
-      });
-
-      ctx.beginPath();
-      ctx.arc(cx, cy, 34, 0, Math.PI * 2);
-      ctx.fillStyle = "#181b24";
-      ctx.fill();
-      ctx.lineWidth = 4;
-      ctx.strokeStyle = "#ffd166";
-      ctx.stroke();
-    }
-
-    chancesList.innerHTML = SECTORS.map(
-      (s) => `
-        <div class="list-row" style="padding:7px 10px; margin-bottom:6px;">
-          <div style="font-size:13px;"><span class="dot" style="background:${s.color};"></span>${s.label}</div>
-          <div class="pct">${s.chance}</div>
-        </div>
-      `
-    ).join("");
-
-    spinBtn.addEventListener("click", () => {
-      if (isSpinning) return;
-      isSpinning = true;
-      spinBtn.disabled = true;
-      statusNote.textContent = "Колесо крутится...";
-      getAudioCtx();
-
-      const step = (Math.PI * 2) / SECTORS.length;
-      const extraSpins = 6 + Math.floor(Math.random() * 4);
-      const randomOffset = Math.random() * Math.PI * 2;
-      const startAngle = currentAngle;
-      const targetAngle = currentAngle + extraSpins * Math.PI * 2 + randomOffset;
-      const duration = 3600;
-      const startTime = performance.now();
-      let lastTickIndex = Math.floor(startAngle / step);
-
-      function animate(now) {
-        const elapsed = now - startTime;
-        const progress = Math.min(1, elapsed / duration);
-        const eased = 1 - Math.pow(1 - progress, 3);
-        currentAngle = startAngle + (targetAngle - startAngle) * eased;
-
-        const tickIndex = Math.floor(currentAngle / step);
-        if (tickIndex !== lastTickIndex) {
-          lastTickIndex = tickIndex;
-          playTick();
-        }
-
-        drawWheel(currentAngle);
-
-        if (progress < 1) {
-          requestAnimationFrame(animate);
-        } else {
-          playWin();
-          const normalized = ((currentAngle % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
-          const pointerAngle = ((Math.PI * 2) - normalized) % (Math.PI * 2);
-          const idx = Math.floor(pointerAngle / step) % SECTORS.length;
-          const landed = SECTORS[idx];
-
-          statusNote.textContent = `Стрелка на «${landed.label}» — отправляю запрос боту...`;
-          sendPayload({ action: "spin_wheel" });
-          setTimeout(() => {
-            isSpinning = false;
-            spinBtn.disabled = false;
-          }, 1200);
-        }
       }
 
-      requestAnimationFrame(animate);
-    });
+      chancesList.innerHTML = SECTORS.map(
+        (s) => `
+          <div class="list-row" style="padding:7px 10px; margin-bottom:6px;">
+            <div style="font-size:13px;"><span class="dot" style="background:${s.color};"></span>${s.label}</div>
+            <div class="pct">${s.chance}</div>
+          </div>
+        `
+      ).join("");
 
-    drawWheel(0);
+      spinBtn.addEventListener("click", () => {
+        if (isSpinning) return;
+        isSpinning = true;
+        spinBtn.disabled = true;
+        statusNote.textContent = "Колесо крутится...";
+        getAudioCtx();
+
+        const step = (Math.PI * 2) / SECTORS.length;
+        const extraSpins = 6 + Math.floor(Math.random() * 4);
+        const randomOffset = Math.random() * Math.PI * 2;
+        const startAngle = currentAngle;
+        const targetAngle = currentAngle + extraSpins * Math.PI * 2 + randomOffset;
+        const duration = 3600;
+        const startTime = performance.now();
+        let lastTickIndex = Math.floor(startAngle / step);
+
+        function animate(now) {
+          const elapsed = now - startTime;
+          const progress = Math.min(1, elapsed / duration);
+          const eased = 1 - Math.pow(1 - progress, 3);
+          currentAngle = startAngle + (targetAngle - startAngle) * eased;
+
+          const tickIndex = Math.floor(currentAngle / step);
+          if (tickIndex !== lastTickIndex) {
+            lastTickIndex = tickIndex;
+            playTick();
+          }
+          drawWheel(currentAngle);
+
+          if (progress < 1) {
+            requestAnimationFrame(animate);
+          } else {
+            playWin();
+            const normalized = ((currentAngle % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
+            const pointerAngle = ((Math.PI * 2) - normalized) % (Math.PI * 2);
+            const idx = Math.floor(pointerAngle / step) % SECTORS.length;
+            const landed = SECTORS[idx];
+            statusNote.textContent = `Стрелка на «${landed.label}» — отправляю запрос боту...`;
+            sendPayload({ action: "spin_wheel" });
+            setTimeout(() => {
+              isSpinning = false;
+              spinBtn.disabled = false;
+            }, 1200);
+          }
+        }
+        requestAnimationFrame(animate);
+      });
+
+      drawWheel(0);
+    }
   </script>
 </body>
 </html>
