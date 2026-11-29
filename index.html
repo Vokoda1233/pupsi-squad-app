@@ -345,25 +345,33 @@
     .santa-sleigh {
       position: fixed;
       top: 54px;
-      left: -180px;
+      left: -210px;
       z-index: 25;
-      font-size: 26px;
+      width: 145px;
+      height: 52px;
       cursor: pointer;
       user-select: none;
-      filter: drop-shadow(0 4px 12px rgba(255, 209, 102, 0.65));
+      filter: drop-shadow(0 6px 14px rgba(255, 209, 102, 0.7));
       transition: transform 0.15s ease;
     }
 
+    .santa-sleigh svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+      pointer-events: none;
+    }
+
     .santa-sleigh.fly {
-      animation: santaFly 9.5s linear forwards;
+      animation: santaFly 10s linear forwards;
     }
 
     @keyframes santaFly {
-      0% { transform: translateX(0) translateY(0px); }
-      25% { transform: translateX(35vw) translateY(-14px); }
-      50% { transform: translateX(70vw) translateY(8px); }
-      75% { transform: translateX(105vw) translateY(-10px); }
-      100% { transform: translateX(calc(100vw + 240px)) translateY(0px); }
+      0% { transform: translateX(0) translateY(0px) rotate(-2deg); }
+      25% { transform: translateX(35vw) translateY(-16px) rotate(2deg); }
+      50% { transform: translateX(70vw) translateY(8px) rotate(-2deg); }
+      75% { transform: translateX(105vw) translateY(-12px) rotate(2deg); }
+      100% { transform: translateX(calc(100vw + 280px)) translateY(0px) rotate(0deg); }
     }
 
     .tree-skins {
@@ -1212,7 +1220,44 @@
     <path d="M0,0 L95,0 C65,12 45,28 32,48 C20,66 12,84 0,105 Z" fill="rgba(186,230,253,0.16)"/>
     <path d="M8,8 L55,8 M8,8 L8,55 M8,8 L42,42 M26,8 L34,24 M8,26 L24,34" stroke="rgba(224,242,254,0.45)" stroke-width="1.6" stroke-linecap="round"/>
   </svg>
-  <div id="santaSleigh" class="santa-sleigh" title="Поймай Санту на санях!">🦌🦌🛷🎅</div>
+  <div id="santaSleigh" class="santa-sleigh" title="Поймай Санту на санях!">
+    <svg viewBox="0 0 180 64" fill="none">
+      <!-- Золотой след магии позади саней -->
+      <circle cx="8" cy="40" r="3" fill="#ffd166" opacity="0.5"/>
+      <circle cx="18" cy="46" r="2.2" fill="#74d7ff" opacity="0.65"/>
+      <circle cx="24" cy="36" r="2.5" fill="#fff" opacity="0.75"/>
+      <!-- Сани (смотрят вправо) -->
+      <path d="M26,48 L74,48 Q84,48 86,40" stroke="#ffd166" stroke-width="3.2" stroke-linecap="round"/>
+      <path d="M30,42 L74,42 L78,30 L58,30 L50,24 L32,24 Z" fill="#dc2626" stroke="#ffd166" stroke-width="1.8"/>
+      <!-- Мешок с подарками -->
+      <circle cx="40" cy="24" r="8" fill="#10b981"/>
+      <rect x="35" y="15" width="7" height="7" rx="1.5" fill="#ffd166"/>
+      <!-- Дед Мороз (смотрит вправо) -->
+      <circle cx="58" cy="22" r="7" fill="#fde68a"/>
+      <path d="M52,18 Q58,8 65,17 Z" fill="#ef4444"/>
+      <circle cx="51" cy="14" r="2.5" fill="#fff"/>
+      <path d="M56,24 Q63,29 66,24" fill="#fff"/>
+      <!-- Упряжка -->
+      <line x1="78" y1="34" x2="146" y2="34" stroke="#ffd166" stroke-width="1.6" stroke-dasharray="3 2"/>
+      <!-- Олень 1 (задний) -->
+      <g transform="translate(96, 18)">
+        <ellipse cx="14" cy="18" rx="11" ry="6" fill="#92400e"/>
+        <circle cx="24" cy="11" r="4.5" fill="#b45309"/>
+        <path d="M23,7 L21,1 M25,7 L28,1" stroke="#fde68a" stroke-width="1.5" stroke-linecap="round"/>
+        <line x1="7" y1="22" x2="4" y2="30" stroke="#92400e" stroke-width="2" stroke-linecap="round"/>
+        <line x1="20" y1="22" x2="25" y2="30" stroke="#92400e" stroke-width="2" stroke-linecap="round"/>
+      </g>
+      <!-- Олень 2 (Рудольф с красным светящимся носом!) -->
+      <g transform="translate(132, 14)">
+        <ellipse cx="14" cy="18" rx="12" ry="6.5" fill="#b45309"/>
+        <circle cx="25" cy="11" r="5" fill="#d97706"/>
+        <circle cx="30" cy="11" r="2.4" fill="#ef4444"/>
+        <path d="M24,6 L21,0 M26,6 L30,0" stroke="#fde68a" stroke-width="1.6" stroke-linecap="round"/>
+        <line x1="7" y1="22" x2="3" y2="31" stroke="#b45309" stroke-width="2.2" stroke-linecap="round"/>
+        <line x1="21" y1="22" x2="27" y2="31" stroke="#b45309" stroke-width="2.2" stroke-linecap="round"/>
+      </g>
+    </svg>
+  </div>
   <canvas id="snowCanvas"></canvas>
   <div id="snowdriftsLayer" class="snowdrifts" aria-hidden="true">
     <svg viewBox="0 0 1200 180" preserveAspectRatio="none">
@@ -2099,8 +2144,9 @@
       });
     }
 
-    // Летающий Санта на санях (ловим для x2 тап-буста на 15с)
+    // Летающий Санта на санях (ловим для x2 тап-буста на 15с) + шлейф искр
     let santaBoostUntil = 0;
+    let santaTrailTimer = null;
     const santaEl = document.getElementById("santaSleigh");
     function spawnSantaSleigh() {
       if (!santaEl || !winterActive) return;
@@ -2108,6 +2154,30 @@
       void santaEl.offsetWidth;
       santaEl.style.top = `${48 + Math.floor(Math.random() * 85)}px`;
       santaEl.classList.add("fly");
+      if (santaTrailTimer) clearInterval(santaTrailTimer);
+      let ticks = 0;
+      santaTrailTimer = setInterval(() => {
+        ticks += 1;
+        if (ticks > 36 || !santaEl.classList.contains("fly")) {
+          clearInterval(santaTrailTimer);
+          santaTrailTimer = null;
+          return;
+        }
+        const r = santaEl.getBoundingClientRect();
+        if (r.left > 10 && r.left < window.innerWidth) {
+          const sp = document.createElement("div");
+          sp.className = "tap-snow-spark";
+          sp.textContent = ticks % 2 === 0 ? "✨" : "⭐";
+          sp.style.left = `${r.left + 8}px`;
+          sp.style.top = `${r.top + 28}px`;
+          document.body.appendChild(sp);
+          requestAnimationFrame(() => {
+            sp.style.transform = `translate(-18px, ${6 + Math.random() * 14}px) scale(0.5)`;
+            sp.style.opacity = "0";
+          });
+          setTimeout(() => sp.remove(), 650);
+        }
+      }, 250);
     }
     if (santaEl) {
       santaEl.addEventListener("pointerdown", () => {
