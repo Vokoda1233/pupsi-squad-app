@@ -109,6 +109,20 @@
     .brand {
       font-size: 18px;
       font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+
+    .version-pill {
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--ice);
+      background: rgba(116, 215, 255, 0.14);
+      border: 1px solid rgba(116, 215, 255, 0.34);
+      border-radius: 999px;
+      padding: 2px 8px;
     }
 
     .header-actions {
@@ -749,7 +763,7 @@
 
   <div class="app">
     <div class="header">
-      <div class="brand">❄️ Пупси Сквад</div>
+      <div class="brand">❄️ Пупси Сквад <span id="appVersionBadge" class="version-pill">v2.2 • Зима 2026</span></div>
       <div class="header-actions">
         <button id="musicToggle" class="btn-mini" type="button">🎵 Трек</button>
         <button id="snowToggle" class="btn-mini" type="button">❄️ Снег</button>
@@ -1052,6 +1066,11 @@
 
     // URL параметры от /app
     const urlParams = new URLSearchParams(window.location.search);
+    const paramAppVer = urlParams.get("app_ver");
+    if (paramAppVer) {
+      const verEl = document.getElementById("appVersionBadge");
+      if (verEl) verEl.textContent = paramAppVer;
+    }
     const paramBalance = urlParams.has("balance") ? Number(urlParams.get("balance")) : NaN;
     const paramTickets = urlParams.has("free_tickets") ? Number(urlParams.get("free_tickets")) : NaN;
     const paramWinterActive = urlParams.get("winter_active");
