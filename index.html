@@ -854,6 +854,7 @@
       <div class="brand">❄️ Пупси Сквад <span id="appVersionBadge" class="version-pill">v2.2 • Зима 2026</span></div>
       <div class="header-actions">
         <button id="musicToggle" class="btn-mini" type="button">🎵 Трек</button>
+        <button id="nextTrackBtn" class="btn-mini" type="button" title="Следующая песня">⏭</button>
         <button id="snowToggle" class="btn-mini" type="button">❄️ Снег</button>
         <button id="soundToggle" class="btn-mini" type="button">🔊 Звук</button>
         <button id="openEventModal" class="btn-mini" type="button">🎪 Ивент</button>
@@ -1337,15 +1338,62 @@
 
     const bgMusic = document.getElementById("bgMusic");
     const musicToggle = document.getElementById("musicToggle");
+    const nextTrackBtn = document.getElementById("nextTrackBtn");
 
-    const FALLBACK_MELODY = [
-      [783.99, 1], [783.99, 0.75], [659.25, 0.25], [783.99, 1],
-      [880.00, 1], [783.99, 1], [659.25, 1],
-      [587.33, 1], [587.33, 0.75], [659.25, 0.25], [587.33, 1],
-      [698.46, 1], [659.25, 1], [587.33, 1],
-      [523.25, 1.5], [587.33, 0.5], [659.25, 1],
-      [783.99, 1], [659.25, 1], [587.33, 1]
+    const NEW_YEAR_PLAYLIST = [
+      {
+        name: "Новогодняя (MP3)",
+        src: "./music.mp3",
+        melody: [
+          [659.25, 0.8], [659.25, 0.8], [659.25, 1.5],
+          [659.25, 0.8], [659.25, 0.8], [659.25, 1.5],
+          [659.25, 0.8], [783.99, 0.8], [523.25, 1.1], [587.33, 0.5], [659.25, 2.0]
+        ]
+      },
+      {
+        name: "All I Want for Christmas",
+        src: "./music2.mp3",
+        melody: [
+          [783.99, 0.7], [880.00, 0.7], [987.77, 0.7], [1174.66, 0.9], [1046.50, 0.7], [987.77, 0.7], [880.00, 1.1],
+          [783.99, 0.7], [987.77, 0.7], [880.00, 0.7], [783.99, 0.9], [659.25, 0.7], [587.33, 1.2],
+          [523.25, 0.7], [659.25, 0.7], [783.99, 0.7], [880.00, 0.9], [783.99, 0.7], [659.25, 0.7], [587.33, 1.4]
+        ]
+      },
+      {
+        name: "Скоро будет ёлка",
+        src: "./music3.mp3",
+        melody: [
+          [659.25, 0.65], [659.25, 0.65], [783.99, 0.65], [659.25, 0.65], [587.33, 0.65], [523.25, 1.1],
+          [587.33, 0.65], [659.25, 0.65], [698.46, 0.65], [659.25, 0.65], [587.33, 1.2],
+          [783.99, 0.65], [783.99, 0.65], [880.00, 0.65], [783.99, 0.65], [698.46, 0.65], [659.25, 1.2]
+        ]
+      },
+      {
+        name: "Carol of the Bells",
+        src: "./music4.mp3",
+        melody: [
+          [987.77, 0.6], [880.00, 0.3], [987.77, 0.3], [783.99, 0.6],
+          [987.77, 0.6], [880.00, 0.3], [987.77, 0.3], [783.99, 0.6],
+          [1318.51, 0.6], [1174.66, 0.3], [1318.51, 0.3], [1046.50, 0.6],
+          [1174.66, 0.6], [1046.50, 0.3], [1174.66, 0.3], [987.77, 0.6],
+          [880.00, 0.6], [783.99, 0.3], [880.00, 0.3], [659.25, 0.9]
+        ]
+      }
     ];
+
+    const TRACK_STORAGE_KEY = "pupsi_music_track_idx_v1";
+    let currentTrackIdx = 0;
+    try {
+      const prevIdx = Number(localStorage.getItem(TRACK_STORAGE_KEY));
+      if (Number.isFinite(prevIdx) && prevIdx >= 0) {
+        currentTrackIdx = (Math.floor(prevIdx) + 1) % NEW_YEAR_PLAYLIST.length;
+      }
+      localStorage.setItem(TRACK_STORAGE_KEY, String(currentTrackIdx));
+    } catch (e) {}
+
+    if (bgMusic) {
+      bgMusic.src = NEW_YEAR_PLAYLIST[currentTrackIdx].src;
+    }
 
     function getAudioCtx() {
       if (!audioCtx) {
@@ -1363,7 +1411,8 @@
       const ctxAudio = getAudioCtx();
       if (!ctxAudio) return;
 
-      const [freq, beats] = FALLBACK_MELODY[noteIndex % FALLBACK_MELODY.length];
+      const melody = NEW_YEAR_PLAYLIST[currentTrackIdx].melody;
+      const [freq, beats] = melody[noteIndex % melody.length];
       noteIndex += 1;
 
       const durationSec = beats * 0.34;
@@ -1394,7 +1443,7 @@
       if (bgMusic) {
         bgMusic.pause();
       }
-      musicToggle.textContent = "🎵 Трек";
+      musicToggle.textContent = `🎵 Трек ${currentTrackIdx + 1}/${NEW_YEAR_PLAYLIST.length}`;
     }
 
     let userStoppedMusic = false;
@@ -1403,12 +1452,13 @@
       if (userStoppedMusic || musicEnabled) return;
       musicEnabled = true;
       usingSynthFallback = false;
+      const track = NEW_YEAR_PLAYLIST[currentTrackIdx];
 
       if (bgMusic) {
         try {
           bgMusic.volume = 0.5;
           await bgMusic.play();
-          musicToggle.textContent = "🎶 MP3 Играет";
+          musicToggle.textContent = `🎶 ${track.name}`;
           return true;
         } catch (err) {
           if (!allowSynthOnBlock && err && err.name === "NotAllowedError") {
@@ -1416,14 +1466,14 @@
             return false;
           }
           usingSynthFallback = true;
-          musicToggle.textContent = "🎹 Синт";
+          musicToggle.textContent = `🎹 ${track.name}`;
           getAudioCtx();
           playFallbackStep();
           return true;
         }
       } else {
         usingSynthFallback = true;
-        musicToggle.textContent = "🎹 Синт";
+        musicToggle.textContent = `🎹 ${track.name}`;
         getAudioCtx();
         playFallbackStep();
         return true;
@@ -1439,6 +1489,22 @@
       userStoppedMusic = false;
       await startMusic(true);
     });
+
+    if (nextTrackBtn) {
+      nextTrackBtn.addEventListener("click", async () => {
+        stopMusic();
+        currentTrackIdx = (currentTrackIdx + 1) % NEW_YEAR_PLAYLIST.length;
+        noteIndex = 0;
+        try {
+          localStorage.setItem(TRACK_STORAGE_KEY, String(currentTrackIdx));
+        } catch (e) {}
+        if (bgMusic) {
+          bgMusic.src = NEW_YEAR_PLAYLIST[currentTrackIdx].src;
+        }
+        userStoppedMusic = false;
+        await startMusic(true);
+      });
+    }
 
     // Пробуем включить музыку сразу при открытии, а если WebView блокирует автоплей — запускаем с первого касания
     startMusic(false).then((started) => {
