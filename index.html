@@ -126,6 +126,58 @@
       transition: transform 0.85s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.85s ease-out;
     }
 
+    .tree-tap-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 12px 10px 6px;
+      position: relative;
+      user-select: none;
+    }
+
+    .giant-tree-btn {
+      background: radial-gradient(circle at center, rgba(16, 185, 129, 0.2), transparent 70%);
+      border: none;
+      cursor: pointer;
+      padding: 8px;
+      border-radius: 50%;
+      transition: transform 0.08s ease;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .giant-tree-btn:active,
+    .giant-tree-btn.tapped {
+      transform: scale(0.93);
+    }
+
+    .giant-tree-btn svg {
+      width: 190px;
+      height: 215px;
+      display: block;
+      filter: drop-shadow(0 8px 22px rgba(16, 185, 129, 0.35));
+    }
+
+    .tap-float {
+      position: fixed;
+      pointer-events: none;
+      z-index: 100;
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--gold);
+      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.6);
+      transition: transform 0.65s ease-out, opacity 0.65s ease-out;
+    }
+
+    .firework-spark {
+      position: fixed;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 98;
+      transition: transform 0.95s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.95s ease-out;
+    }
+
     .weather-bar {
       box-shadow: inset 0 1px 0 rgba(224, 242, 254, 0.32);
       background: linear-gradient(135deg, rgba(16, 33, 62, 0.9), rgba(15, 23, 42, 0.88));
@@ -851,11 +903,11 @@
 
   <div class="app">
     <div class="header">
-      <div class="brand">❄️ Пупси Сквад <span id="appVersionBadge" class="version-pill">v2.2 • Зима 2026</span></div>
+      <div class="brand">❄️ Пупси Сквад <span id="appVersionBadge" class="version-pill">v3.0 • Новогодняя Ёлка</span></div>
       <div class="header-actions">
         <button id="musicToggle" class="btn-mini" type="button">🎵 Трек</button>
         <button id="nextTrackBtn" class="btn-mini" type="button" title="Следующая песня">⏭</button>
-        <button id="snowToggle" class="btn-mini" type="button">❄️ Снег</button>
+        <button id="fireworksBtn" class="btn-mini" type="button">🎆 Салют</button>
         <button id="soundToggle" class="btn-mini" type="button">🔊 Звук</button>
         <button id="openEventModal" class="btn-mini" type="button">🎪 Ивент</button>
       </div>
@@ -863,12 +915,12 @@
 
     <div id="weatherBar" class="weather-bar">
       <div class="weather-left">
-        <span id="weatherTempText" class="weather-temp">🌡 -12°C</span>
-        <span id="weatherCondText" style="color:var(--text); font-weight:600;">❄️ Снегопад • 🌬 6 м/с</span>
+        <span id="weatherTempText" class="weather-temp">☀️ День • -10°C</span>
+        <span id="weatherCondText" style="color:var(--text); font-weight:600;">❄️ Снегопад</span>
       </div>
       <div class="weather-right">
-        <div>Снег до <b>15 янв.</b></div>
-        <div id="weatherSnowCountdown" style="color:var(--ice); font-weight:700;">--д --ч --м</div>
+        <div>🎄 До НГ: <b id="newYearCountdown" style="color:var(--gold);">--д --ч</b></div>
+        <div id="weatherSnowCountdown" style="color:var(--ice); font-weight:700;">❄️ Идёт снег</div>
       </div>
     </div>
 
@@ -889,7 +941,8 @@
     </div>
 
     <div class="tabs">
-      <button id="mainLuckyTabBtn" class="tab-btn active" data-tab="lucky">🎁 Подарки</button>
+      <button class="tab-btn active" data-tab="tree">🎄 Ёлка</button>
+      <button id="mainLuckyTabBtn" class="tab-btn" data-tab="lucky">🎁 Подарки</button>
       <button class="tab-btn" data-tab="shop">🛒 Магаз</button>
       <button class="tab-btn" data-tab="robux">💎 Robux</button>
       <button class="tab-btn" data-tab="games">🎮 Игры</button>
@@ -899,8 +952,60 @@
       <button class="tab-btn" data-tab="ach">🏆 Ачивки</button>
     </div>
 
-    <!-- ВКЛАДКА 1: ЗИМНИЕ ПОДАРКИ (до 15 января) ИЛИ КОЛЕСО (после 15 января) -->
-    <div id="tab-lucky" class="section active">
+    <!-- ВКЛАДКА 1: ГЛАВНАЯ НОВОГОДНЯЯ ЁЛКА -->
+    <div id="tab-tree" class="section active">
+      <div class="card" style="text-align:center;">
+        <div class="card-title" style="margin-bottom:4px;">
+          <span>🎄 Главная Новогодняя Ёлка</span>
+          <span id="treeTapsLeftBadge" class="pct">300 / 300 тапов</span>
+        </div>
+        <div class="muted" style="font-size:12px;">1 тап по ёлке = <b>+1 ПС</b> • Лимит 300 тапов каждые 12 часов</div>
+
+        <div class="tree-tap-wrap">
+          <button id="giantTreeBtn" class="giant-tree-btn" type="button" aria-label="Тапнуть по ёлке">
+            <svg viewBox="0 0 220 250" fill="none">
+              <rect x="94" y="206" width="32" height="34" rx="5" fill="#78350f"/>
+              <ellipse cx="110" cy="238" rx="68" ry="10" fill="rgba(224,242,254,0.28)"/>
+              <polygon points="110,22 54,96 166,96" fill="#059669"/>
+              <polygon points="110,58 38,142 182,142" fill="#10b981"/>
+              <polygon points="110,98 22,208 198,208" fill="#34d399"/>
+              <path d="M54,96 Q110,108 166,96" stroke="#e0f2fe" stroke-width="5" stroke-linecap="round"/>
+              <path d="M38,142 Q110,156 182,142" stroke="#e0f2fe" stroke-width="5" stroke-linecap="round"/>
+              <path d="M22,208 Q110,224 198,208" stroke="#e0f2fe" stroke-width="6" stroke-linecap="round"/>
+              <polygon points="110,2 116,18 133,18 119,28 124,44 110,34 96,44 101,28 87,18 104,18" fill="#ffd166"/>
+              <circle cx="88" cy="82" r="6" fill="#ff5f6d"/>
+              <circle cx="132" cy="86" r="6" fill="#74d7ff"/>
+              <circle cx="72" cy="128" r="7" fill="#ffd166"/>
+              <circle cx="114" cy="118" r="6.5" fill="#f472b6"/>
+              <circle cx="148" cy="132" r="7" fill="#a29bfe"/>
+              <circle cx="58" cy="182" r="7.5" fill="#74d7ff"/>
+              <circle cx="102" cy="176" r="8" fill="#ff5f6d"/>
+              <circle cx="152" cy="184" r="7.5" fill="#ffd166"/>
+              <circle cx="128" cy="196" r="6" fill="#fff"/>
+            </svg>
+          </button>
+          <div style="font-size:15px; font-weight:800; color:var(--gold); margin-top:4px;">
+            Натапано: <span id="treeSessionEarned">0</span> ПС
+          </div>
+          <div id="treeResetNote" class="muted" style="font-size:11.5px; margin-top:2px;">Лимит обновляется каждые 12ч</div>
+        </div>
+
+        <button id="claimTreeTapsBtn" class="btn-gold" type="button" disabled style="margin-top:8px;">💰 Нажми на ёлку, чтобы собрать ПС</button>
+      </div>
+
+      <div class="card">
+        <div class="card-title">🎅 Письмо Деду Морозу</div>
+        <div class="muted" style="margin-bottom:8px;">Напиши, что хочешь на Новый год — за первое письмо получишь <b>+300 ПС и +25 XP</b>!</div>
+        <div class="input-row">
+          <input id="santaWishInput" type="text" maxlength="200" placeholder="Моё новогоднее желание..." />
+          <button id="sendWishBtn" class="btn-buy" type="button">Отправить</button>
+        </div>
+        <div id="santaWishStatus" class="muted"></div>
+      </div>
+    </div>
+
+    <!-- ВКЛАДКА 2: ЗИМНИЕ ПОДАРКИ (до 15 января) ИЛИ КОЛЕСО (после 15 января) -->
+    <div id="tab-lucky" class="section">
       <div id="winterGiftsContainer">
         <div class="winter-hero-bar">
           <div>
@@ -1213,6 +1318,9 @@
     const paramBossReady = urlParams.get("boss_ready") !== "0";
     const paramLuckFeed = (urlParams.get("luck_feed") || "").split("||").map((s) => s.trim()).filter(Boolean);
     const paramAchClaimed = (urlParams.get("ach_claimed") || "").split(",").map((s) => s.trim()).filter(Boolean);
+    const paramTreeLeft = urlParams.has("tree_left") ? Number(urlParams.get("tree_left")) : 300;
+    const paramTreeResetTs = urlParams.has("tree_reset_ts") ? Number(urlParams.get("tree_reset_ts")) : 0;
+    const paramSantaWish = urlParams.get("santa_wish") || "";
 
     const WINTER_END_TS = Number.isFinite(paramWinterEndTs) && paramWinterEndTs > 0
       ? paramWinterEndTs
@@ -1265,10 +1373,9 @@
       return `${d}д ${pad(h)}ч ${pad(m)}м`;
     }
 
-    // Погода: снег
+    // Погода: автоматический снег (раз в час пауза в случайное время), день/ночь и температура
     const snowCanvas = document.getElementById("snowCanvas");
     const snowCtx = snowCanvas.getContext("2d");
-    const snowToggle = document.getElementById("snowToggle");
     let snowEnabled = true;
     let flakes = [];
 
@@ -1311,22 +1418,105 @@
       requestAnimationFrame(renderSnow);
     }
 
-    snowToggle.addEventListener("click", () => {
-      snowEnabled = !snowEnabled;
-      snowToggle.textContent = snowEnabled ? "❄️ Снег" : "☁️ Без снега";
+    function updateLiveWeather() {
+      const now = new Date();
+      const hour = now.getHours();
+      const isDay = hour >= 6 && hour < 20;
+      const dayLabel = isDay ? "☀️ День" : "🌙 Ночь";
+
+      // Плавная температура по часу дня (днём теплее, ночью холоднее)
+      const hourIdx = Math.floor(now.getTime() / 3600000);
+      const jitter = ((hourIdx * 7 + 3) % 5) - 2; // -2..+2
+      const baseTemp = isDay ? -9 : -15;
+      const temp = baseTemp + jitter;
+
+      // Раз в час в рандомную минуту снег перестаёт идти на 10 минут
+      const pauseStartMin = 8 + ((hourIdx * 17 + 11) % 38); // 8..45 минута часа
+      const pauseDurationMin = 10;
+      const curMin = now.getMinutes();
+      const curSec = now.getSeconds();
+      const inPause = curMin >= pauseStartMin && curMin < (pauseStartMin + pauseDurationMin);
+
+      snowEnabled = winterActive && !inPause;
+
+      const tempEl = document.getElementById("weatherTempText");
       const condEl = document.getElementById("weatherCondText");
+      const snowCdEl = document.getElementById("weatherSnowCountdown");
       const driftsEl = document.getElementById("snowdriftsLayer");
-      if (condEl) {
-        condEl.textContent = snowEnabled ? "❄️ Снегопад • 🌬 6 м/с" : "☁️ Ясно (снег выкл.)";
+      const nyEl = document.getElementById("newYearCountdown");
+
+      if (tempEl) tempEl.textContent = `${dayLabel} • ${temp}°C`;
+      if (condEl) condEl.textContent = snowEnabled ? "❄️ Снегопад" : "☁️ Ясно";
+      if (driftsEl) driftsEl.style.opacity = snowEnabled ? "1" : "0.45";
+
+      if (snowCdEl) {
+        if (!winterActive) {
+          snowCdEl.textContent = "Зима завершена";
+        } else if (inPause) {
+          const remSec = ((pauseStartMin + pauseDurationMin) - curMin) * 60 - curSec;
+          const mm = String(Math.floor(Math.max(0, remSec) / 60)).padStart(2, "0");
+          const ss = String(Math.max(0, remSec) % 60).padStart(2, "0");
+          snowCdEl.textContent = `След. снег через ${mm}:${ss}`;
+        } else {
+          snowCdEl.textContent = "❄️ Снег идёт";
+        }
       }
-      if (driftsEl) {
-        driftsEl.style.opacity = snowEnabled ? "1" : "0.25";
+
+      if (nyEl) {
+        const nyDate = new Date(now.getFullYear(), 11, 31, 23, 59, 59);
+        const diffSec = Math.max(0, Math.floor((nyDate.getTime() - now.getTime()) / 1000));
+        if (diffSec <= 0) {
+          nyEl.textContent = "С Новым годом!";
+        } else {
+          const d = Math.floor(diffSec / 86400);
+          const h = Math.floor((diffSec % 86400) / 3600);
+          nyEl.textContent = `${d}д ${h}ч`;
+        }
       }
-    });
+    }
+
+    // Новогодний салют
+    function launchFireworks(bursts = 3) {
+      const colors = ["#ff5f6d", "#ffd166", "#00cec9", "#74d7ff", "#a29bfe", "#34d399"];
+      for (let b = 0; b < bursts; b += 1) {
+        setTimeout(() => {
+          const cx = 60 + Math.random() * (window.innerWidth - 120);
+          const cy = 70 + Math.random() * Math.min(260, window.innerHeight * 0.38);
+          const col = colors[Math.floor(Math.random() * colors.length)];
+          for (let i = 0; i < 18; i += 1) {
+            const sp = document.createElement("div");
+            sp.className = "firework-spark";
+            sp.style.left = `${cx}px`;
+            sp.style.top = `${cy}px`;
+            sp.style.background = col;
+            sp.style.boxShadow = `0 0 8px ${col}`;
+            document.body.appendChild(sp);
+            const ang = (Math.PI * 2 * i) / 18;
+            const dist = 40 + Math.random() * 85;
+            requestAnimationFrame(() => {
+              sp.style.transform = `translate(${Math.cos(ang) * dist}px, ${Math.sin(ang) * dist}px) scale(0.4)`;
+              sp.style.opacity = "0";
+            });
+            setTimeout(() => sp.remove(), 1000);
+          }
+        }, b * 240);
+      }
+    }
+
+    const fireworksBtn = document.getElementById("fireworksBtn");
+    if (fireworksBtn) {
+      fireworksBtn.addEventListener("click", () => {
+        getAudioCtx();
+        playWin();
+        launchFireworks(4);
+      });
+    }
 
     window.addEventListener("resize", resizeSnow);
     initSnow();
     renderSnow();
+    updateLiveWeather();
+    setInterval(updateLiveWeather, 1000);
 
     // Звук, музыка и синтезатор
     let soundEnabled = true;
@@ -2143,6 +2333,103 @@
       }).join("");
     }
 
+    // Главная Новогодняя Ёлка (1 тап = 1 ПС, лимит 300/12ч) + Письмо Деду Морозу
+    let treeLeft = Math.max(0, Math.min(300, Math.floor(Number.isFinite(paramTreeLeft) ? paramTreeLeft : 300)));
+    let treeSessionEarned = 0;
+
+    function updateTreeUI() {
+      const badge = document.getElementById("treeTapsLeftBadge");
+      const earnedEl = document.getElementById("treeSessionEarned");
+      const claimBtn = document.getElementById("claimTreeTapsBtn");
+      const resetEl = document.getElementById("treeResetNote");
+
+      if (badge) badge.textContent = `${treeLeft} / 300 тапов`;
+      if (earnedEl) earnedEl.textContent = String(treeSessionEarned);
+
+      if (claimBtn) {
+        if (treeSessionEarned > 0) {
+          claimBtn.disabled = false;
+          claimBtn.textContent = `💰 Забрать +${treeSessionEarned} ПС в баланс`;
+        } else if (treeLeft <= 0) {
+          claimBtn.disabled = true;
+          claimBtn.textContent = "⏳ Лимит 300 тапов за 12ч исчерпан";
+        } else {
+          claimBtn.disabled = true;
+          claimBtn.textContent = "💰 Нажми на ёлку, чтобы собрать ПС";
+        }
+      }
+
+      if (resetEl && paramTreeResetTs > 0) {
+        const rem = Math.max(0, paramTreeResetTs - Math.floor(Date.now() / 1000));
+        if (rem > 0) {
+          const h = Math.floor(rem / 3600);
+          const m = Math.floor((rem % 3600) / 60);
+          resetEl.textContent = `Сброс лимита через ${h}ч ${m}м`;
+        }
+      }
+    }
+
+    const giantTreeBtn = document.getElementById("giantTreeBtn");
+    if (giantTreeBtn) {
+      giantTreeBtn.addEventListener("click", (ev) => {
+        if (treeLeft <= 0) return;
+        treeLeft -= 1;
+        treeSessionEarned += 1;
+        getAudioCtx();
+        playTick();
+
+        giantTreeBtn.classList.add("tapped");
+        setTimeout(() => giantTreeBtn.classList.remove("tapped"), 90);
+
+        const rect = giantTreeBtn.getBoundingClientRect();
+        const x = ev.clientX || (rect.left + rect.width / 2);
+        const y = ev.clientY || (rect.top + rect.height / 2);
+        const pop = document.createElement("div");
+        pop.className = "tap-float";
+        pop.textContent = "+1 ПС";
+        pop.style.left = `${x - 16}px`;
+        pop.style.top = `${y - 16}px`;
+        document.body.appendChild(pop);
+        requestAnimationFrame(() => {
+          pop.style.transform = "translateY(-44px) scale(1.15)";
+          pop.style.opacity = "0";
+        });
+        setTimeout(() => pop.remove(), 680);
+
+        updateTreeUI();
+      });
+    }
+
+    const claimTreeTapsBtn = document.getElementById("claimTreeTapsBtn");
+    if (claimTreeTapsBtn) {
+      claimTreeTapsBtn.addEventListener("click", () => {
+        if (treeSessionEarned <= 0) return;
+        const count = treeSessionEarned;
+        claimTreeTapsBtn.disabled = true;
+        claimTreeTapsBtn.textContent = "⏳ Начисляем ПС...";
+        sendPayload({ action: "tree_taps", count });
+      });
+    }
+
+    const wishInput = document.getElementById("santaWishInput");
+    const wishBtn = document.getElementById("sendWishBtn");
+    const wishStatus = document.getElementById("santaWishStatus");
+    if (wishStatus && paramSantaWish) {
+      wishStatus.innerHTML = `✨ Твоё сохранённое желание: <b>«${paramSantaWish}»</b>`;
+    }
+    if (wishBtn && wishInput) {
+      wishBtn.addEventListener("click", () => {
+        const val = wishInput.value.trim();
+        if (val.length < 3) {
+          if (wishStatus) wishStatus.textContent = "Напиши хотя бы 3 символа!";
+          return;
+        }
+        wishBtn.disabled = true;
+        sendPayload({ action: "santa_wish", wish: val });
+      });
+    }
+
+    updateTreeUI();
     initGarland();
     renderGlobalBalance();
     renderMegaPity();
