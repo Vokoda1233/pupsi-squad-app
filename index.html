@@ -64,7 +64,70 @@
       display: block;
     }
 
+    .aurora {
+      position: fixed;
+      top: -40px;
+      left: -10%;
+      right: -10%;
+      height: 240px;
+      pointer-events: none;
+      z-index: 0;
+      background:
+        radial-gradient(ellipse at 25% 35%, rgba(0, 206, 201, 0.24), transparent 60%),
+        radial-gradient(ellipse at 75% 25%, rgba(108, 92, 231, 0.24), transparent 62%),
+        radial-gradient(ellipse at 50% 50%, rgba(116, 215, 255, 0.16), transparent 65%);
+      filter: blur(24px);
+      animation: auroraShift 9s ease-in-out infinite alternate;
+    }
+
+    @keyframes auroraShift {
+      0% { transform: translateY(0px) scaleX(1); opacity: 0.78; }
+      100% { transform: translateY(14px) scaleX(1.06); opacity: 1; }
+    }
+
+    .garland {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 22px;
+      display: flex;
+      justify-content: space-around;
+      align-items: flex-start;
+      pointer-events: none;
+      z-index: 12;
+      padding: 0 6px;
+      border-top: 2px solid rgba(148, 163, 184, 0.28);
+    }
+
+    .garland-bulb {
+      width: 9px;
+      height: 13px;
+      border-radius: 50% 50% 55% 55%;
+      margin-top: 2px;
+      animation: bulbTwinkle 1.8s ease-in-out infinite alternate;
+    }
+
+    .garland-bulb:nth-child(even) {
+      animation-delay: 0.9s;
+    }
+
+    @keyframes bulbTwinkle {
+      0% { opacity: 0.45; transform: scale(0.92); filter: brightness(0.85); }
+      100% { opacity: 1; transform: scale(1.08); filter: brightness(1.25); }
+    }
+
+    .winter-burst-particle {
+      position: fixed;
+      pointer-events: none;
+      z-index: 99;
+      font-size: 18px;
+      will-change: transform, opacity;
+      transition: transform 0.85s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.85s ease-out;
+    }
+
     .weather-bar {
+      box-shadow: inset 0 1px 0 rgba(224, 242, 254, 0.32);
       background: linear-gradient(135deg, rgba(16, 33, 62, 0.9), rgba(15, 23, 42, 0.88));
       border: 1px solid rgba(116, 215, 255, 0.28);
       border-radius: 13px;
@@ -752,12 +815,37 @@
 </head>
 <body>
   <audio id="bgMusic" src="./music.mp3" loop preload="auto"></audio>
+  <div id="auroraLayer" class="aurora" aria-hidden="true"></div>
+  <div id="garlandBar" class="garland" aria-hidden="true"></div>
   <canvas id="snowCanvas"></canvas>
   <div id="snowdriftsLayer" class="snowdrifts" aria-hidden="true">
     <svg viewBox="0 0 1200 180" preserveAspectRatio="none">
       <path d="M0,115 C180,65 340,140 540,95 C760,45 960,130 1200,82 L1200,180 L0,180 Z" fill="rgba(116, 215, 255, 0.14)"/>
       <path d="M0,135 C220,90 410,155 660,112 C880,75 1040,145 1200,108 L1200,180 L0,180 Z" fill="rgba(186, 230, 253, 0.18)"/>
       <path d="M0,152 C190,122 380,168 610,136 C850,104 1030,162 1200,132 L1200,180 L0,180 Z" fill="rgba(232, 244, 255, 0.24)"/>
+      <!-- Снеговик слева -->
+      <g opacity="0.72" transform="translate(36, 78)">
+        <circle cx="24" cy="64" r="20" fill="#e0f2fe"/>
+        <circle cx="24" cy="36" r="14" fill="#f0f9ff"/>
+        <circle cx="24" cy="14" r="10" fill="#ffffff"/>
+        <rect x="13" y="23" width="22" height="5" rx="2.5" fill="#ef4444"/>
+        <rect x="26" y="25" width="5" height="14" rx="2" fill="#ef4444"/>
+        <circle cx="20" cy="12" r="1.4" fill="#0f172a"/>
+        <circle cx="28" cy="12" r="1.4" fill="#0f172a"/>
+        <polygon points="24,14 33,16 24,18" fill="#fb923c"/>
+      </g>
+      <!-- Ёлка справа -->
+      <g opacity="0.78" transform="translate(1070, 32)">
+        <rect x="44" y="108" width="12" height="22" rx="2" fill="#78350f"/>
+        <polygon points="50,14 14,64 86,64" fill="#059669"/>
+        <polygon points="50,36 8,88 92,88" fill="#10b981"/>
+        <polygon points="50,60 2,114 98,114" fill="#34d399"/>
+        <polygon points="50,2 53,10 61,10 55,15 57,23 50,18 43,23 45,15 39,10 47,10" fill="#ffd166"/>
+        <circle cx="38" cy="54" r="3" fill="#ff5f6d"/>
+        <circle cx="62" cy="72" r="3.2" fill="#ffd166"/>
+        <circle cx="32" cy="96" r="3.2" fill="#74d7ff"/>
+        <circle cx="68" cy="100" r="3" fill="#f472b6"/>
+      </g>
     </svg>
   </div>
 
@@ -1495,6 +1583,34 @@
       giftDetailsModal.classList.add("open");
     };
 
+    function spawnWinterBurst(targetEl) {
+      const rect = targetEl ? targetEl.getBoundingClientRect() : null;
+      const cx = rect ? rect.left + rect.width / 2 : window.innerWidth / 2;
+      const cy = rect ? rect.top + rect.height / 2 : window.innerHeight / 2;
+      const icons = ["❄️", "✨", "⭐", "🎁", "💎"];
+
+      for (let i = 0; i < 22; i += 1) {
+        const p = document.createElement("div");
+        p.className = "winter-burst-particle";
+        p.textContent = icons[i % icons.length];
+        p.style.left = `${cx}px`;
+        p.style.top = `${cy}px`;
+        document.body.appendChild(p);
+
+        const angle = (Math.PI * 2 * i) / 22 + (Math.random() - 0.5) * 0.3;
+        const dist = 55 + Math.random() * 115;
+        const dx = Math.cos(angle) * dist;
+        const dy = Math.sin(angle) * dist - 20;
+        const rot = (Math.random() - 0.5) * 260;
+
+        requestAnimationFrame(() => {
+          p.style.transform = `translate(${dx}px, ${dy}px) rotate(${rot}deg) scale(1.15)`;
+          p.style.opacity = "0";
+        });
+        setTimeout(() => p.remove(), 900);
+      }
+    }
+
     window.openWinterGift = function (giftId) {
       if (isOpeningGift) return;
       const g = WINTER_GIFTS.find((x) => x.id === giftId);
@@ -1510,6 +1626,7 @@
 
       setTimeout(() => {
         playWin();
+        spawnWinterBurst(cardEl);
         if (cardEl) cardEl.classList.remove("opening");
         statusEl.innerHTML = `Запрос на открытие <b>${g.title}</b> отправлен боту!`;
         sendPayload({ action: "open_winter_gift", gift_id: giftId });
@@ -1692,6 +1809,23 @@
     const winterGiftsContainer = document.getElementById("winterGiftsContainer");
     const wheelModeContainer = document.getElementById("wheelModeContainer");
 
+    function initGarland() {
+      const bar = document.getElementById("garlandBar");
+      if (!bar) return;
+      if (!winterActive) {
+        bar.style.display = "none";
+        const au = document.getElementById("auroraLayer");
+        if (au) au.style.display = "none";
+        return;
+      }
+      const colors = ["#ff5f6d", "#ffd166", "#00cec9", "#74d7ff", "#a29bfe"];
+      bar.innerHTML = Array.from({ length: 14 }, (_, i) => {
+        const c = colors[i % colors.length];
+        return `<span class="garland-bulb" style="background:${c}; box-shadow: 0 0 10px ${c};"></span>`;
+      }).join("");
+    }
+
+    initGarland();
     renderGlobalBalance();
     renderMegaPity();
     renderProfileAndAdvent();
@@ -1820,10 +1954,10 @@
     const currentRate = 1.0;
     document.getElementById("rateBadge").textContent = `Курс: ${currentRate.toFixed(2)}x`;
     const ROBUX_PACKS = [
-      { id: "robux_50", robux: 50, base: 10000 },
-      { id: "robux_100", robux: 100, base: 20000 },
-      { id: "robux_150", robux: 150, base: 30000 },
-      { id: "robux_250", robux: 250, base: 50000 }
+      { id: "robux_50", robux: 50, base: 20000 },
+      { id: "robux_100", robux: 100, base: 40000 },
+      { id: "robux_150", robux: 150, base: 60000 },
+      { id: "robux_250", robux: 250, base: 100000 }
     ];
 
     document.getElementById("robuxList").innerHTML = ROBUX_PACKS.map((p) => {
