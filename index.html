@@ -1935,6 +1935,14 @@
     const paramPetId = urlParams.get("pet_id") || "";
     const paramPetLvl = urlParams.has("pet_lvl") ? Number(urlParams.get("pet_lvl")) : 1;
     const paramPetPending = urlParams.has("pet_pending") ? Number(urlParams.get("pet_pending")) : 0;
+    const paramPetsOwned = {};
+    (urlParams.get("pets_owned") || "").split(",").forEach((pair) => {
+      const [k, v] = pair.split(":");
+      if (k) paramPetsOwned[k] = Math.max(1, Number(v) || 1);
+    });
+    if (paramPetId && !paramPetsOwned[paramPetId]) {
+      paramPetsOwned[paramPetId] = Math.max(1, Number.isFinite(paramPetLvl) ? paramPetLvl : 1);
+    }
     const paramHappyHour = urlParams.get("happy_hour") === "1";
     const paramSnowflakes = urlParams.has("snowflakes") ? Number(urlParams.get("snowflakes")) : 0;
     const paramBizId = urlParams.get("biz_id") || "";
@@ -3666,6 +3674,9 @@
     window.buyPet = function (petId) {
       sendPayload({ action: "buy_pet", pet_id: petId });
     };
+    window.selectPet = function (petId) {
+      sendPayload({ action: "select_pet", pet_id: petId });
+    };
 
     function renderPetsTab() {
       const curPet = PETS_LIST.find((p) => p.id === paramPetId);
@@ -3678,11 +3689,21 @@
       const upgBtn = document.getElementById("upgradePetBtn");
 
       if (pendBadge) pendBadge.textContent = `Накоплено: ${pending} ПС`;
+      const ownedKeys = Object.keys(paramPetsOwned);
+      let totalInc = 0;
+      let totalDmg = 0;
+      ownedKeys.forEach((k) => {
+        const pCfg = PETS_LIST.find((x) => x.id === k);
+        if (!pCfg) return;
+        const m = 1 + (Math.max(1, paramPetsOwned[k]) - 1) * 0.3;
+        totalInc += Math.round(pCfg.income * m);
+        totalDmg += Math.round(pCfg.dmg * m);
+      });
+
       if (curPet) {
-        const mult = 1 + (lvl - 1) * 0.3;
-        const inc = Math.round(curPet.income * mult);
-        const dmg = Math.round(curPet.dmg * mult);
-        if (infoEl) infoEl.innerHTML = `<b style="color:var(--text);">${curPet.name}</b> • Ур. <b>${lvl}/10</b><br>Доход: <b>${inc} ПС/ч</b> • Урон Боссу: <b>+${dmg}</b>`;
+        if (infoEl) {
+          infoEl.innerHTML = `<b style="color:var(--text);">${curPet.name}</b> • Ур. <b>${lvl}/10</b> (всего питомцев: <b>${ownedKeys.length}</b>)<br>Общий доход: <b>${totalInc} ПС/ч</b> • Урон Боссу: <b>+${totalDmg}</b>`;
+        }
         if (claimBtn) {
           claimBtn.disabled = pending < 1;
           claimBtn.textContent = pending >= 1 ? `💰 Собрать +${pending} ПС` : "⏳ Копит монеты...";
@@ -3702,17 +3723,25 @@
 
       const listEl = document.getElementById("petsCatalogList");
       if (listEl) {
-        listEl.innerHTML = PETS_LIST.map((p) => `
-          <div class="list-row">
-            <div>
-              <div class="item-name">${p.name}</div>
-              <div class="item-sub">${p.income} ПС/ч • +${p.dmg} к Боссу</div>
+        listEl.innerHTML = PETS_LIST.map((p) => {
+          const isOwned = Boolean(paramPetsOwned[p.id]);
+          const isActive = paramPetId === p.id;
+          let btnHtml = `<button class="btn-buy" type="button" onclick="buyPet('${p.id}')">${p.price} ПС</button>`;
+          if (isActive) {
+            btnHtml = `<button class="btn-buy" type="button" disabled>✅ Активен (Ур.${paramPetsOwned[p.id]})</button>`;
+          } else if (isOwned) {
+            btnHtml = `<button class="btn-buy" type="button" onclick="selectPet('${p.id}')">🔄 Выбрать (Ур.${paramPetsOwned[p.id]})</button>`;
+          }
+          return `
+            <div class="list-row">
+              <div>
+                <div class="item-name">${p.name}</div>
+                <div class="item-sub">${p.income} ПС/ч • +${p.dmg} к Боссу</div>
+              </div>
+              ${btnHtml}
             </div>
-            <button class="btn-buy" type="button" ${paramPetId === p.id ? "disabled" : ""} onclick="buyPet('${p.id}')">
-              ${paramPetId === p.id ? "✅ Есть" : `${p.price} ПС`}
-            </button>
-          </div>
-        `).join("");
+          `;
+        }).join("");
       }
     }
 
