@@ -1250,12 +1250,10 @@
       musicToggle.textContent = "🎵 Трек";
     }
 
-    musicToggle.addEventListener("click", async () => {
-      if (musicEnabled) {
-        stopMusic();
-        return;
-      }
+    let userStoppedMusic = false;
 
+    async function startMusic(allowSynthOnBlock = false) {
+      if (userStoppedMusic || musicEnabled) return;
       musicEnabled = true;
       usingSynthFallback = false;
 
@@ -1264,18 +1262,49 @@
           bgMusic.volume = 0.5;
           await bgMusic.play();
           musicToggle.textContent = "🎶 MP3 Играет";
-          return;
+          return true;
         } catch (err) {
+          if (!allowSynthOnBlock && err && err.name === "NotAllowedError") {
+            musicEnabled = false;
+            return false;
+          }
           usingSynthFallback = true;
           musicToggle.textContent = "🎹 Синт";
           getAudioCtx();
           playFallbackStep();
+          return true;
         }
       } else {
         usingSynthFallback = true;
         musicToggle.textContent = "🎹 Синт";
         getAudioCtx();
         playFallbackStep();
+        return true;
+      }
+    }
+
+    musicToggle.addEventListener("click", async () => {
+      if (musicEnabled) {
+        userStoppedMusic = true;
+        stopMusic();
+        return;
+      }
+      userStoppedMusic = false;
+      await startMusic(true);
+    });
+
+    // Пробуем включить музыку сразу при открытии, а если WebView блокирует автоплей — запускаем с первого касания
+    startMusic(false).then((started) => {
+      if (!started) {
+        const unlockAudio = async () => {
+          document.removeEventListener("pointerdown", unlockAudio);
+          document.removeEventListener("keydown", unlockAudio);
+          if (!userStoppedMusic && !musicEnabled) {
+            await startMusic(true);
+          }
+        };
+        document.addEventListener("pointerdown", unlockAudio, { once: true });
+        document.addEventListener("keydown", unlockAudio, { once: true });
       }
     });
 
