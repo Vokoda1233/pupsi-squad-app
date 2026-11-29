@@ -189,6 +189,58 @@
       transition: transform 0.95s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.95s ease-out;
     }
 
+    .memory-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 7px;
+      margin: 10px 0;
+    }
+
+    .memory-card {
+      height: 54px;
+      border-radius: 12px;
+      border: 1px solid rgba(116, 215, 255, 0.28);
+      background: linear-gradient(145deg, #1f2842, #151b2e);
+      color: #fff;
+      font-size: 22px;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .memory-card.open,
+    .memory-card.matched {
+      background: linear-gradient(145deg, rgba(16, 185, 129, 0.28), rgba(108, 92, 231, 0.25));
+      border-color: rgba(16, 185, 129, 0.7);
+    }
+
+    .catch-arena {
+      position: relative;
+      height: 195px;
+      border-radius: 14px;
+      background: radial-gradient(circle at top, #172442, #0d1323);
+      border: 1px solid rgba(116, 215, 255, 0.25);
+      overflow: hidden;
+      margin: 10px 0;
+      touch-action: manipulation;
+    }
+
+    .catch-target {
+      position: absolute;
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      border: none;
+      background: rgba(255, 255, 255, 0.08);
+      font-size: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
     .weather-bar {
       box-shadow: inset 0 1px 0 rgba(224, 242, 254, 0.32);
       background: linear-gradient(135deg, rgba(16, 33, 62, 0.9), rgba(15, 23, 42, 0.88));
@@ -1144,7 +1196,50 @@
       </div>
 
       <div class="card">
-        <div class="card-title">🎮 Мини-игры (лимит 50–50 000 ПС)</div>
+        <div class="card-title">
+          <span>🧠 Новогодняя Память (Скилл)</span>
+          <span id="memMovesBadge" class="pct">Ходов: 0</span>
+        </div>
+        <div class="muted">Найди все 6 пар! ≤9 ходов = <b>400 ПС</b>, иначе <b>250 ПС</b> (КД 15 мин).</div>
+        <div id="memoryGrid" class="memory-grid"></div>
+        <div class="game-btns">
+          <button id="memRestartBtn" class="btn-sec" type="button">🔄 Заново</button>
+          <button id="memClaimBtn" class="btn-gold" type="button" disabled>🏆 Собери все пары</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span>⚡ Поймай Подарок (Реакция 15с)</span>
+          <span id="catchScoreBadge" class="pct">Очки: 0</span>
+        </div>
+        <div class="muted">Лови 🎁 (+1) и 🌟 (+3), избегай 💣 (-2)! Награда: до <b>600 ПС</b> (КД 15 мин).</div>
+        <div id="catchArena" class="catch-arena"></div>
+        <div class="game-btns">
+          <button id="catchStartBtn" class="btn-primary" type="button">▶️ Старт (15 сек)</button>
+          <button id="catchClaimBtn" class="btn-gold" type="button" disabled>💰 Забрать</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span>🔐 Новогодний Сейф (Логика)</span>
+          <span id="safeTriesBadge" class="pct">Попытки: 0 / 8</span>
+        </div>
+        <div class="muted">Угадай код (100–999) по подсказкам! ≤5 попыток = <b>550 ПС</b>, иначе <b>350 ПС</b>.</div>
+        <div class="input-row" style="margin-top:8px;">
+          <input id="safeGuessInput" type="number" min="100" max="999" placeholder="Код (100–999)" />
+          <button id="safeGuessBtn" class="btn-buy" type="button">Проверить</button>
+        </div>
+        <div id="safeHintText" class="muted" style="margin-bottom:8px;">Введи число от 100 до 999!</div>
+        <div class="game-btns">
+          <button id="safeResetBtn" class="btn-sec" type="button">🔄 Новый код</button>
+          <button id="safeClaimBtn" class="btn-gold" type="button" disabled>🔓 Взломай сейф</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">🎮 Мини-игры на удачу (лимит 50–50 000 ПС)</div>
         <div class="input-row">
           <input id="gameBetInput" type="number" min="50" max="50000" value="200" placeholder="Ставка в ПС" />
         </div>
@@ -2663,6 +2758,229 @@
       const bet = getGameBet();
       if (bet) sendPayload({ action: "minigame_box", bet });
     });
+
+    // СКИЛЛ-МИНИ-ИГРА 1: Новогодняя Память (4x3)
+    const MEM_ICONS = ["🎄", "🎁", "⛄", "❄️", "⭐", "🔔"];
+    let memCards = [];
+    let memOpenIdx = [];
+    let memMatched = 0;
+    let memMoves = 0;
+    let memLock = false;
+
+    function initMemoryGame() {
+      memCards = [...MEM_ICONS, ...MEM_ICONS].sort(() => Math.random() - 0.5);
+      memOpenIdx = [];
+      memMatched = 0;
+      memMoves = 0;
+      memLock = false;
+      const claimBtn = document.getElementById("memClaimBtn");
+      if (claimBtn) {
+        claimBtn.disabled = true;
+        claimBtn.textContent = "🏆 Собери все пары";
+      }
+      renderMemoryGrid();
+    }
+
+    function renderMemoryGrid() {
+      const grid = document.getElementById("memoryGrid");
+      const badge = document.getElementById("memMovesBadge");
+      if (badge) badge.textContent = `Ходов: ${memMoves}`;
+      if (!grid) return;
+
+      grid.innerHTML = memCards.map((icon, idx) => {
+        const isOpen = memOpenIdx.includes(idx) || icon === null;
+        return `<button class="memory-card ${isOpen ? "open" : ""}" type="button" onclick="flipMemCard(${idx})">${icon === null ? "✅" : (memOpenIdx.includes(idx) ? icon : "❓")}</button>`;
+      }).join("");
+    }
+
+    window.flipMemCard = function (idx) {
+      if (memLock || memCards[idx] === null || memOpenIdx.includes(idx)) return;
+      getAudioCtx();
+      playTick();
+      memOpenIdx.push(idx);
+      renderMemoryGrid();
+
+      if (memOpenIdx.length === 2) {
+        memMoves += 1;
+        const [a, b] = memOpenIdx;
+        if (memCards[a] === memCards[b]) {
+          memCards[a] = null;
+          memCards[b] = null;
+          memOpenIdx = [];
+          memMatched += 1;
+          renderMemoryGrid();
+          if (memMatched === MEM_ICONS.length) {
+            playWin();
+            const reward = memMoves <= 9 ? 400 : 250;
+            const claimBtn = document.getElementById("memClaimBtn");
+            if (claimBtn) {
+              claimBtn.disabled = false;
+              claimBtn.textContent = `🏆 Забрать +${reward} ПС`;
+              claimBtn.onclick = () => {
+                claimBtn.disabled = true;
+                sendPayload({ action: "skill_game_win", game_id: "memory", reward });
+              };
+            }
+          }
+        } else {
+          memLock = true;
+          setTimeout(() => {
+            memOpenIdx = [];
+            memLock = false;
+            renderMemoryGrid();
+          }, 550);
+        }
+      }
+    };
+
+    const memRestartBtn = document.getElementById("memRestartBtn");
+    if (memRestartBtn) memRestartBtn.addEventListener("click", initMemoryGame);
+    initMemoryGame();
+
+    // СКИЛЛ-МИНИ-ИГРА 2: Поймай Подарок (15 сек реакция)
+    let catchScore = 0;
+    let catchTimeLeft = 0;
+    let catchTimer = null;
+    let catchSpawner = null;
+
+    function stopCatchGame() {
+      if (catchTimer) clearInterval(catchTimer);
+      if (catchSpawner) clearInterval(catchSpawner);
+      catchTimer = null;
+      catchSpawner = null;
+      const arena = document.getElementById("catchArena");
+      if (arena) arena.innerHTML = "";
+      const startBtn = document.getElementById("catchStartBtn");
+      if (startBtn) {
+        startBtn.disabled = false;
+        startBtn.textContent = "▶️ Играть ещё";
+      }
+      const claimBtn = document.getElementById("catchClaimBtn");
+      const reward = Math.min(600, Math.max(50, catchScore * 20));
+      if (claimBtn && catchScore > 0) {
+        claimBtn.disabled = false;
+        claimBtn.textContent = `💰 Забрать +${reward} ПС`;
+        claimBtn.onclick = () => {
+          claimBtn.disabled = true;
+          sendPayload({ action: "skill_game_win", game_id: "catch", reward });
+        };
+      }
+    }
+
+    function spawnCatchTarget() {
+      const arena = document.getElementById("catchArena");
+      if (!arena || catchTimeLeft <= 0) return;
+      const r = Math.random();
+      const type = r < 0.2 ? { icon: "💣", pts: -2 } : (r < 0.45 ? { icon: "🌟", pts: 3 } : { icon: "🎁", pts: 1 });
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "catch-target";
+      btn.textContent = type.icon;
+      btn.style.left = `${8 + Math.random() * Math.max(40, arena.clientWidth - 56)}px`;
+      btn.style.top = `${8 + Math.random() * Math.max(40, arena.clientHeight - 56)}px`;
+      btn.addEventListener("pointerdown", () => {
+        if (catchTimeLeft <= 0) return;
+        catchScore = Math.max(0, catchScore + type.pts);
+        const badge = document.getElementById("catchScoreBadge");
+        if (badge) badge.textContent = `Очки: ${catchScore} • ${catchTimeLeft}с`;
+        getAudioCtx();
+        playTick();
+        btn.remove();
+      });
+      arena.appendChild(btn);
+      setTimeout(() => btn.remove(), 1100);
+    }
+
+    const catchStartBtn = document.getElementById("catchStartBtn");
+    if (catchStartBtn) {
+      catchStartBtn.addEventListener("click", () => {
+        catchScore = 0;
+        catchTimeLeft = 15;
+        catchStartBtn.disabled = true;
+        catchStartBtn.textContent = "⏳ Идёт игра...";
+        const claimBtn = document.getElementById("catchClaimBtn");
+        if (claimBtn) {
+          claimBtn.disabled = true;
+          claimBtn.textContent = "💰 Забрать";
+        }
+        const badge = document.getElementById("catchScoreBadge");
+        if (badge) badge.textContent = `Очки: 0 • 15с`;
+        spawnCatchTarget();
+        catchSpawner = setInterval(spawnCatchTarget, 520);
+        catchTimer = setInterval(() => {
+          catchTimeLeft -= 1;
+          if (badge) badge.textContent = `Очки: ${catchScore} • ${Math.max(0, catchTimeLeft)}с`;
+          if (catchTimeLeft <= 0) {
+            playWin();
+            stopCatchGame();
+          }
+        }, 1000);
+      });
+    }
+
+    // СКИЛЛ-МИНИ-ИГРА 3: Новогодний Сейф (логика больше/меньше)
+    let safeSecret = 100 + Math.floor(Math.random() * 900);
+    let safeTries = 0;
+    let safeSolved = false;
+
+    function resetSafeGame() {
+      safeSecret = 100 + Math.floor(Math.random() * 900);
+      safeTries = 0;
+      safeSolved = false;
+      const badge = document.getElementById("safeTriesBadge");
+      const hint = document.getElementById("safeHintText");
+      const claimBtn = document.getElementById("safeClaimBtn");
+      const inp = document.getElementById("safeGuessInput");
+      if (badge) badge.textContent = "Попытки: 0 / 8";
+      if (hint) hint.textContent = "Введи число от 100 до 999!";
+      if (inp) inp.value = "";
+      if (claimBtn) {
+        claimBtn.disabled = true;
+        claimBtn.textContent = "🔓 Взломай сейф";
+      }
+    }
+
+    const safeGuessBtn = document.getElementById("safeGuessBtn");
+    if (safeGuessBtn) {
+      safeGuessBtn.addEventListener("click", () => {
+        if (safeSolved || safeTries >= 8) return;
+        const inp = document.getElementById("safeGuessInput");
+        const hint = document.getElementById("safeHintText");
+        const badge = document.getElementById("safeTriesBadge");
+        const val = parseInt(inp ? inp.value : "", 10);
+        if (!val || val < 100 || val > 999) {
+          if (hint) hint.textContent = "⚠️ Введи число от 100 до 999!";
+          return;
+        }
+        safeTries += 1;
+        if (badge) badge.textContent = `Попытки: ${safeTries} / 8`;
+        getAudioCtx();
+        playTick();
+
+        if (val === safeSecret) {
+          safeSolved = true;
+          playWin();
+          const reward = safeTries <= 5 ? 550 : 350;
+          if (hint) hint.innerHTML = `🎉 <b>Взломано!</b> Код <b>${safeSecret}</b> угадан за ${safeTries} попыт.!`;
+          const claimBtn = document.getElementById("safeClaimBtn");
+          if (claimBtn) {
+            claimBtn.disabled = false;
+            claimBtn.textContent = `🔓 Забрать +${reward} ПС`;
+            claimBtn.onclick = () => {
+              claimBtn.disabled = true;
+              sendPayload({ action: "skill_game_win", game_id: "safe", reward });
+            };
+          }
+        } else if (safeTries >= 8) {
+          if (hint) hint.innerHTML = `❌ Попытки кончились! Код был <b>${safeSecret}</b>. Жми «Новый код».`;
+        } else {
+          if (hint) hint.innerHTML = val < safeSecret ? `⬆️ Загаданный код <b>БОЛЬШЕ</b> ${val}` : `⬇️ Загаданный код <b>МЕНЬШЕ</b> ${val}`;
+        }
+      });
+    }
+
+    const safeResetBtn = document.getElementById("safeResetBtn");
+    if (safeResetBtn) safeResetBtn.addEventListener("click", resetSafeGame);
 
     // Вкладка 5: Сезонный Пасс (10 уровней, каждый сезон 1 месяц)
     const ticketWord = winterActive ? "билет" : "спин";
