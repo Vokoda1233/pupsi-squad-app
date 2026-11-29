@@ -177,6 +177,7 @@
       width: 255px;
       height: 285px;
       display: block;
+      pointer-events: none;
       filter: drop-shadow(0 12px 30px rgba(16, 185, 129, 0.45));
     }
 
@@ -201,6 +202,67 @@
     @keyframes ornamentTwinkle {
       0% { opacity: 0.72; }
       100% { opacity: 1; }
+    }
+
+    .frost-corner {
+      position: fixed;
+      width: 130px;
+      height: 130px;
+      pointer-events: none;
+      z-index: 1;
+      opacity: 0.42;
+    }
+
+    .frost-corner.tl { top: 0; left: 0; }
+    .frost-corner.tr { top: 0; right: 0; transform: scaleX(-1); }
+
+    .santa-sleigh {
+      position: fixed;
+      top: 54px;
+      left: -180px;
+      z-index: 25;
+      font-size: 26px;
+      cursor: pointer;
+      user-select: none;
+      filter: drop-shadow(0 4px 12px rgba(255, 209, 102, 0.65));
+      transition: transform 0.15s ease;
+    }
+
+    .santa-sleigh.fly {
+      animation: santaFly 9.5s linear forwards;
+    }
+
+    @keyframes santaFly {
+      0% { transform: translateX(0) translateY(0px); }
+      25% { transform: translateX(35vw) translateY(-14px); }
+      50% { transform: translateX(70vw) translateY(8px); }
+      75% { transform: translateX(105vw) translateY(-10px); }
+      100% { transform: translateX(calc(100vw + 240px)) translateY(0px); }
+    }
+
+    .tree-skins {
+      display: flex;
+      justify-content: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin: 8px 0 6px;
+    }
+
+    .skin-chip {
+      background: var(--card-2);
+      color: var(--muted);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 999px;
+      padding: 5px 10px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .skin-chip.active {
+      background: rgba(255, 209, 102, 0.18);
+      color: var(--gold);
+      border-color: rgba(255, 209, 102, 0.65);
     }
 
     .tap-float {
@@ -967,6 +1029,15 @@
   <audio id="bgMusic" src="./music.mp3" loop preload="auto"></audio>
   <div id="auroraLayer" class="aurora" aria-hidden="true"></div>
   <div id="garlandBar" class="garland" aria-hidden="true"></div>
+  <svg class="frost-corner tl" viewBox="0 0 120 120" fill="none" aria-hidden="true">
+    <path d="M0,0 L95,0 C65,12 45,28 32,48 C20,66 12,84 0,105 Z" fill="rgba(186,230,253,0.16)"/>
+    <path d="M8,8 L55,8 M8,8 L8,55 M8,8 L42,42 M26,8 L34,24 M8,26 L24,34" stroke="rgba(224,242,254,0.45)" stroke-width="1.6" stroke-linecap="round"/>
+  </svg>
+  <svg class="frost-corner tr" viewBox="0 0 120 120" fill="none" aria-hidden="true">
+    <path d="M0,0 L95,0 C65,12 45,28 32,48 C20,66 12,84 0,105 Z" fill="rgba(186,230,253,0.16)"/>
+    <path d="M8,8 L55,8 M8,8 L8,55 M8,8 L42,42 M26,8 L34,24 M8,26 L24,34" stroke="rgba(224,242,254,0.45)" stroke-width="1.6" stroke-linecap="round"/>
+  </svg>
+  <div id="santaSleigh" class="santa-sleigh" title="Поймай Санту на санях!">🦌🦌🛷🎅</div>
   <canvas id="snowCanvas"></canvas>
   <div id="snowdriftsLayer" class="snowdrifts" aria-hidden="true">
     <svg viewBox="0 0 1200 180" preserveAspectRatio="none">
@@ -1028,6 +1099,13 @@
         <div class="event-banner-sub" id="eventBannerSub">9 зимних подарков вместо колеса • Сезонный пасс по 1 мес.</div>
       </div>
       <button id="sendEventInfoBtn" class="btn-mini" type="button">Статус в чат</button>
+    </div>
+
+    <div id="happyHourBanner" class="event-banner" style="display:none; background:linear-gradient(135deg, rgba(255,209,102,0.28), rgba(249,115,22,0.2)); border-color:rgba(255,209,102,0.65);">
+      <div>
+        <div class="event-banner-title">⚡ СЧАСТЛИВЫЙ ЧАС x2 АКТИВЕН!</div>
+        <div class="event-banner-sub">Двойные ПС и XP за работу, ёлку и скилл-мини-игры!</div>
+      </div>
     </div>
 
     <div class="balance-bar">
@@ -1120,6 +1198,13 @@
             Натапано: <span id="treeSessionEarned">0</span> ПС
           </div>
           <div id="treeResetNote" class="muted" style="font-size:11.5px; margin-top:2px;">Лимит обновляется каждые 12ч</div>
+          <div id="treeBoostBadge" class="winter-pill" style="display:none; margin-top:6px;">⚡ x2 Тап-буст от Санты!</div>
+          <div class="tree-skins" id="treeSkinsBar">
+            <button class="skin-chip active" data-skin="gold" type="button">🌟 Золотая</button>
+            <button class="skin-chip" data-skin="ice" type="button">❄️ Ледяная</button>
+            <button class="skin-chip" data-skin="neon" type="button">⚡ Неон</button>
+            <button class="skin-chip" data-skin="ruby" type="button">❤️ Рубин</button>
+          </div>
         </div>
 
         <button id="claimTreeTapsBtn" class="btn-gold" type="button" disabled style="margin-top:8px;">💰 Нажми на ёлку, чтобы собрать ПС</button>
@@ -1440,9 +1525,22 @@
         <div class="muted" style="margin-bottom:10px;">Питомец приносит ПС каждый час и усиливает урон по Боссу!</div>
         <div id="petsCatalogList"></div>
       </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span>🏠 Новогодний бизнес</span>
+          <span id="bizPendingBadge" class="pct">Выручка: 0 ПС</span>
+        </div>
+        <div id="myBizInfo" class="muted" style="margin-bottom:10px;">Бизнеса пока нет — купи лавку или фабрику ниже!</div>
+        <div class="game-btns" style="margin-bottom:12px;">
+          <button id="claimBizBtn" class="btn-gold" type="button" disabled>💰 Забрать выручку</button>
+          <button id="upgradeBizBtn" class="btn-sec" type="button" disabled>⬆️ Улучшить</button>
+        </div>
+        <div id="bizCatalogList"></div>
+      </div>
     </div>
 
-    <!-- ВКЛАДКА 10: БИРЖА PUPSI-COIN -->
+    <!-- ВКЛАДКА 10: БИРЖА, КРАФТ И ЛОТЕРЕЯ -->
     <div id="tab-market" class="section">
       <div class="card">
         <div class="card-title">
@@ -1458,6 +1556,35 @@
           <button id="buyCoinBtn" class="btn-primary" type="button">🟢 Купить</button>
           <button id="sellCoinBtn" class="btn-gold" type="button">🔴 Продать</button>
         </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span>🧪 Крафт из снежинок</span>
+          <span id="snowflakesBadge" class="pct">❄️ 0 шт.</span>
+        </div>
+        <div class="muted" style="margin-bottom:10px;">Снежинки выпадают из зимних подарков (+1–3 ❄️).</div>
+        <div class="list-row">
+          <div><div class="item-name">🎫 +1 Билет на подарок</div><div class="item-sub">Цена: 5 ❄️</div></div>
+          <button class="btn-buy" type="button" onclick="craftRecipe('ticket')">Крафт (5 ❄️)</button>
+        </div>
+        <div class="list-row">
+          <div><div class="item-name">⚡ Буст /work x1.5 (4ч)</div><div class="item-sub">Цена: 10 ❄️</div></div>
+          <button class="btn-buy" type="button" onclick="craftRecipe('boost')">Крафт (10 ❄️)</button>
+        </div>
+        <div class="list-row">
+          <div><div class="item-name">👑 Титул «Ледяной Алхимик»</div><div class="item-sub">Цена: 20 ❄️ (повтор +2000 ПС)</div></div>
+          <button class="btn-buy" type="button" onclick="craftRecipe('title')">Крафт (20 ❄️)</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span>🎟 Лотерея Сквада</span>
+          <span id="lotteryPotBadge" class="pct">Джекпот: 0 ПС</span>
+        </div>
+        <div id="lotteryInfoText" class="muted" style="margin-bottom:10px;">Билетов в розыгрыше: 0 • Цена билета: 500 ПС</div>
+        <button id="buyLotteryBtn" class="btn-gold" type="button">🎟 Купить билет (500 ПС)</button>
       </div>
     </div>
   </div>
@@ -1541,6 +1668,13 @@
     const paramCoinPrice = urlParams.has("coin_price") ? Number(urlParams.get("coin_price")) : 145;
     const paramCoinBal = urlParams.has("coin_bal") ? Number(urlParams.get("coin_bal")) : 0;
     const paramCoinHist = (urlParams.get("coin_hist") || "120,135,110,160,140,145").split(",").map(Number).filter(Number.isFinite);
+    const paramHappyHour = urlParams.get("happy_hour") === "1";
+    const paramSnowflakes = urlParams.has("snowflakes") ? Number(urlParams.get("snowflakes")) : 0;
+    const paramBizId = urlParams.get("biz_id") || "";
+    const paramBizLvl = urlParams.has("biz_lvl") ? Number(urlParams.get("biz_lvl")) : 1;
+    const paramBizPending = urlParams.has("biz_pending") ? Number(urlParams.get("biz_pending")) : 0;
+    const paramLotPot = urlParams.has("lot_pot") ? Number(urlParams.get("lot_pot")) : 0;
+    const paramLotCnt = urlParams.has("lot_cnt") ? Number(urlParams.get("lot_cnt")) : 0;
 
     const WINTER_END_TS = Number.isFinite(paramWinterEndTs) && paramWinterEndTs > 0
       ? paramWinterEndTs
@@ -1728,8 +1862,37 @@
       fireworksBtn.addEventListener("click", () => {
         getAudioCtx();
         playWin();
-        launchFireworks(4);
+        launchFireworks(8);
       });
+    }
+
+    // Летающий Санта на санях (ловим для x2 тап-буста на 15с)
+    let santaBoostUntil = 0;
+    const santaEl = document.getElementById("santaSleigh");
+    function spawnSantaSleigh() {
+      if (!santaEl || !winterActive) return;
+      santaEl.classList.remove("fly");
+      void santaEl.offsetWidth;
+      santaEl.style.top = `${48 + Math.floor(Math.random() * 85)}px`;
+      santaEl.classList.add("fly");
+    }
+    if (santaEl) {
+      santaEl.addEventListener("pointerdown", () => {
+        santaBoostUntil = Date.now() + 15000;
+        santaEl.classList.remove("fly");
+        getAudioCtx();
+        playWin();
+        launchFireworks(5);
+        const boostBadge = document.getElementById("treeBoostBadge");
+        if (boostBadge) {
+          boostBadge.style.display = "inline-block";
+          setTimeout(() => {
+            if (Date.now() >= santaBoostUntil) boostBadge.style.display = "none";
+          }, 15200);
+        }
+      });
+      setTimeout(spawnSantaSleigh, 4500);
+      setInterval(spawnSantaSleigh, 24000);
     }
 
     window.addEventListener("resize", resizeSnow);
@@ -2605,48 +2768,86 @@
       lastTouchEndTs = nowTs;
     }, { passive: false });
 
+    // Стили наряда Ёлки
+    const TREE_SKINS = {
+      gold: { star: "#ffd166", garland: "#ffd166", colors: ["#ff5f6d", "#74d7ff", "#ffd166", "#f472b6", "#a29bfe"] },
+      ice:  { star: "#e0f2fe", garland: "#74d7ff", colors: ["#74d7ff", "#38bdf8", "#e0f2fe", "#a5f3fc", "#818cf8"] },
+      neon: { star: "#00cec9", garland: "#a29bfe", colors: ["#00cec9", "#f472b6", "#a855f7", "#22d3ee", "#facc15"] },
+      ruby: { star: "#fb7185", garland: "#fda4af", colors: ["#fb7185", "#ef4444", "#ffd166", "#f43f5e", "#fff"] }
+    };
+
+    function applyTreeSkin(skinKey) {
+      const skin = TREE_SKINS[skinKey] || TREE_SKINS.gold;
+      const starEl = document.querySelector(".tree-star");
+      if (starEl) starEl.setAttribute("fill", skin.star);
+      document.querySelectorAll("#giantTreeBtn path[stroke='#ffd166'], #giantTreeBtn path[data-garland]").forEach((p) => {
+        p.setAttribute("data-garland", "1");
+        p.setAttribute("stroke", skin.garland);
+      });
+      document.querySelectorAll(".tree-ornament").forEach((c, idx) => {
+        c.setAttribute("fill", skin.colors[idx % skin.colors.length]);
+      });
+      document.querySelectorAll(".skin-chip").forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.skin === skinKey);
+      });
+      try { localStorage.setItem("pupsi_tree_skin_v1", skinKey); } catch (e) {}
+    }
+
+    document.querySelectorAll(".skin-chip").forEach((btn) => {
+      btn.addEventListener("click", () => applyTreeSkin(btn.dataset.skin));
+    });
+    try {
+      const savedSkin = localStorage.getItem("pupsi_tree_skin_v1");
+      if (savedSkin && TREE_SKINS[savedSkin]) applyTreeSkin(savedSkin);
+    } catch (e) {}
+
     const giantTreeBtn = document.getElementById("giantTreeBtn");
     if (giantTreeBtn) {
       giantTreeBtn.addEventListener("pointerdown", (ev) => {
         if (ev.pointerType === "mouse" && ev.button !== 0) return;
         if (treeLeft <= 0) return;
-        treeLeft -= 1;
-        treeSessionEarned += 1;
-        const audioCtxObj = getAudioCtx();
-        if (soundEnabled && audioCtxObj) {
-          // Звук тряски веток (мягкий шорох) + звонкий перезвон игрушек
-          const nowT = audioCtxObj.currentTime;
-          const bufSize = Math.floor(audioCtxObj.sampleRate * 0.08);
-          const noiseBuf = audioCtxObj.createBuffer(1, bufSize, audioCtxObj.sampleRate);
-          const data = noiseBuf.getChannelData(0);
-          for (let i = 0; i < bufSize; i += 1) data[i] = (Math.random() * 2 - 1) * (1 - i / bufSize);
-          const noiseSrc = audioCtxObj.createBufferSource();
-          noiseSrc.buffer = noiseBuf;
-          const filter = audioCtxObj.createBiquadFilter();
-          filter.type = "bandpass";
-          filter.frequency.setValueAtTime(1600, nowT);
-          const nGain = audioCtxObj.createGain();
-          nGain.gain.setValueAtTime(0.08, nowT);
-          nGain.gain.exponentialRampToValueAtTime(0.001, nowT + 0.08);
-          noiseSrc.connect(filter);
-          filter.connect(nGain);
-          nGain.connect(audioCtxObj.destination);
-          noiseSrc.start(nowT);
+        const tapGain = (Date.now() < santaBoostUntil) ? Math.min(2, treeLeft) : 1;
+        treeLeft -= tapGain;
+        treeSessionEarned += tapGain;
+        updateTreeUI();
 
-          const chimeNotes = [1318.5, 1567.98, 1975.5, 2093.0, 2349.3];
-          const freq = chimeNotes[treeSessionEarned % chimeNotes.length];
-          const osc = audioCtxObj.createOscillator();
-          const oGain = audioCtxObj.createGain();
-          osc.type = "sine";
-          osc.frequency.setValueAtTime(freq, nowT);
-          oGain.gain.setValueAtTime(0.001, nowT);
-          oGain.gain.linearRampToValueAtTime(0.055, nowT + 0.01);
-          oGain.gain.exponentialRampToValueAtTime(0.0008, nowT + 0.22);
-          osc.connect(oGain);
-          oGain.connect(audioCtxObj.destination);
-          osc.start(nowT);
-          osc.stop(nowT + 0.23);
-        }
+        try {
+          const audioCtxObj = getAudioCtx();
+          if (soundEnabled && audioCtxObj) {
+            // Звук тряски веток (мягкий шорох) + звонкий перезвон игрушек
+            const nowT = audioCtxObj.currentTime;
+            const bufSize = Math.floor(audioCtxObj.sampleRate * 0.08);
+            const noiseBuf = audioCtxObj.createBuffer(1, bufSize, audioCtxObj.sampleRate);
+            const data = noiseBuf.getChannelData(0);
+            for (let i = 0; i < bufSize; i += 1) data[i] = (Math.random() * 2 - 1) * (1 - i / bufSize);
+            const noiseSrc = audioCtxObj.createBufferSource();
+            noiseSrc.buffer = noiseBuf;
+            const filter = audioCtxObj.createBiquadFilter();
+            filter.type = "bandpass";
+            filter.frequency.setValueAtTime(1600, nowT);
+            const nGain = audioCtxObj.createGain();
+            nGain.gain.setValueAtTime(0.08, nowT);
+            nGain.gain.exponentialRampToValueAtTime(0.001, nowT + 0.08);
+            noiseSrc.connect(filter);
+            filter.connect(nGain);
+            nGain.connect(audioCtxObj.destination);
+            noiseSrc.start(nowT);
+
+            const chimeNotes = [1318.5, 1567.98, 1975.5, 2093.0, 2349.3];
+            const freq = chimeNotes[treeSessionEarned % chimeNotes.length];
+            const osc = audioCtxObj.createOscillator();
+            const oGain = audioCtxObj.createGain();
+            osc.type = "sine";
+            osc.frequency.setValueAtTime(freq, nowT);
+            oGain.gain.setValueAtTime(0.001, nowT);
+            oGain.gain.linearRampToValueAtTime(0.055, nowT + 0.01);
+            oGain.gain.exponentialRampToValueAtTime(0.0008, nowT + 0.22);
+            osc.connect(oGain);
+            oGain.connect(audioCtxObj.destination);
+            osc.start(nowT);
+            osc.stop(nowT + 0.23);
+          }
+        } catch (e) {}
 
         if (tg && tg.HapticFeedback && tg.HapticFeedback.impactOccurred) {
           try { tg.HapticFeedback.impactOccurred("light"); } catch (e) {}
@@ -2673,8 +2874,6 @@
           pop.style.opacity = "0";
         });
         setTimeout(() => pop.remove(), 680);
-
-        updateTreeUI();
       });
     }
 
@@ -3203,6 +3402,79 @@
 
     renderPetsTab();
     renderMarketTab();
+
+    // Счастливый час, Бизнес, Крафт и Лотерея
+    const hhBanner = document.getElementById("happyHourBanner");
+    if (hhBanner && paramHappyHour) hhBanner.style.display = "flex";
+
+    const BIZ_LIST = [
+      { id: "cocoa", name: "🍫 Лавка какао", price: 2500, income: 120 },
+      { id: "elves", name: "🎁 Мастерская эльфов", price: 7000, income: 350 },
+      { id: "factory", name: "🏭 Фабрика игрушек", price: 18000, income: 950 }
+    ];
+
+    window.buyBiz = function (bizId) {
+      sendPayload({ action: "buy_biz", biz_id: bizId });
+    };
+    window.craftRecipe = function (recipe) {
+      sendPayload({ action: "craft_item", recipe });
+    };
+
+    function renderBizCraftLottery() {
+      const curBiz = BIZ_LIST.find((b) => b.id === paramBizId);
+      const bLvl = Math.max(1, Math.min(10, Math.floor(Number.isFinite(paramBizLvl) ? paramBizLvl : 1)));
+      const bPend = Math.max(0, Math.floor(Number.isFinite(paramBizPending) ? paramBizPending : 0));
+
+      const bPendEl = document.getElementById("bizPendingBadge");
+      const bInfoEl = document.getElementById("myBizInfo");
+      const bClaimBtn = document.getElementById("claimBizBtn");
+      const bUpgBtn = document.getElementById("upgradeBizBtn");
+
+      if (bPendEl) bPendEl.textContent = `Выручка: ${bPend} ПС`;
+      if (curBiz) {
+        const inc = Math.round(curBiz.income * (1 + (bLvl - 1) * 0.35));
+        if (bInfoEl) bInfoEl.innerHTML = `<b style="color:var(--text);">${curBiz.name}</b> • Ур. <b>${bLvl}/10</b> (<b>${inc} ПС/ч</b>)`;
+        if (bClaimBtn) {
+          bClaimBtn.disabled = bPend < 1;
+          bClaimBtn.textContent = bPend >= 1 ? `💰 Забрать +${bPend} ПС` : "⏳ Копит выручку...";
+          bClaimBtn.onclick = () => sendPayload({ action: "claim_biz" });
+        }
+        if (bUpgBtn) {
+          if (bLvl >= 10) {
+            bUpgBtn.disabled = true;
+            bUpgBtn.textContent = "👑 Макс. уровень";
+          } else {
+            bUpgBtn.disabled = false;
+            bUpgBtn.textContent = `⬆️ Улучшить (${1500 * bLvl} ПС)`;
+            bUpgBtn.onclick = () => sendPayload({ action: "upgrade_biz" });
+          }
+        }
+      }
+
+      const bizCat = document.getElementById("bizCatalogList");
+      if (bizCat) {
+        bizCat.innerHTML = BIZ_LIST.map((b) => `
+          <div class="list-row">
+            <div><div class="item-name">${b.name}</div><div class="item-sub">${b.income} ПС/ч</div></div>
+            <button class="btn-buy" type="button" ${paramBizId === b.id ? "disabled" : ""} onclick="buyBiz('${b.id}')">
+              ${paramBizId === b.id ? "✅ Есть" : `${b.price} ПС`}
+            </button>
+          </div>
+        `).join("");
+      }
+
+      const sfBadge = document.getElementById("snowflakesBadge");
+      if (sfBadge) sfBadge.textContent = `❄️ ${Math.max(0, Math.floor(paramSnowflakes))} шт.`;
+
+      const potBadge = document.getElementById("lotteryPotBadge");
+      const lotInfo = document.getElementById("lotteryInfoText");
+      const lotBtn = document.getElementById("buyLotteryBtn");
+      if (potBadge) potBadge.textContent = `Джекпот: ${Math.max(0, Math.floor(paramLotPot))} ПС`;
+      if (lotInfo) lotInfo.textContent = `Билетов в розыгрыше: ${Math.max(0, Math.floor(paramLotCnt))} • Цена билета: 500 ПС`;
+      if (lotBtn) lotBtn.onclick = () => sendPayload({ action: "buy_lottery" });
+    }
+
+    renderBizCraftLottery();
 
     // Вкладка 5: Сезонный Пасс (10 уровней, каждый сезон 1 месяц)
     const ticketWord = winterActive ? "билет" : "спин";
