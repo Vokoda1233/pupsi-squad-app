@@ -306,12 +306,34 @@
     }
 
     .gift-icon {
-      font-size: 28px;
-      line-height: 1;
+      width: 50px;
+      height: 50px;
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.32);
+      flex-shrink: 0;
+    }
+
+    .gift-icon svg {
+      width: 32px;
+      height: 32px;
+      display: block;
     }
 
     .gift-card.mega .gift-icon {
-      font-size: 36px;
+      width: 60px;
+      height: 60px;
+      border-radius: 16px;
+      border-color: rgba(255, 209, 102, 0.65);
+      box-shadow: 0 6px 22px rgba(255, 209, 102, 0.28);
+    }
+
+    .gift-card.mega .gift-icon svg {
+      width: 38px;
+      height: 38px;
     }
 
     .gift-name {
@@ -469,6 +491,31 @@
     .item-name {
       font-size: 13.5px;
       font-weight: 700;
+    }
+
+    .item-row-left {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      min-width: 0;
+    }
+
+    .item-thumb {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.28);
+    }
+
+    .item-thumb svg {
+      width: 24px;
+      height: 24px;
+      display: block;
     }
 
     .item-sub {
@@ -1457,6 +1504,33 @@
       setTxt("profBadges", String(Math.max(0, Math.floor(Number.isFinite(paramBadgesCnt) ? paramBadgesCnt : 0))));
     }
 
+    function getWinterGiftArt(id) {
+      const giftArts = {
+        winter_1: {
+          bg: "linear-gradient(135deg, #38bdf8, #0284c7)",
+          svg: '<svg viewBox="0 0 24 24" fill="none"><rect x="3" y="9" width="18" height="3.5" rx="1" fill="#e0f2fe"/><rect x="4.5" y="12.5" width="15" height="8.5" rx="1.5" fill="#7dd3fc"/><rect x="10.8" y="9" width="2.4" height="12" fill="#fff"/><path d="M12 9H8.8a2.2 2.2 0 1 1 0-4.4C11 4.6 12 9 12 9zm0 0h3.2a2.2 2.2 0 1 0 0-4.4C13 4.6 12 9 12 9z" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/></svg>'
+        },
+        winter_2: {
+          bg: "linear-gradient(135deg, #fb7185, #e11d48)",
+          svg: '<svg viewBox="0 0 24 24" fill="none"><rect x="3" y="9" width="18" height="3.5" rx="1" fill="#ffe4e6"/><rect x="4.5" y="12.5" width="15" height="8.5" rx="1.5" fill="#fda4af"/><rect x="10.8" y="9" width="2.4" height="12" fill="#ffd166"/><path d="M12 9H8.8a2.2 2.2 0 1 1 0-4.4C11 4.6 12 9 12 9zm0 0h3.2a2.2 2.2 0 1 0 0-4.4C13 4.6 12 9 12 9z" stroke="#ffd166" stroke-width="1.9" stroke-linecap="round"/></svg>'
+        },
+        winter_3: {
+          bg: "linear-gradient(135deg, #10b981, #047857)",
+          svg: '<svg viewBox="0 0 24 24" fill="none"><rect x="3" y="9" width="18" height="4" rx="1.2" fill="#a7f3d0"/><rect x="4" y="13" width="16" height="8" rx="1.5" fill="#34d399"/><rect x="10.5" y="9" width="3" height="12" fill="#ffd166"/><circle cx="12" cy="6.5" r="2" fill="#ffd166"/><path d="M6 16h12" stroke="#065f46" stroke-width="1.4" stroke-opacity="0.45"/></svg>'
+        },
+        winter_4: {
+          bg: "linear-gradient(135deg, #8b5cf6, #4f46e5)",
+          svg: '<svg viewBox="0 0 24 24" fill="none"><rect x="3" y="9" width="18" height="3.5" rx="1" fill="#ddd6fe"/><rect x="4.5" y="12.5" width="15" height="8.5" rx="1.5" fill="#a78bfa"/><rect x="10.8" y="9" width="2.4" height="12" fill="#74d7ff"/><path d="M12 9H8.5a2.3 2.3 0 1 1 0-4.6C11 4.4 12 9 12 9zm0 0h3.5a2.3 2.3 0 1 0 0-4.6C13 4.4 12 9 12 9z" stroke="#74d7ff" stroke-width="1.9" stroke-linecap="round"/></svg>'
+        },
+        winter_5: {
+          bg: "linear-gradient(135deg, #ffd166, #f59e0b)",
+          svg: '<svg viewBox="0 0 24 24" fill="none"><rect x="2.5" y="9.5" width="19" height="4" rx="1.2" fill="#fef08a"/><rect x="4" y="13.5" width="16" height="8.5" rx="1.8" fill="#fbbf24"/><rect x="10.5" y="9.5" width="3" height="12.5" fill="#ef4444"/><path d="M6 7.5l2.5-3.5L12 6.5 15.5 4 18 7.5H6z" fill="#fff"/><circle cx="5" cy="5" r="1" fill="#fff"/><circle cx="19" cy="5" r="1" fill="#fff"/></svg>'
+        }
+      };
+      const art = giftArts[id] || giftArts.winter_1;
+      return `<div class="gift-icon" style="background:${art.bg};">${art.svg}</div>`;
+    }
+
     function renderWinterGifts() {
       const ticketsEl = document.getElementById("userTicketsBadge");
       if (ticketsEl) {
@@ -1472,8 +1546,8 @@
         return `
           <div id="gift-card-${g.id}" class="gift-card ${g.mega ? "mega" : ""}">
             <div>
-              <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:6px; margin-bottom:6px;">
-                <div class="gift-icon">${g.icon}</div>
+              <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:6px; margin-bottom:8px;">
+                ${getWinterGiftArt(g.id)}
                 ${ticketHint}
               </div>
               <div class="gift-name">${g.title}</div>
@@ -1510,6 +1584,69 @@
       document.getElementById("eventBannerSub").textContent = "Главный приз: 5000 ПС • Сезонный пасс (1 мес.)";
     }
 
+    function getProductThumb(id) {
+      const arts = {
+        perk_lvl_1: {
+          bg: "linear-gradient(135deg, #00b894, #0984e3)",
+          svg: '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5"/><path d="m5 12 7-7 7 7"/></svg>'
+        },
+        perk_lvl_5: {
+          bg: "linear-gradient(135deg, #00cec9, #6c5ce7)",
+          svg: '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m17 11-5-5-5 5"/><path d="m17 18-5-5-5 5"/></svg>'
+        },
+        perk_gear_up: {
+          bg: "linear-gradient(135deg, #0984e3, #74b9ff)",
+          svg: '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>'
+        },
+        perk_shift_boost: {
+          bg: "linear-gradient(135deg, #fdcb6e, #e17055)",
+          svg: '<svg viewBox="0 0 24 24" fill="#fff"><path d="M13 2L4 14h6l-1 8 9-12h-6l1-8z"/></svg>'
+        },
+        good_role_vip: {
+          bg: "linear-gradient(135deg, #a29bfe, #6c5ce7)",
+          svg: '<svg viewBox="0 0 24 24" fill="#fff"><path d="M12 2l2.9 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l7.1-1.01L12 2z"/></svg>'
+        },
+        good_role_min: {
+          bg: "linear-gradient(135deg, #ffd166, #d97706)",
+          svg: '<svg viewBox="0 0 24 24" fill="#fff"><path d="M3 18h18v2H3v-2zm0-2l2-9 5 4 2-6 2 6 5-4 2 9H3z"/></svg>'
+        },
+        good_meme_pass: {
+          bg: "linear-gradient(135deg, #fd79a8, #6c5ce7)",
+          svg: '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.1"><rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="9" cy="12" r="2"/><path d="M14 10h4M14 14h3"/></svg>'
+        },
+        good_gold_badge: {
+          bg: "linear-gradient(135deg, #ffeaa7, #f59e0b)",
+          svg: '<svg viewBox="0 0 24 24" fill="none" stroke="#1b1400" stroke-width="2.2"><circle cx="12" cy="9" r="5"/><path d="M8.5 14l-1.5 7 5-3 5 3-1.5-7"/></svg>'
+        },
+        robux: {
+          bg: "linear-gradient(135deg, #00b894, #0652dd)",
+          svg: '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2"><polygon points="12 2 20 7 20 17 12 22 4 17 4 7"/><rect x="9.5" y="9.5" width="5" height="5" rx="0.8" fill="#fff"/></svg>'
+        },
+        gift_robux_40: {
+          bg: "linear-gradient(135deg, #00cec9, #0984e3)",
+          svg: '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.1"><polygon points="12 2 20 7 20 17 12 22 4 17 4 7"/><rect x="9.5" y="9.5" width="5" height="5" fill="#fff"/></svg>'
+        },
+        gift_boost_pack: {
+          bg: "linear-gradient(135deg, #ff7675, #fdcb6e)",
+          svg: '<svg viewBox="0 0 24 24" fill="#fff"><path d="M13 2L4 14h6l-1 8 9-12h-6l1-8z"/></svg>'
+        },
+        gift_vip_pass: {
+          bg: "linear-gradient(135deg, #a29bfe, #fd79a8)",
+          svg: '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.1"><path d="M4 8a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-2a2 2 0 0 0 0-4V8z"/><path d="M10 12h4"/></svg>'
+        },
+        gift_custom_title: {
+          bg: "linear-gradient(135deg, #ffd166, #e17055)",
+          svg: '<svg viewBox="0 0 24 24" fill="#fff"><path d="M3 18h18v2H3v-2zm0-2l2-9 5 4 2-6 2 6 5-4 2 9H3z"/></svg>'
+        },
+        gift_mystery_box: {
+          bg: "linear-gradient(135deg, #6c5ce7, #00cec9)",
+          svg: '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.1"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M5 12v8a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-8M12 8v13"/><path d="M12 8H8.5a2.5 2.5 0 1 1 0-5C11 3 12 8 12 8zm0 0h3.5a2.5 2.5 0 1 0 0-5C13 3 12 8 12 8z"/></svg>'
+        }
+      };
+      const art = arts[id] || arts.gift_mystery_box;
+      return `<div class="item-thumb" style="background:${art.bg};">${art.svg}</div>`;
+    }
+
     // Магазин
     const SHOP_ITEMS = [
       { id: "perk_lvl_1", title: "+1 уровень работы", sub: "Мгновенная прокачка работы", price: 600 },
@@ -1525,9 +1662,12 @@
     document.getElementById("shopList").innerHTML = SHOP_ITEMS.map(
       (item) => `
         <div class="list-row">
-          <div>
-            <div class="item-name">${item.title}</div>
-            <div class="item-sub">${item.sub}</div>
+          <div class="item-row-left">
+            ${getProductThumb(item.id)}
+            <div>
+              <div class="item-name">${item.title}</div>
+              <div class="item-sub">${item.sub}</div>
+            </div>
           </div>
           <button class="btn-buy" type="button" onclick="buyShopItem('${item.id}')">${item.price} ПС</button>
         </div>
@@ -1565,9 +1705,12 @@
       const price = Math.max(100, Math.round(p.base * currentRate));
       return `
         <div class="list-row">
-          <div>
-            <div class="item-name">${p.robux} Robux</div>
-            <div class="item-sub">Код от админа до 5 минут</div>
+          <div class="item-row-left">
+            ${getProductThumb("robux")}
+            <div>
+              <div class="item-name">${p.robux} Robux</div>
+              <div class="item-sub">Код от админа до 5 минут</div>
+            </div>
           </div>
           <button class="btn-buy" type="button" onclick="buyRobuxPack('${p.id}')">${price} ПС</button>
         </div>
@@ -1801,9 +1944,12 @@
         .map(
           (g) => `
             <div class="list-row">
-              <div>
-                <div class="item-name">${g.title}</div>
-                <div class="item-sub">${g.desc}</div>
+              <div class="item-row-left">
+                ${getProductThumb(g.id)}
+                <div>
+                  <div class="item-name">${g.title}</div>
+                  <div class="item-sub">${g.desc}</div>
+                </div>
               </div>
               <button class="btn-buy" type="button" onclick="claimGift('${g.id}')">${g.price} ПС</button>
             </div>
