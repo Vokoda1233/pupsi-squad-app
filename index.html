@@ -966,7 +966,7 @@
 
   <div class="app">
     <div class="header">
-      <div class="brand">❄️ Пупси Сквад <span id="appVersionBadge" class="version-pill">v3.0 • Новогодняя Ёлка</span></div>
+      <div class="brand">❄️ Пупси Сквад <span id="appVersionBadge" class="version-pill">v4.0 • Мега-обнова</span></div>
       <div class="header-actions">
         <button id="musicToggle" class="btn-mini" type="button">🎵 Трек</button>
         <button id="nextTrackBtn" class="btn-mini" type="button" title="Следующая песня">⏭</button>
@@ -1013,6 +1013,8 @@
       <button class="tab-btn" data-tab="gifts">🎁 Gifts</button>
       <button class="tab-btn" data-tab="profile">👤 Профиль</button>
       <button class="tab-btn" data-tab="ach">🏆 Ачивки</button>
+      <button class="tab-btn" data-tab="pets">🐾 Питомцы</button>
+      <button class="tab-btn" data-tab="market">📈 Биржа</button>
     </div>
 
     <!-- ВКЛАДКА 1: ГЛАВНАЯ НОВОГОДНЯЯ ЁЛКА -->
@@ -1370,6 +1372,45 @@
         <div id="achievementsList"></div>
       </div>
     </div>
+
+    <!-- ВКЛАДКА 9: НОВОГОДНИЕ ПИТОМЦЫ -->
+    <div id="tab-pets" class="section">
+      <div class="card">
+        <div class="card-title">
+          <span>🐾 Твой питомец</span>
+          <span id="petPendingBadge" class="pct">Накоплено: 0 ПС</span>
+        </div>
+        <div id="myPetInfo" class="muted" style="margin-bottom:10px;">Питомца пока нет — выбери ниже!</div>
+        <div class="game-btns">
+          <button id="claimPetBtn" class="btn-gold" type="button" disabled>💰 Собрать доход</button>
+          <button id="upgradePetBtn" class="btn-sec" type="button" disabled>⬆️ Улучшить</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">🛒 Магазин питомцев</div>
+        <div class="muted" style="margin-bottom:10px;">Питомец приносит ПС каждый час и усиливает урон по Боссу!</div>
+        <div id="petsCatalogList"></div>
+      </div>
+    </div>
+
+    <!-- ВКЛАДКА 10: БИРЖА PUPSI-COIN -->
+    <div id="tab-market" class="section">
+      <div class="card">
+        <div class="card-title">
+          <span>📈 Биржа PUPSI-COIN</span>
+          <span id="coinPriceBadge" class="pct">145 ПС</span>
+        </div>
+        <div class="muted" style="margin-bottom:8px;">Курс меняется каждый час (70–250 ПС). У тебя: <b id="coinOwnedLabel" style="color:var(--gold);">0 монет</b></div>
+        <div id="coinChartBox" style="display:flex; align-items:flex-end; gap:6px; height:86px; padding:10px; background:rgba(15,21,37,0.75); border-radius:12px; margin-bottom:10px;"></div>
+        <div class="input-row">
+          <input id="coinAmountInput" type="number" min="1" max="500" value="5" placeholder="Количество монет" />
+        </div>
+        <div class="game-btns">
+          <button id="buyCoinBtn" class="btn-primary" type="button">🟢 Купить</button>
+          <button id="sellCoinBtn" class="btn-gold" type="button">🔴 Продать</button>
+        </div>
+      </div>
+    </div>
   </div>
 
   <!-- МОДАЛЬНОЕ ОКНО ИВЕНТА -->
@@ -1445,6 +1486,12 @@
     const paramTreeLeft = urlParams.has("tree_left") ? Number(urlParams.get("tree_left")) : 300;
     const paramTreeResetTs = urlParams.has("tree_reset_ts") ? Number(urlParams.get("tree_reset_ts")) : 0;
     const paramSantaWish = urlParams.get("santa_wish") || "";
+    const paramPetId = urlParams.get("pet_id") || "";
+    const paramPetLvl = urlParams.has("pet_lvl") ? Number(urlParams.get("pet_lvl")) : 1;
+    const paramPetPending = urlParams.has("pet_pending") ? Number(urlParams.get("pet_pending")) : 0;
+    const paramCoinPrice = urlParams.has("coin_price") ? Number(urlParams.get("coin_price")) : 145;
+    const paramCoinBal = urlParams.has("coin_bal") ? Number(urlParams.get("coin_bal")) : 0;
+    const paramCoinHist = (urlParams.get("coin_hist") || "120,135,110,160,140,145").split(",").map(Number).filter(Number.isFinite);
 
     const WINTER_END_TS = Number.isFinite(paramWinterEndTs) && paramWinterEndTs > 0
       ? paramWinterEndTs
@@ -2970,6 +3017,100 @@
 
     const safeResetBtn = document.getElementById("safeResetBtn");
     if (safeResetBtn) safeResetBtn.addEventListener("click", resetSafeGame);
+
+    // ВКЛАДКА ПИТОМЦЕВ И БИРЖИ
+    const PETS_LIST = [
+      { id: "penguin", name: "🐧 Пингвинчик", price: 1500, income: 80, dmg: 100 },
+      { id: "deer", name: "🦌 Северный Олень", price: 4000, income: 220, dmg: 250 },
+      { id: "leopard", name: "🐆 Снежный Барс", price: 9000, income: 520, dmg: 550 },
+      { id: "dragon", name: "🐉 Ледяной Дракон", price: 20000, income: 1300, dmg: 1400 }
+    ];
+
+    window.buyPet = function (petId) {
+      sendPayload({ action: "buy_pet", pet_id: petId });
+    };
+
+    function renderPetsTab() {
+      const curPet = PETS_LIST.find((p) => p.id === paramPetId);
+      const pending = Math.max(0, Math.floor(Number.isFinite(paramPetPending) ? paramPetPending : 0));
+      const lvl = Math.max(1, Math.min(10, Math.floor(Number.isFinite(paramPetLvl) ? paramPetLvl : 1)));
+
+      const pendBadge = document.getElementById("petPendingBadge");
+      const infoEl = document.getElementById("myPetInfo");
+      const claimBtn = document.getElementById("claimPetBtn");
+      const upgBtn = document.getElementById("upgradePetBtn");
+
+      if (pendBadge) pendBadge.textContent = `Накоплено: ${pending} ПС`;
+      if (curPet) {
+        const mult = 1 + (lvl - 1) * 0.3;
+        const inc = Math.round(curPet.income * mult);
+        const dmg = Math.round(curPet.dmg * mult);
+        if (infoEl) infoEl.innerHTML = `<b style="color:var(--text);">${curPet.name}</b> • Ур. <b>${lvl}/10</b><br>Доход: <b>${inc} ПС/ч</b> • Урон Боссу: <b>+${dmg}</b>`;
+        if (claimBtn) {
+          claimBtn.disabled = pending < 1;
+          claimBtn.textContent = pending >= 1 ? `💰 Собрать +${pending} ПС` : "⏳ Копит монеты...";
+          claimBtn.onclick = () => sendPayload({ action: "claim_pet" });
+        }
+        if (upgBtn) {
+          if (lvl >= 10) {
+            upgBtn.disabled = true;
+            upgBtn.textContent = "👑 Макс. уровень";
+          } else {
+            upgBtn.disabled = false;
+            upgBtn.textContent = `⬆️ Улучшить (${1000 * lvl} ПС)`;
+            upgBtn.onclick = () => sendPayload({ action: "upgrade_pet" });
+          }
+        }
+      }
+
+      const listEl = document.getElementById("petsCatalogList");
+      if (listEl) {
+        listEl.innerHTML = PETS_LIST.map((p) => `
+          <div class="list-row">
+            <div>
+              <div class="item-name">${p.name}</div>
+              <div class="item-sub">${p.income} ПС/ч • +${p.dmg} к Боссу</div>
+            </div>
+            <button class="btn-buy" type="button" ${paramPetId === p.id ? "disabled" : ""} onclick="buyPet('${p.id}')">
+              ${paramPetId === p.id ? "✅ Есть" : `${p.price} ПС`}
+            </button>
+          </div>
+        `).join("");
+      }
+    }
+
+    function renderMarketTab() {
+      const price = Math.max(70, Math.floor(Number.isFinite(paramCoinPrice) ? paramCoinPrice : 145));
+      const owned = Math.max(0, Math.floor(Number.isFinite(paramCoinBal) ? paramCoinBal : 0));
+      const hist = paramCoinHist.length ? paramCoinHist : [120, 135, 110, 160, 140, price];
+
+      const priceBadge = document.getElementById("coinPriceBadge");
+      const ownedLbl = document.getElementById("coinOwnedLabel");
+      const chartBox = document.getElementById("coinChartBox");
+      if (priceBadge) priceBadge.textContent = `${price} ПС / шт.`;
+      if (ownedLbl) ownedLbl.textContent = `${owned} монет`;
+
+      if (chartBox) {
+        const maxV = Math.max(...hist, 200);
+        chartBox.innerHTML = hist.map((v, idx) => {
+          const hPct = Math.max(18, Math.round((v / maxV) * 100));
+          const isLast = idx === hist.length - 1;
+          return `<div style="flex:1; display:flex; flex-direction:column; align-items:center; gap:3px; height:100%; justify-content:flex-end;">
+            <div style="font-size:10px; color:var(--muted);">${v}</div>
+            <div style="width:100%; height:${hPct}%; border-radius:6px 6px 2px 2px; background:${isLast ? "var(--gold)" : "var(--accent-2)"};"></div>
+          </div>`;
+        }).join("");
+      }
+
+      const getCoinAmt = () => Math.max(1, Math.min(500, parseInt(document.getElementById("coinAmountInput")?.value || "1", 10) || 1));
+      const buyBtn = document.getElementById("buyCoinBtn");
+      const sellBtn = document.getElementById("sellCoinBtn");
+      if (buyBtn) buyBtn.onclick = () => sendPayload({ action: "buy_coin", count: getCoinAmt() });
+      if (sellBtn) sellBtn.onclick = () => sendPayload({ action: "sell_coin", count: getCoinAmt() });
+    }
+
+    renderPetsTab();
+    renderMarketTab();
 
     // Вкладка 5: Сезонный Пасс (10 уровней, каждый сезон 1 месяц)
     const ticketWord = winterActive ? "билет" : "спин";
