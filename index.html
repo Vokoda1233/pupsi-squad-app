@@ -1319,6 +1319,7 @@
     <div class="header">
       <div class="brand">❄️ Пупси Сквад <span id="appVersionBadge" class="version-pill">v4.0 • Мега-обнова</span></div>
       <div class="header-actions">
+        <button id="langToggleBtn" class="btn-mini" type="button">🌐 RU</button>
         <button id="musicToggle" class="btn-mini" type="button">🎵 Трек</button>
         <button id="nextTrackBtn" class="btn-mini" type="button" title="Следующая песня">⏭</button>
         <button id="fireworksBtn" class="btn-mini" type="button">🎆 Салют</button>
@@ -1954,6 +1955,7 @@
     const paramNicholasTs = urlParams.has("nicholas_ts") ? Number(urlParams.get("nicholas_ts")) : Math.floor(new Date(2026, 11, 6, 0, 0, 0).getTime() / 1000);
     const paramTrainRoute = urlParams.get("train_route") || "";
     const paramTrainEndTs = urlParams.has("train_end_ts") ? Number(urlParams.get("train_end_ts")) : 0;
+    const paramLang = urlParams.get("lang") || "";
 
     const WINTER_END_TS = Number.isFinite(paramWinterEndTs) && paramWinterEndTs > 0
       ? paramWinterEndTs
@@ -3961,6 +3963,71 @@
 
     renderTrainExpress();
     setInterval(renderTrainExpress, 1000);
+
+    // Мультиязычность (RU / UK / EN)
+    const UI_I18N = {
+      ru: {
+        btn: "🌐 RU",
+        balLabel: "💵 На счету:",
+        eventTitle: "❄️ Зимнее обновление до 15 января",
+        eventSub: "9 зимних подарков вместо колеса • Сезонный пасс по 1 мес.",
+        statusBtn: "Статус в чат",
+        tabs: { tree: "🎄 Ёлка", lucky: "🎁 Подарки", shop: "🛒 Магаз", robux: "💎 Robux", games: "🎮 Игры", pass: "🎟 Пасс", gifts: "🎁 Gifts", profile: "👤 Профиль", ach: "🏆 Ачивки", pets: "🐾 Питомцы", market: "🧪 Крафт" }
+      },
+      uk: {
+        btn: "🇺🇦 UK",
+        balLabel: "💵 На рахунку:",
+        eventTitle: "❄️ Зимове оновлення до 15 січня",
+        eventSub: "9 зимових подарунків замість колеса • Сезонний пас по 1 міс.",
+        statusBtn: "Статус у чат",
+        tabs: { tree: "🎄 Ялинка", lucky: "🎁 Подарунки", shop: "🛒 Крамниця", robux: "💎 Robux", games: "🎮 Ігри", pass: "🎟 Пас", gifts: "🎁 Gifts", profile: "👤 Профіль", ach: "🏆 Досягнення", pets: "🐾 Улюбленці", market: "🧪 Крафт" }
+      },
+      en: {
+        btn: "🇬🇧 EN",
+        balLabel: "💵 Balance:",
+        eventTitle: "❄️ Winter Update until Jan 15",
+        eventSub: "9 winter gifts instead of wheel • 1-month Pass seasons",
+        statusBtn: "Status in chat",
+        tabs: { tree: "🎄 Tree", lucky: "🎁 Gifts", shop: "🛒 Shop", robux: "💎 Robux", games: "🎮 Games", pass: "🎟 Pass", gifts: "🎁 Gift Hub", profile: "👤 Profile", ach: "🏆 Badges", pets: "🐾 Pets", market: "🧪 Craft" }
+      }
+    };
+
+    const LANG_CYCLE = ["ru", "uk", "en"];
+    let currentLang = "ru";
+    try {
+      const savedLang = localStorage.getItem("pupsi_ui_lang_v1");
+      if (paramLang && UI_I18N[paramLang]) currentLang = paramLang;
+      else if (savedLang && UI_I18N[savedLang]) currentLang = savedLang;
+    } catch (e) {}
+
+    function applyUiLanguage(lang) {
+      const dict = UI_I18N[lang] || UI_I18N.ru;
+      currentLang = lang;
+      const langBtn = document.getElementById("langToggleBtn");
+      if (langBtn) langBtn.textContent = dict.btn;
+      const balLbl = document.querySelector(".balance-label");
+      if (balLbl) balLbl.textContent = dict.balLabel;
+      const evTitle = document.getElementById("eventBannerTitle");
+      if (evTitle && winterActive) evTitle.textContent = dict.eventTitle;
+      const evSub = document.getElementById("eventBannerSub");
+      if (evSub && winterActive) evSub.textContent = dict.eventSub;
+      const stBtn = document.getElementById("sendEventInfoBtn");
+      if (stBtn) stBtn.textContent = dict.statusBtn;
+      document.querySelectorAll(".tab-btn").forEach((b) => {
+        const key = b.dataset.tab;
+        if (dict.tabs[key]) b.textContent = dict.tabs[key];
+      });
+      try { localStorage.setItem("pupsi_ui_lang_v1", lang); } catch (e) {}
+    }
+
+    const langToggleBtn = document.getElementById("langToggleBtn");
+    if (langToggleBtn) {
+      langToggleBtn.addEventListener("click", () => {
+        const nextIdx = (LANG_CYCLE.indexOf(currentLang) + 1) % LANG_CYCLE.length;
+        applyUiLanguage(LANG_CYCLE[nextIdx]);
+      });
+    }
+    applyUiLanguage(currentLang);
 
     // Вкладка 5: Сезонный Пасс (10 уровней, каждый сезон 1 месяц)
     const ticketWord = winterActive ? "билет" : "спин";
