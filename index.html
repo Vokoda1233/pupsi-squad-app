@@ -895,6 +895,7 @@
       <button class="tab-btn" data-tab="pass">🎟 Пасс</button>
       <button class="tab-btn" data-tab="gifts">🎁 Gifts</button>
       <button class="tab-btn" data-tab="profile">👤 Профиль</button>
+      <button class="tab-btn" data-tab="ach">🏆 Ачивки</button>
     </div>
 
     <!-- ВКЛАДКА 1: ЗИМНИЕ ПОДАРКИ (до 15 января) ИЛИ КОЛЕСО (после 15 января) -->
@@ -925,6 +926,11 @@
 
         <div id="winterStatusNote" class="card muted" style="text-align:center; padding:10px 14px;">
           Нажми на любой подарок — бот откроет его, начислит награду, <b>+15 очков ивента</b> и <b>+30 XP пасса</b>!
+        </div>
+
+        <div class="card" style="padding:11px 14px;">
+          <div class="card-title" style="margin-bottom:6px;">🍀 Лента удачи (Кто что выбил)</div>
+          <div id="luckFeedList" class="muted">Пока нет редких дропов — открой первый подарок!</div>
         </div>
       </div>
 
@@ -986,8 +992,22 @@
       </div>
     </div>
 
-    <!-- ВКЛАДКА 4: МИНИ-ИГРЫ -->
+    <!-- ВКЛАДКА 4: МИНИ-ИГРЫ И БОСС -->
     <div id="tab-games" class="section">
+      <div class="card" style="border-color: rgba(116, 215, 255, 0.35);">
+        <div class="card-title">
+          <span id="bossTitleText">❄️ Ледяной Голем (Ур. 1)</span>
+          <span id="bossHpText" class="pct">25 000 / 25 000 HP</span>
+        </div>
+        <div class="progress-bar" style="margin:6px 0 8px;">
+          <div id="bossHpFill" class="progress-fill" style="width:100%; background:linear-gradient(90deg, #38bdf8, #ef4444);"></div>
+        </div>
+        <div class="muted" style="margin-bottom:10px;">
+          Совместный рейд! При победе все участники получают <b>+1500 ПС и +1 билет</b> (Топ-1: <b>+3000 ПС и +2 билета</b>). КД удара: 30 мин.
+        </div>
+        <button id="attackBossBtn" class="btn-primary" type="button">⚔️ Ударить Босса</button>
+      </div>
+
       <div class="card">
         <div class="card-title">🎮 Мини-игры (лимит 50–50 000 ПС)</div>
         <div class="input-row">
@@ -1108,6 +1128,18 @@
         </div>
       </div>
     </div>
+
+    <!-- ВКЛАДКА 8: ДОСТИЖЕНИЯ (АЧИВКИ) -->
+    <div id="tab-ach" class="section">
+      <div class="card">
+        <div class="card-title">
+          <span>🏆 Все достижения</span>
+          <span id="achSummaryBadge" class="pct">0 / 6</span>
+        </div>
+        <div class="muted" style="margin-bottom:10px;">Выполняй условия и забирай награды прямо здесь!</div>
+        <div id="achievementsList"></div>
+      </div>
+    </div>
   </div>
 
   <!-- МОДАЛЬНОЕ ОКНО ИВЕНТА -->
@@ -1172,6 +1204,14 @@
     const paramAdventReady = urlParams.get("advent_ready") === "1";
     const paramPityMega = urlParams.has("pity_mega") ? Number(urlParams.get("pity_mega")) : 0;
     const paramBadgesCnt = urlParams.has("badges_cnt") ? Number(urlParams.get("badges_cnt")) : 0;
+    const paramGiftsCnt = urlParams.has("gifts_cnt") ? Number(urlParams.get("gifts_cnt")) : 0;
+    const paramBossHits = urlParams.has("boss_hits") ? Number(urlParams.get("boss_hits")) : 0;
+    const paramBossLvl = urlParams.has("boss_lvl") ? Number(urlParams.get("boss_lvl")) : 1;
+    const paramBossHp = urlParams.has("boss_hp") ? Number(urlParams.get("boss_hp")) : 25000;
+    const paramBossMax = urlParams.has("boss_max") ? Number(urlParams.get("boss_max")) : 25000;
+    const paramBossReady = urlParams.get("boss_ready") !== "0";
+    const paramLuckFeed = (urlParams.get("luck_feed") || "").split("||").map((s) => s.trim()).filter(Boolean);
+    const paramAchClaimed = (urlParams.get("ach_claimed") || "").split(",").map((s) => s.trim()).filter(Boolean);
 
     const WINTER_END_TS = Number.isFinite(paramWinterEndTs) && paramWinterEndTs > 0
       ? paramWinterEndTs
@@ -1809,6 +1849,139 @@
       setTxt("profBadges", String(Math.max(0, Math.floor(Number.isFinite(paramBadgesCnt) ? paramBadgesCnt : 0))));
     }
 
+    function renderLuckFeed() {
+      const box = document.getElementById("luckFeedList");
+      if (!box) return;
+      if (!paramLuckFeed.length) {
+        box.innerHTML = '<div class="muted">Пока нет редких дропов — открой первый подарок!</div>';
+        return;
+      }
+      box.innerHTML = paramLuckFeed.map((item) => `<div class="log-item">✨ <b>${item}</b></div>`).join("");
+    }
+
+    function renderBossCard() {
+      const lvl = Math.max(1, Math.floor(Number.isFinite(paramBossLvl) ? paramBossLvl : 1));
+      const maxHp = Math.max(1, Math.floor(Number.isFinite(paramBossMax) ? paramBossMax : 25000));
+      const hp = Math.max(0, Math.min(maxHp, Math.floor(Number.isFinite(paramBossHp) ? paramBossHp : maxHp)));
+      const pct = Math.max(0, Math.min(100, Math.round((hp / maxHp) * 100)));
+
+      const titleEl = document.getElementById("bossTitleText");
+      const hpEl = document.getElementById("bossHpText");
+      const fillEl = document.getElementById("bossHpFill");
+      const btn = document.getElementById("attackBossBtn");
+
+      if (titleEl) titleEl.textContent = `❄️ Ледяной Голем (Ур. ${lvl})`;
+      if (hpEl) hpEl.textContent = `${hp.toLocaleString("ru-RU")} / ${maxHp.toLocaleString("ru-RU")} HP`;
+      if (fillEl) fillEl.style.width = `${pct}%`;
+
+      if (btn) {
+        if (!paramBossReady) {
+          btn.textContent = "⏳ Удар на перезарядке (30 мин)";
+          btn.disabled = true;
+        } else {
+          btn.textContent = "⚔️ Ударить Босса";
+          btn.disabled = false;
+        }
+        btn.onclick = () => {
+          if (!paramBossReady) return;
+          btn.disabled = true;
+          btn.textContent = "⚔️ Наносим удар...";
+          sendPayload({ action: "attack_boss" });
+        };
+      }
+    }
+
+    const ACHIEVEMENTS_LIST = [
+      {
+        id: "ach_rich_10k",
+        title: "Магнат Сквада",
+        desc: "Накопить 10 000 ПС на балансе",
+        reward: "+1000 ПС и +1 билет",
+        cur: () => (Number.isFinite(paramBalance) ? Math.max(0, Math.floor(paramBalance)) : 0),
+        target: 10000
+      },
+      {
+        id: "ach_gifts_10",
+        title: "Охотник за подарками",
+        desc: "Открыть 10 зимних подарков",
+        reward: "+1500 ПС и +1 билет",
+        cur: () => Math.max(0, Math.floor(paramGiftsCnt)),
+        target: 10
+      },
+      {
+        id: "ach_advent_7",
+        title: "Зимний ветеран",
+        desc: "Серия 7 дней в адвент-календаре",
+        reward: "+2000 ПС и +2 билета",
+        cur: () => Math.max(0, Math.floor(paramAdventStreak)),
+        target: 7
+      },
+      {
+        id: "ach_pass_10",
+        title: "Герой Пасса",
+        desc: "Достичь 10 уровня Боевого Пасса",
+        reward: "+3000 ПС и +2 билета",
+        cur: () => passState.level,
+        target: 10
+      },
+      {
+        id: "ach_work_10",
+        title: "Трудоголик",
+        desc: "Прокачать работу до 10 уровня",
+        reward: "+1200 ПС",
+        cur: () => Math.max(1, Math.floor(paramWorkLvl)),
+        target: 10
+      },
+      {
+        id: "ach_boss_3",
+        title: "Гроза Голема",
+        desc: "Ударить Зимнего Босса 3 раза",
+        reward: "+1500 ПС и +1 билет",
+        cur: () => Math.max(0, Math.floor(paramBossHits)),
+        target: 3
+      }
+    ];
+
+    window.claimAchievement = function (achId) {
+      sendPayload({ action: "claim_achievement", ach_id: achId });
+    };
+
+    function renderAchievements() {
+      const box = document.getElementById("achievementsList");
+      const badge = document.getElementById("achSummaryBadge");
+      if (badge) badge.textContent = `${paramAchClaimed.length} / ${ACHIEVEMENTS_LIST.length}`;
+      if (!box) return;
+
+      box.innerHTML = ACHIEVEMENTS_LIST.map((a) => {
+        const val = Math.min(a.target, a.cur());
+        const pct = Math.min(100, Math.round((val / a.target) * 100));
+        const isClaimed = paramAchClaimed.includes(a.id);
+        const isReady = !isClaimed && a.cur() >= a.target;
+
+        let btnHtml = `<button class="btn-buy" type="button" disabled style="opacity:0.55;">🔒 ${val}/${a.target}</button>`;
+        if (isClaimed) {
+          btnHtml = `<button class="btn-buy" type="button" disabled style="background:#00b894; color:#04241c;">✅ Получено</button>`;
+        } else if (isReady) {
+          btnHtml = `<button class="btn-buy" type="button" onclick="claimAchievement('${a.id}')">Забрать</button>`;
+        }
+
+        return `
+          <div class="list-row" style="flex-direction:column; align-items:stretch; gap:8px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:10px;">
+              <div>
+                <div class="item-name">${a.title}</div>
+                <div class="item-sub">${a.desc} • <b style="color:var(--gold);">${a.reward}</b></div>
+              </div>
+              ${btnHtml}
+            </div>
+            <div class="progress-bar" style="height:6px; margin:0;">
+              <div class="progress-fill" style="width:${pct}%;"></div>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
     function getWinterGiftArt(id) {
       const giftArts = {
         winter_1: {
@@ -1908,6 +2081,8 @@
     renderGlobalBalance();
     renderMegaPity();
     renderProfileAndAdvent();
+    renderLuckFeed();
+    renderBossCard();
 
     if (winterActive) {
       mainLuckyTabBtn.textContent = "🎁 Подарки";
@@ -2203,6 +2378,7 @@
     });
 
     renderPass();
+    renderAchievements();
 
     // Живые таймеры: до конца зимних подарков и до следующего сезона пасса
     function updateTimers() {
