@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>Пупси Сквад — Mini App</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
@@ -19,7 +19,12 @@
       --ice: #74d7ff;
     }
 
-    * { box-sizing: border-box; }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    html, body {
+      touch-action: manipulation;
+      overscroll-behavior: none;
+    }
 
     body {
       margin: 0;
@@ -28,6 +33,12 @@
       background: radial-gradient(circle at top, #172038 0%, var(--bg) 52%);
       color: var(--text);
       overflow-x: hidden;
+    }
+
+    button {
+      touch-action: manipulation;
+      user-select: none;
+      -webkit-user-select: none;
     }
 
     canvas#snowCanvas {
@@ -151,10 +162,10 @@
     }
 
     .giant-tree-btn svg {
-      width: 190px;
-      height: 215px;
+      width: 240px;
+      height: 270px;
       display: block;
-      filter: drop-shadow(0 8px 22px rgba(16, 185, 129, 0.35));
+      filter: drop-shadow(0 10px 26px rgba(16, 185, 129, 0.4));
     }
 
     .tap-float {
@@ -963,25 +974,43 @@
 
         <div class="tree-tap-wrap">
           <button id="giantTreeBtn" class="giant-tree-btn" type="button" aria-label="Тапнуть по ёлке">
-            <svg viewBox="0 0 220 250" fill="none">
-              <rect x="94" y="206" width="32" height="34" rx="5" fill="#78350f"/>
-              <ellipse cx="110" cy="238" rx="68" ry="10" fill="rgba(224,242,254,0.28)"/>
-              <polygon points="110,22 54,96 166,96" fill="#059669"/>
-              <polygon points="110,58 38,142 182,142" fill="#10b981"/>
-              <polygon points="110,98 22,208 198,208" fill="#34d399"/>
-              <path d="M54,96 Q110,108 166,96" stroke="#e0f2fe" stroke-width="5" stroke-linecap="round"/>
-              <path d="M38,142 Q110,156 182,142" stroke="#e0f2fe" stroke-width="5" stroke-linecap="round"/>
-              <path d="M22,208 Q110,224 198,208" stroke="#e0f2fe" stroke-width="6" stroke-linecap="round"/>
-              <polygon points="110,2 116,18 133,18 119,28 124,44 110,34 96,44 101,28 87,18 104,18" fill="#ffd166"/>
-              <circle cx="88" cy="82" r="6" fill="#ff5f6d"/>
-              <circle cx="132" cy="86" r="6" fill="#74d7ff"/>
-              <circle cx="72" cy="128" r="7" fill="#ffd166"/>
-              <circle cx="114" cy="118" r="6.5" fill="#f472b6"/>
-              <circle cx="148" cy="132" r="7" fill="#a29bfe"/>
-              <circle cx="58" cy="182" r="7.5" fill="#74d7ff"/>
-              <circle cx="102" cy="176" r="8" fill="#ff5f6d"/>
-              <circle cx="152" cy="184" r="7.5" fill="#ffd166"/>
-              <circle cx="128" cy="196" r="6" fill="#fff"/>
+            <svg viewBox="0 0 240 270" fill="none">
+              <ellipse cx="120" cy="252" rx="84" ry="12" fill="rgba(224,242,254,0.28)"/>
+              <rect x="103" y="218" width="34" height="34" rx="5" fill="#78350f"/>
+              <!-- 4 пышных яруса ёлки -->
+              <polygon points="120,24 68,88 172,88" fill="#047857"/>
+              <polygon points="120,56 50,132 190,132" fill="#059669"/>
+              <polygon points="120,92 34,178 206,178" fill="#10b981"/>
+              <polygon points="120,130 18,224 222,224" fill="#34d399"/>
+              <!-- Снежные кромки -->
+              <path d="M68,88 Q120,100 172,88" stroke="#e0f2fe" stroke-width="5" stroke-linecap="round"/>
+              <path d="M50,132 Q120,146 190,132" stroke="#e0f2fe" stroke-width="5" stroke-linecap="round"/>
+              <path d="M34,178 Q120,194 206,178" stroke="#e0f2fe" stroke-width="5.5" stroke-linecap="round"/>
+              <path d="M18,224 Q120,242 222,224" stroke="#e0f2fe" stroke-width="6" stroke-linecap="round"/>
+              <!-- Золотая гирлянда -->
+              <path d="M74,98 Q120,116 168,94" stroke="#ffd166" stroke-width="3" stroke-dasharray="5 5" stroke-linecap="round"/>
+              <path d="M52,146 Q120,168 188,142" stroke="#ffd166" stroke-width="3.2" stroke-dasharray="5 5" stroke-linecap="round"/>
+              <path d="M34,196 Q120,220 206,192" stroke="#ffd166" stroke-width="3.5" stroke-dasharray="6 5" stroke-linecap="round"/>
+              <!-- Звезда на макушке -->
+              <polygon points="120,2 126,18 144,18 130,29 135,45 120,35 105,45 110,29 96,18 114,18" fill="#ffd166"/>
+              <!-- Игрушки -->
+              <circle cx="98" cy="76" r="5.5" fill="#ff5f6d"/>
+              <circle cx="142" cy="80" r="5.5" fill="#74d7ff"/>
+              <circle cx="80" cy="118" r="6.5" fill="#ffd166"/>
+              <circle cx="122" cy="112" r="6" fill="#f472b6"/>
+              <circle cx="158" cy="122" r="6.5" fill="#a29bfe"/>
+              <circle cx="66" cy="164" r="7" fill="#74d7ff"/>
+              <circle cx="110" cy="156" r="7.5" fill="#ff5f6d"/>
+              <circle cx="164" cy="166" r="7" fill="#ffd166"/>
+              <circle cx="52" cy="208" r="7.5" fill="#f472b6"/>
+              <circle cx="96" cy="204" r="8" fill="#ffd166"/>
+              <circle cx="144" cy="208" r="7.5" fill="#74d7ff"/>
+              <circle cx="186" cy="210" r="7" fill="#ff5f6d"/>
+              <!-- Подарки под ёлкой -->
+              <rect x="48" y="232" width="24" height="18" rx="3" fill="#e11d48"/>
+              <rect x="58" y="232" width="4" height="18" fill="#ffd166"/>
+              <rect x="166" y="230" width="26" height="20" rx="3" fill="#2563eb"/>
+              <rect x="177" y="230" width="4" height="20" fill="#74d7ff"/>
             </svg>
           </button>
           <div style="font-size:15px; font-weight:800; color:var(--gold); margin-top:4px;">
@@ -1636,7 +1665,14 @@
       musicToggle.textContent = `🎵 Трек ${currentTrackIdx + 1}/${NEW_YEAR_PLAYLIST.length}`;
     }
 
+    const MUSIC_MUTE_KEY = "pupsi_music_muted_v1";
     let userStoppedMusic = false;
+    try {
+      userStoppedMusic = localStorage.getItem(MUSIC_MUTE_KEY) === "1";
+    } catch (e) {}
+    if (userStoppedMusic && musicToggle) {
+      musicToggle.textContent = "🔇 Выкл.";
+    }
 
     async function startMusic(allowSynthOnBlock = false) {
       if (userStoppedMusic || musicEnabled) return;
@@ -1673,10 +1709,13 @@
     musicToggle.addEventListener("click", async () => {
       if (musicEnabled) {
         userStoppedMusic = true;
+        try { localStorage.setItem(MUSIC_MUTE_KEY, "1"); } catch (e) {}
         stopMusic();
+        musicToggle.textContent = "🔇 Выкл.";
         return;
       }
       userStoppedMusic = false;
+      try { localStorage.setItem(MUSIC_MUTE_KEY, "0"); } catch (e) {}
       await startMusic(true);
     });
 
@@ -1687,6 +1726,7 @@
         noteIndex = 0;
         try {
           localStorage.setItem(TRACK_STORAGE_KEY, String(currentTrackIdx));
+          localStorage.setItem(MUSIC_MUTE_KEY, "0");
         } catch (e) {}
         if (bgMusic) {
           bgMusic.src = NEW_YEAR_PLAYLIST[currentTrackIdx].src;
@@ -2369,9 +2409,24 @@
       }
     }
 
+    // Полная блокировка зума на телефоне (pinch-to-zoom и double-tap zoom)
+    document.addEventListener("gesturestart", (e) => e.preventDefault());
+    document.addEventListener("touchstart", (e) => {
+      if (e.touches && e.touches.length > 1) e.preventDefault();
+    }, { passive: false });
+    let lastTouchEndTs = 0;
+    document.addEventListener("touchend", (e) => {
+      const nowTs = Date.now();
+      if (nowTs - lastTouchEndTs <= 300 && e.target && e.target.closest && e.target.closest("#giantTreeBtn")) {
+        e.preventDefault();
+      }
+      lastTouchEndTs = nowTs;
+    }, { passive: false });
+
     const giantTreeBtn = document.getElementById("giantTreeBtn");
     if (giantTreeBtn) {
-      giantTreeBtn.addEventListener("click", (ev) => {
+      giantTreeBtn.addEventListener("pointerdown", (ev) => {
+        if (ev.pointerType === "mouse" && ev.button !== 0) return;
         if (treeLeft <= 0) return;
         treeLeft -= 1;
         treeSessionEarned += 1;
