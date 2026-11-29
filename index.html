@@ -256,6 +256,49 @@
       100% { transform: rotate(0deg) scale(1); }
     }
 
+    .pillow-btn {
+      background: radial-gradient(circle at center, rgba(116, 215, 255, 0.2), transparent 72%);
+      border: none;
+      cursor: pointer;
+      padding: 6px 14px;
+      border-radius: 20px;
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      margin: 4px auto 8px;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .pillow-btn svg {
+      width: 120px;
+      height: 82px;
+      display: block;
+      pointer-events: none;
+      filter: drop-shadow(0 6px 16px rgba(116, 215, 255, 0.35));
+    }
+
+    .pillow-btn.shaking svg {
+      animation: pillowShake 0.28s ease-in-out;
+    }
+
+    @keyframes pillowShake {
+      0% { transform: rotate(0deg) scale(0.94); }
+      25% { transform: rotate(-7deg) scale(1.06); }
+      55% { transform: rotate(7deg) scale(1.05); }
+      80% { transform: rotate(-3deg) scale(1); }
+      100% { transform: rotate(0deg) scale(1); }
+    }
+
+    .nicholas-reward-box {
+      display: none;
+      background: linear-gradient(135deg, rgba(255, 209, 102, 0.18), rgba(16, 185, 129, 0.16));
+      border: 1px solid rgba(255, 209, 102, 0.65);
+      border-radius: 14px;
+      padding: 12px;
+      margin: 8px 0 10px;
+      animation: tabFadeIn 0.3s ease-out;
+    }
+
     .giant-tree-btn svg {
       width: 255px;
       height: 285px;
@@ -1367,6 +1410,35 @@
         <button id="claimTreeTapsBtn" class="btn-gold" type="button" disabled style="margin-top:8px;">💰 Нажми на ёлку, чтобы собрать ПС</button>
       </div>
 
+      <div class="card" style="border-color: rgba(255, 209, 102, 0.42); text-align:center;">
+        <div class="card-title" style="margin-bottom:4px;">
+          <span>🎅 Подушка Святого Николая (6 дек.)</span>
+          <span id="nicholasCountdownBadge" class="pct">--д --ч</span>
+        </div>
+        <div id="nicholasSubText" class="muted" style="margin-bottom:4px;">
+          6 декабря потряси подушку 5 раз — появятся награды и бот сразу их зачислит!
+        </div>
+        <button id="pillowShakeBtn" class="pillow-btn" type="button" aria-label="Потрясти подушку">
+          <svg viewBox="0 0 140 96" fill="none">
+            <path d="M18,22 Q70,8 122,22 Q132,48 122,74 Q70,88 18,74 Q8,48 18,22 Z" fill="#1e3a8a" stroke="#74d7ff" stroke-width="3"/>
+            <path d="M26,28 Q70,18 114,28 Q121,48 114,68 Q70,78 26,68 Q19,48 26,28 Z" fill="#2563eb" opacity="0.7"/>
+            <circle cx="16" cy="20" r="5" fill="#ffd166"/>
+            <circle cx="124" cy="20" r="5" fill="#ffd166"/>
+            <circle cx="16" cy="76" r="5" fill="#ffd166"/>
+            <circle cx="124" cy="76" r="5" fill="#ffd166"/>
+            <path d="M70,32 L70,64 M54,48 L86,48 M59,37 L81,59 M81,37 L59,59" stroke="#e0f2fe" stroke-width="3" stroke-linecap="round"/>
+          </svg>
+        </button>
+        <div id="nicholasRewardBox" class="nicholas-reward-box">
+          <div style="font-size:15px; font-weight:800; color:var(--gold); margin-bottom:4px;">🎉 Награды под подушкой!</div>
+          <div style="font-size:13px; line-height:1.45;">
+            <b>+2000 ПС</b> • <b>+2 билета</b> • <b>+5 ❄️</b> • <b>+100 XP пасса</b><br>
+            👑 Титул: <b>«🎅 Любимчик Николая»</b>
+          </div>
+        </div>
+        <button id="claimNicholasBtn" class="btn-gold" type="button" disabled>⏳ Откроется 6 декабря</button>
+      </div>
+
       <div class="card">
         <div class="card-title">🎅 Письмо Деду Морозу</div>
         <div class="muted" style="margin-bottom:8px;">Напиши, что хочешь на Новый год — за первое письмо получишь <b>+300 ПС и +25 XP</b>!</div>
@@ -1832,6 +1904,8 @@
     const paramBizPending = urlParams.has("biz_pending") ? Number(urlParams.get("biz_pending")) : 0;
     const paramLotPot = urlParams.has("lot_pot") ? Number(urlParams.get("lot_pot")) : 0;
     const paramLotCnt = urlParams.has("lot_cnt") ? Number(urlParams.get("lot_cnt")) : 0;
+    const paramNicholasStatus = urlParams.get("nicholas_status") || "";
+    const paramNicholasTs = urlParams.has("nicholas_ts") ? Number(urlParams.get("nicholas_ts")) : Math.floor(new Date(2026, 11, 6, 0, 0, 0).getTime() / 1000);
 
     const WINTER_END_TS = Number.isFinite(paramWinterEndTs) && paramWinterEndTs > 0
       ? paramWinterEndTs
@@ -3682,6 +3756,98 @@
     }
 
     renderBizCraftLottery();
+
+    // День святого Николая (6 декабря) + тряска подушки
+    let pillowShakes = 0;
+    let pillowSent = false;
+
+    function getNicholasState() {
+      const nowSec = Math.floor(Date.now() / 1000);
+      const startTs = Math.floor(new Date(2026, 11, 6, 0, 0, 0).getTime() / 1000);
+      const endTs = Math.floor(new Date(2026, 11, 6, 23, 59, 59).getTime() / 1000);
+      let st = paramNicholasStatus;
+      if (!st) {
+        if (nowSec < startTs) st = "wait";
+        else if (nowSec <= endTs) st = "ready";
+        else st = "ended";
+      }
+      return { st, nowSec, startTs, endTs };
+    }
+
+    function updateNicholasCard() {
+      const badge = document.getElementById("nicholasCountdownBadge");
+      const btn = document.getElementById("claimNicholasBtn");
+      const { st, nowSec, startTs } = getNicholasState();
+
+      if (badge) {
+        if (st === "wait") {
+          const rem = Math.max(0, (paramNicholasTs || startTs) - nowSec);
+          badge.textContent = formatCountdown(rem, false);
+        } else if (st === "ready") {
+          badge.textContent = "🎉 СЕГОДНЯ!";
+        } else if (st === "claimed") {
+          badge.textContent = "✅ Получено";
+        } else {
+          badge.textContent = "Завершён";
+        }
+      }
+
+      if (btn && !pillowSent) {
+        if (st === "ready") {
+          if (pillowShakes < 5) {
+            btn.disabled = true;
+            btn.textContent = `🛏 Потряси подушку (${pillowShakes} / 5)`;
+          } else {
+            btn.disabled = false;
+            btn.textContent = "🎁 Отправить награды в бот!";
+          }
+        } else if (st === "claimed") {
+          btn.disabled = true;
+          btn.textContent = "✅ Подарок под подушкой уже получен";
+        } else if (st === "ended") {
+          btn.disabled = true;
+          btn.textContent = "❄️ Праздник завершился";
+        } else {
+          btn.disabled = true;
+          btn.textContent = "⏳ Откроется 6 декабря";
+        }
+      }
+    }
+
+    const pillowBtn = document.getElementById("pillowShakeBtn");
+    if (pillowBtn) {
+      pillowBtn.addEventListener("pointerdown", () => {
+        const { st } = getNicholasState();
+        pillowBtn.classList.remove("shaking");
+        void pillowBtn.offsetWidth;
+        pillowBtn.classList.add("shaking");
+        setTimeout(() => pillowBtn.classList.remove("shaking"), 300);
+        try { getAudioCtx(); playTick(); } catch (e) {}
+
+        if (st !== "ready" || pillowSent || pillowShakes >= 5) return;
+        pillowShakes += 1;
+        updateNicholasCard();
+
+        if (pillowShakes >= 5) {
+          pillowSent = true;
+          try { playWin(); } catch (e) {}
+          launchFireworks(6);
+          const rBox = document.getElementById("nicholasRewardBox");
+          if (rBox) rBox.style.display = "block";
+          const btn = document.getElementById("claimNicholasBtn");
+          if (btn) {
+            btn.disabled = true;
+            btn.textContent = "⏳ Бот отправляет награды...";
+          }
+          setTimeout(() => {
+            sendPayload({ action: "claim_nicholas" });
+          }, 1800);
+        }
+      });
+    }
+
+    updateNicholasCard();
+    setInterval(updateNicholasCard, 1000);
 
     // Вкладка 5: Сезонный Пасс (10 уровней, каждый сезон 1 месяц)
     const ticketWord = winterActive ? "билет" : "спин";
