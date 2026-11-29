@@ -96,6 +96,89 @@
       100% { transform: translateY(14px) scaleX(1.06); opacity: 1; }
     }
 
+    .sky-stars {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 220px;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+
+    .sky-star {
+      position: absolute;
+      width: 3px;
+      height: 3px;
+      border-radius: 50%;
+      background: #e0f2fe;
+      box-shadow: 0 0 6px rgba(224, 242, 254, 0.9);
+      animation: starTwinkle 2.6s ease-in-out infinite alternate;
+    }
+
+    @keyframes starTwinkle {
+      0% { opacity: 0.25; transform: scale(0.8); }
+      100% { opacity: 1; transform: scale(1.25); }
+    }
+
+    .icicles {
+      position: fixed;
+      top: 16px;
+      left: 0;
+      right: 0;
+      height: 20px;
+      pointer-events: none;
+      z-index: 11;
+      opacity: 0.55;
+    }
+
+    .tap-snow-spark {
+      position: fixed;
+      pointer-events: none;
+      z-index: 95;
+      font-size: 12px;
+      transition: transform 0.65s ease-out, opacity 0.65s ease-out;
+    }
+
+    .winter-moon {
+      position: fixed;
+      top: 42px;
+      right: 22px;
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #fffbeb, #fde68a 60%, #fbbf24);
+      box-shadow: 0 0 28px rgba(253, 230, 138, 0.55), 0 0 60px rgba(116, 215, 255, 0.25);
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.85;
+    }
+
+    .shooting-star {
+      position: fixed;
+      top: 30px;
+      left: -80px;
+      width: 70px;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, #e0f2fe, #fff);
+      border-radius: 999px;
+      pointer-events: none;
+      z-index: 1;
+      opacity: 0;
+      transform: rotate(18deg);
+    }
+
+    .shooting-star.shoot {
+      animation: shootSky 1.4s ease-out forwards;
+    }
+
+    @keyframes shootSky {
+      0% { opacity: 0; transform: translate(0, 0) rotate(18deg); }
+      15% { opacity: 1; }
+      100% { opacity: 0; transform: translate(115vw, 180px) rotate(18deg); }
+    }
+
     .garland {
       position: fixed;
       top: 0;
@@ -578,6 +661,8 @@
     }
 
     .card {
+      position: relative;
+      overflow: hidden;
       background: rgba(24, 27, 36, 0.78);
       backdrop-filter: blur(14px);
       -webkit-backdrop-filter: blur(14px);
@@ -586,6 +671,17 @@
       border-radius: 18px;
       padding: 14px;
       margin-bottom: 12px;
+    }
+
+    .card::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, transparent, rgba(224, 242, 254, 0.55), rgba(116, 215, 255, 0.45), transparent);
+      pointer-events: none;
     }
 
     .card-title {
@@ -1047,8 +1143,24 @@
 </head>
 <body>
   <audio id="bgMusic" src="./music.mp3" loop preload="auto"></audio>
+  <div id="skyStars" class="sky-stars" aria-hidden="true"></div>
+  <div class="winter-moon" aria-hidden="true"></div>
+  <div id="shootingStar" class="shooting-star" aria-hidden="true"></div>
   <div id="auroraLayer" class="aurora" aria-hidden="true"></div>
   <div id="garlandBar" class="garland" aria-hidden="true"></div>
+  <svg class="icicles" viewBox="0 0 600 20" preserveAspectRatio="none" aria-hidden="true">
+    <polygon points="10,0 18,0 14,15" fill="rgba(186,230,253,0.75)"/>
+    <polygon points="48,0 54,0 51,11" fill="rgba(224,242,254,0.65)"/>
+    <polygon points="95,0 105,0 100,18" fill="rgba(116,215,255,0.7)"/>
+    <polygon points="150,0 158,0 154,12" fill="rgba(224,242,254,0.7)"/>
+    <polygon points="210,0 220,0 215,17" fill="rgba(186,230,253,0.75)"/>
+    <polygon points="280,0 288,0 284,13" fill="rgba(224,242,254,0.65)"/>
+    <polygon points="340,0 350,0 345,18" fill="rgba(116,215,255,0.7)"/>
+    <polygon points="405,0 412,0 408,11" fill="rgba(224,242,254,0.7)"/>
+    <polygon points="465,0 475,0 470,16" fill="rgba(186,230,253,0.75)"/>
+    <polygon points="525,0 532,0 528,12" fill="rgba(224,242,254,0.65)"/>
+    <polygon points="570,0 580,0 575,17" fill="rgba(116,215,255,0.7)"/>
+  </svg>
   <svg class="frost-corner tl" viewBox="0 0 120 120" fill="none" aria-hidden="true">
     <path d="M0,0 L95,0 C65,12 45,28 32,48 C20,66 12,84 0,105 Z" fill="rgba(186,230,253,0.16)"/>
     <path d="M8,8 L55,8 M8,8 L8,55 M8,8 L42,42 M26,8 L34,24 M8,26 L24,34" stroke="rgba(224,242,254,0.45)" stroke-width="1.6" stroke-linecap="round"/>
@@ -1074,6 +1186,31 @@
         <circle cx="20" cy="12" r="1.4" fill="#0f172a"/>
         <circle cx="28" cy="12" r="1.4" fill="#0f172a"/>
         <polygon points="24,14 33,16 24,18" fill="#fb923c"/>
+      </g>
+      <!-- Уютный зимний домик в центре-слева -->
+      <g opacity="0.72" transform="translate(150, 88)">
+        <rect x="44" y="4" width="10" height="20" rx="2" fill="#9a3412"/>
+        <circle cx="49" cy="-4" r="4" fill="rgba(224,242,254,0.45)"/>
+        <circle cx="54" cy="-12" r="5.5" fill="rgba(224,242,254,0.3)"/>
+        <rect x="8" y="30" width="56" height="42" rx="3" fill="#475569"/>
+        <polygon points="2,32 36,6 70,32" fill="#e0f2fe"/>
+        <polygon points="8,32 36,11 64,32" fill="#991b1b"/>
+        <rect x="18" y="42" width="14" height="14" rx="2" fill="#fde047"/>
+        <rect x="42" y="42" width="14" height="28" rx="2" fill="#78350f"/>
+        <circle cx="49" cy="52" r="4" fill="none" stroke="#10b981" stroke-width="2.2"/>
+        <circle cx="49" cy="55" r="1.2" fill="#ef4444"/>
+      </g>
+      <!-- Уютный зимний фонарь с тёплым светом -->
+      <g opacity="0.78" transform="translate(260, 74)">
+        <circle cx="14" cy="24" r="22" fill="rgba(253, 224, 71, 0.2)"/>
+        <rect x="12" y="28" width="4" height="58" rx="2" fill="#334155"/>
+        <rect x="7" y="18" width="14" height="14" rx="3" fill="#fde047"/>
+        <polygon points="4,18 14,10 24,18" fill="#1e293b"/>
+      </g>
+      <!-- Леденец-трость справа возле ёлки -->
+      <g opacity="0.82" transform="translate(1015, 108)">
+        <path d="M12,48 L12,16 A9,9 0 1,1 30,16" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round"/>
+        <path d="M12,48 L12,16 A9,9 0 1,1 30,16" fill="none" stroke="#ef4444" stroke-width="6" stroke-dasharray="5 5" stroke-linecap="round"/>
       </g>
       <!-- Ёлка справа -->
       <g opacity="0.78" transform="translate(1070, 32)">
@@ -1760,13 +1897,14 @@
 
     function initSnow() {
       resizeSnow();
-      flakes = Array.from({ length: 65 }, () => ({
+      flakes = Array.from({ length: 105 }, (_, idx) => ({
         x: Math.random() * snowCanvas.width,
         y: Math.random() * snowCanvas.height,
-        r: 1.5 + Math.random() * 3,
-        vy: 0.7 + Math.random() * 1.5,
-        vx: -0.4 + Math.random() * 0.8,
-        alpha: 0.45 + Math.random() * 0.55
+        r: 1.5 + Math.random() * 3.6,
+        vy: 0.7 + Math.random() * 1.6,
+        vx: -0.45 + Math.random() * 0.9,
+        alpha: 0.4 + Math.random() * 0.6,
+        isCrystal: idx % 10 === 0
       }));
     }
 
@@ -1783,10 +1921,16 @@
           if (f.x > snowCanvas.width) f.x = 0;
           if (f.x < 0) f.x = snowCanvas.width;
 
-          snowCtx.beginPath();
-          snowCtx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
-          snowCtx.fillStyle = `rgba(255, 255, 255, ${f.alpha})`;
-          snowCtx.fill();
+          if (f.isCrystal) {
+            snowCtx.font = "11px sans-serif";
+            snowCtx.fillStyle = `rgba(224, 242, 254, ${f.alpha})`;
+            snowCtx.fillText("❄", f.x, f.y);
+          } else {
+            snowCtx.beginPath();
+            snowCtx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+            snowCtx.fillStyle = `rgba(255, 255, 255, ${f.alpha})`;
+            snowCtx.fill();
+          }
         });
       }
       requestAnimationFrame(renderSnow);
@@ -2721,6 +2865,15 @@
     const wheelModeContainer = document.getElementById("wheelModeContainer");
 
     function initGarland() {
+      const starsEl = document.getElementById("skyStars");
+      if (starsEl && winterActive) {
+        starsEl.innerHTML = Array.from({ length: 18 }, (_, i) => {
+          const left = ((i * 19 + 7) % 96) + 2;
+          const top = ((i * 23 + 11) % 85) + 5;
+          const delay = ((i * 0.35) % 2.4).toFixed(2);
+          return `<span class="sky-star" style="left:${left}%; top:${top}%; animation-delay:${delay}s;"></span>`;
+        }).join("");
+      }
       const bar = document.getElementById("garlandBar");
       if (!bar) return;
       if (!winterActive) {
@@ -2927,6 +3080,40 @@
     }
 
     updateTreeUI();
+    // Снежные искорки при любом касании экрана
+    document.addEventListener("pointerdown", (ev) => {
+      if (!winterActive || (ev.target && ev.target.closest && ev.target.closest("#giantTreeBtn"))) return;
+      const x = ev.clientX;
+      const y = ev.clientY;
+      if (!x && !y) return;
+      for (let i = 0; i < 3; i += 1) {
+        const sp = document.createElement("div");
+        sp.className = "tap-snow-spark";
+        sp.textContent = i % 2 === 0 ? "❄️" : "✨";
+        sp.style.left = `${x}px`;
+        sp.style.top = `${y}px`;
+        document.body.appendChild(sp);
+        const dx = (Math.random() - 0.5) * 42;
+        const dy = -12 - Math.random() * 26;
+        requestAnimationFrame(() => {
+          sp.style.transform = `translate(${dx}px, ${dy}px) scale(0.7)`;
+          sp.style.opacity = "0";
+        });
+        setTimeout(() => sp.remove(), 680);
+      }
+    });
+
+    // Падающие звёзды в небе
+    const shootEl = document.getElementById("shootingStar");
+    if (shootEl && winterActive) {
+      setInterval(() => {
+        shootEl.classList.remove("shoot");
+        void shootEl.offsetWidth;
+        shootEl.style.top = `${20 + Math.floor(Math.random() * 70)}px`;
+        shootEl.classList.add("shoot");
+      }, 11000);
+    }
+
     initGarland();
     renderGlobalBalance();
     renderMegaPity();
