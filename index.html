@@ -1866,7 +1866,7 @@
   </div>
 
   <!-- МОДАЛЬНОЕ ОКНО ИВЕНТА -->
-  <div id="eventModal" class="modal-backdrop open">
+  <div id="eventModal" class="modal-backdrop">
     <div class="modal-card">
       <div class="modal-title">❄️ Зимнее обновление Пупси Сквада</div>
       <div class="muted">До конца <b>15 января</b> вместо колеса доступны <b>9 зимних подарков</b>! Главный приз ивента: <b>5000 ПС</b>.</div>
@@ -1960,6 +1960,23 @@
     const paramNicholasTs = urlParams.has("nicholas_ts") ? Number(urlParams.get("nicholas_ts")) : Math.floor(new Date(2026, 11, 6, 0, 0, 0).getTime() / 1000);
     const paramTrainRoute = urlParams.get("train_route") || "";
     const paramTrainEndTs = urlParams.has("train_end_ts") ? Number(urlParams.get("train_end_ts")) : 0;
+    const paramTrainTripsRaw = urlParams.get("train_trips") || "";
+    const paramTrainTrips = paramTrainTripsRaw
+      ? paramTrainTripsRaw.split(",").map((s) => {
+          const [route, ts] = s.split(":");
+          return { route: route || "", endTs: Number(ts || 0) };
+        }).filter((t) => t.route)
+      : (paramTrainRoute ? [{ route: paramTrainRoute, endTs: paramTrainEndTs }] : []);
+    const paramSkillCds = {};
+    (urlParams.get("skill_cds") || "").split(",").forEach((part) => {
+      const [gid, sec] = part.split(":");
+      if (gid) paramSkillCds[gid] = Math.max(0, Number(sec || 0));
+    });
+    const skillUnlockTs = {
+      memory: Math.floor(Date.now() / 1000) + (paramSkillCds.memory || 0),
+      catch: Math.floor(Date.now() / 1000) + (paramSkillCds.catch || 0),
+      safe: Math.floor(Date.now() / 1000) + (paramSkillCds.safe || 0),
+    };
     const paramLang = urlParams.get("lang") || "";
 
     const WINTER_END_TS = Number.isFinite(paramWinterEndTs) && paramWinterEndTs > 0
@@ -9000,10 +9017,18 @@
       });
     });
 
-    // Модалка ивента
+    // Модалка ивента (показывается автоматически только 1 раз)
     const eventModal = document.getElementById("eventModal");
+    try {
+      if (!localStorage.getItem("pupsi_event_modal_seen_v1")) {
+        eventModal.classList.add("open");
+      }
+    } catch (e) {}
     document.getElementById("openEventModal").addEventListener("click", () => eventModal.classList.add("open"));
-    document.getElementById("closeEventModal").addEventListener("click", () => eventModal.classList.remove("open"));
+    document.getElementById("closeEventModal").addEventListener("click", () => {
+      eventModal.classList.remove("open");
+      try { localStorage.setItem("pupsi_event_modal_seen_v1", "1"); } catch (e) {}
+    });
     document.getElementById("sendEventInfoBtn").addEventListener("click", () => sendPayload({ action: "event_info" }));
 
     // Модалка шансов подарков
@@ -9343,11 +9368,23 @@
     function renderLuckFeed() {
       const box = document.getElementById("luckFeedList");
       if (!box) return;
+      box.textContent = "";
       if (!paramLuckFeed.length) {
-        box.innerHTML = '<div class="muted">Пока нет редких дропов — открой первый подарок!</div>';
+        const empty = document.createElement("div");
+        empty.className = "muted";
+        empty.textContent = "Пока нет редких дропов — открой первый подарок!";
+        box.appendChild(empty);
         return;
       }
-      box.innerHTML = paramLuckFeed.map((item) => `<div class="log-item">✨ <b>${item}</b></div>`).join("");
+      paramLuckFeed.forEach((item) => {
+        const row = document.createElement("div");
+        row.className = "log-item";
+        row.textContent = "✨ ";
+        const b = document.createElement("b");
+        b.textContent = item;
+        row.appendChild(b);
+        box.appendChild(row);
+      });
     }
 
     function renderBossCard() {
@@ -9754,7 +9791,10 @@
     const wishBtn = document.getElementById("sendWishBtn");
     const wishStatus = document.getElementById("santaWishStatus");
     if (wishStatus && paramSantaWish) {
-      wishStatus.innerHTML = `✨ Твоё сохранённое желание: <b>«${paramSantaWish}»</b>`;
+      wishStatus.textContent = "✨ Твоё сохранённое желание: ";
+      const wb = document.createElement("b");
+      wb.textContent = `«${paramSantaWish}»`;
+      wishStatus.appendChild(wb);
     }
     if (wishBtn && wishInput) {
       wishBtn.addEventListener("click", () => {
@@ -10016,7 +10056,43 @@
       }).join("");
     }
 
+    function getSkillCdLeft(gameId) {
+      return Math.max(0, (skillUnlockTs[gameId] || 0) - Math.floor(Date.now() / 1000));
+    }
+
+    function updateSkillGameCooldowns() {
+      const memLeft = getSkillCdLeft("memory");
+      const catchLeft = getSkillCdLeft("catch");
+      const safeLeft = getSkillCdLeft("safe");
+
+      const memBtn = document.getElementById("memClaimBtn");
+      if (memBtn && memLeft > 0) {
+        memBtn.disabled = true;
+        memBtn.textContent = `⏳ КД: ${formatCountdown(memLeft, true)}`;
+      }
+      const cBtn = document.getElementById("catchStartBtn");
+      if (cBtn && catchTimeLeft <= 0) {
+        if (catchLeft > 0) {
+          cBtn.disabled = true;
+          cBtn.textContent = `⏳ КД: ${formatCountdown(catchLeft, true)}`;
+        } else if (cBtn.disabled && cBtn.textContent.includes("КД")) {
+          cBtn.disabled = false;
+          cBtn.textContent = "▶️ Старт (15 сек)";
+        }
+      }
+      const sGuess = document.getElementById("safeGuessBtn");
+      const sClaim = document.getElementById("safeClaimBtn");
+      if (sGuess) sGuess.disabled = safeLeft > 0;
+      if (sClaim && safeLeft > 0) {
+        sClaim.disabled = true;
+        sClaim.textContent = `⏳ КД: ${formatCountdown(safeLeft, true)}`;
+      }
+    }
+    setInterval(updateSkillGameCooldowns, 1000);
+    setTimeout(updateSkillGameCooldowns, 0);
+
     window.flipMemCard = function (idx) {
+      if (getSkillCdLeft("memory") > 0) return;
       if (memLock || memCards[idx] === null || memOpenIdx.includes(idx)) return;
       getAudioCtx();
       playTick();
@@ -10117,6 +10193,7 @@
     const catchStartBtn = document.getElementById("catchStartBtn");
     if (catchStartBtn) {
       catchStartBtn.addEventListener("click", () => {
+        if (getSkillCdLeft("catch") > 0) return;
         catchScore = 0;
         catchTimeLeft = 15;
         catchStartBtn.disabled = true;
@@ -10166,6 +10243,7 @@
     const safeGuessBtn = document.getElementById("safeGuessBtn");
     if (safeGuessBtn) {
       safeGuessBtn.addEventListener("click", () => {
+        if (getSkillCdLeft("safe") > 0) return;
         if (safeSolved || safeTries >= 8) return;
         const inp = document.getElementById("safeGuessInput");
         const hint = document.getElementById("safeHintText");
@@ -10509,26 +10587,37 @@
       const claimBtn = document.getElementById("claimTrainBtn");
       const listEl = document.getElementById("trainRoutesList");
       const nowSec = Math.floor(Date.now() / 1000);
-      const inTrip = Boolean(paramTrainRoute);
-      const arrived = inTrip && paramTrainEndTs <= nowSec;
+      const trips = paramTrainTrips;
+      const arrivedCnt = trips.filter((t) => t.endTs <= nowSec).length;
+      const fullTrips = trips.length >= 3;
 
-      if (inTrip && !arrived) {
-        const rem = Math.max(0, paramTrainEndTs - nowSec);
-        if (badge) badge.textContent = translateString("🚂💨 В пути", currentLang);
-        if (note) note.innerHTML = `${translateString("Поезд едет! Прибытие через:", currentLang)} <b>${formatCountdown(rem, true)}</b>`;
-        if (claimBtn) claimBtn.style.display = "none";
-      } else if (arrived) {
-        if (badge) badge.textContent = translateString("🎉 Прибыл!", currentLang);
-        if (note) note.innerHTML = `<b>${translateString("Экспресс вернулся с добычей!", currentLang)}</b> ${translateString("Нажми кнопку ниже, чтобы разгрузить вагон:", currentLang)}`;
-        if (claimBtn) {
-          claimBtn.style.display = "block";
-          claimBtn.onclick = () => {
-            claimBtn.disabled = true;
-            sendPayload({ action: "claim_train" });
-          };
+      if (trips.length > 0) {
+        const tripLines = trips.map((t, idx) => {
+          const rObj = TRAIN_ROUTES_LIST.find((x) => x.id === t.route);
+          const rName = rObj ? translateString(rObj.name, currentLang) : t.route;
+          if (t.endTs <= nowSec) {
+            return `• #${idx + 1} ${rName}: <b>${translateString("🎉 Прибыл!", currentLang)}</b>`;
+          }
+          return `• #${idx + 1} ${rName}: <b>${formatCountdown(t.endTs - nowSec, true)}</b>`;
+        }).join("<br>");
+
+        if (arrivedCnt > 0) {
+          if (badge) badge.textContent = `${translateString("🎉 Прибыл!", currentLang)} (${trips.length}/3)`;
+          if (note) note.innerHTML = `${tripLines}<br><b>${translateString("Экспресс вернулся с добычей!", currentLang)}</b>`;
+          if (claimBtn) {
+            claimBtn.style.display = "block";
+            claimBtn.onclick = () => {
+              claimBtn.disabled = true;
+              sendPayload({ action: "claim_train" });
+            };
+          }
+        } else {
+          if (badge) badge.textContent = `${translateString("🚂💨 В пути", currentLang)} (${trips.length}/3)`;
+          if (note) note.innerHTML = tripLines;
+          if (claimBtn) claimBtn.style.display = "none";
         }
       } else {
-        if (badge) badge.textContent = translateString("На станции", currentLang);
+        if (badge) badge.textContent = `${translateString("На станции", currentLang)} (0/3)`;
         if (note) note.textContent = translateString("Отправляй поезд в зимние экспедиции за ПС, снежинками и билетами!", currentLang);
         if (claimBtn) claimBtn.style.display = "none";
       }
@@ -10540,7 +10629,7 @@
               <div class="item-name">${translateString(r.name, currentLang)}</div>
               <div class="item-sub">${translateString(r.reward, currentLang)}</div>
             </div>
-            <button class="btn-buy" type="button" ${inTrip ? "disabled" : ""} onclick="startTrainRoute('${r.id}')">
+            <button class="btn-buy" type="button" ${fullTrips ? "disabled" : ""} onclick="startTrainRoute('${r.id}')">
               ${r.cost === 0 ? translateString("Бесплатно", currentLang) : translateString(`${r.cost} ПС`, currentLang)}
             </button>
           </div>
