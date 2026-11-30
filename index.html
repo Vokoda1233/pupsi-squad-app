@@ -1635,7 +1635,7 @@
       <div class="card">
         <div class="card-title">
           <span>🔐 Новогодний Сейф (Логика)</span>
-          <span id="safeTriesBadge" class="pct">Попытки: 0 / 8</span>
+          <span id="safeTriesBadge" class="pct">Попытки: 0 / 10</span>
         </div>
         <div class="muted">Угадай код (100–999) по подсказкам! ≤5 попыток = <b>550 ПС</b>, иначе <b>350 ПС</b>.</div>
         <div class="input-row" style="margin-top:8px;">
@@ -1866,7 +1866,7 @@
   </div>
 
   <!-- МОДАЛЬНОЕ ОКНО ИВЕНТА -->
-  <div id="eventModal" class="modal-backdrop open">
+  <div id="eventModal" class="modal-backdrop">
     <div class="modal-card">
       <div class="modal-title">❄️ Зимнее обновление Пупси Сквада</div>
       <div class="muted">До конца <b>15 января</b> вместо колеса доступны <b>9 зимних подарков</b>! Главный приз ивента: <b>5000 ПС</b>.</div>
@@ -1960,6 +1960,16 @@
     const paramNicholasTs = urlParams.has("nicholas_ts") ? Number(urlParams.get("nicholas_ts")) : Math.floor(new Date(2026, 11, 6, 0, 0, 0).getTime() / 1000);
     const paramTrainRoute = urlParams.get("train_route") || "";
     const paramTrainEndTs = urlParams.has("train_end_ts") ? Number(urlParams.get("train_end_ts")) : 0;
+    const paramSkillCds = {};
+    (urlParams.get("skill_cds") || "").split(",").forEach((part) => {
+      const [gid, sec] = part.split(":");
+      if (gid) paramSkillCds[gid] = Math.max(0, Number(sec || 0));
+    });
+    const skillUnlockTs = {
+      memory: Math.floor(Date.now() / 1000) + (paramSkillCds.memory || 0),
+      catch: Math.floor(Date.now() / 1000) + (paramSkillCds.catch || 0),
+      safe: Math.floor(Date.now() / 1000) + (paramSkillCds.safe || 0),
+    };
     const paramLang = urlParams.get("lang") || "";
 
     const WINTER_END_TS = Number.isFinite(paramWinterEndTs) && paramWinterEndTs > 0
@@ -4028,7 +4038,7 @@
       "Покращити"
     ],
     [
-      "Попытки: 0 / 8",
+      "Попытки: 0 / 10",
       "Спроби: 0 / 8"
     ],
     [
@@ -7226,7 +7236,7 @@
       "Upgrade"
     ],
     [
-      "Попытки: 0 / 8",
+      "Попытки: 0 / 10",
       "Attempts: 0 / 8"
     ],
     [
@@ -8519,7 +8529,7 @@
 
     function rerenderDynamicBlocks() {
       ["renderPass", "renderShop", "renderWinterGifts", "renderPetsTab", "renderBizCraftLottery", "renderTrainExpress", "updateNicholasCard", "updateLiveWeather", "updateTreeUI"].forEach((fn) => {
-        try { if (typeof window[fn] === "function") window[fn](); else if (typeof eval("typeof " + fn) === "string" && eval("typeof " + fn) === "function") eval(fn + "()"); } catch (e) {}
+        try { if (typeof window[fn] === "function") window[fn](); } catch (e) {}
       });
     }
 
@@ -9002,8 +9012,14 @@
 
     // Модалка ивента
     const eventModal = document.getElementById("eventModal");
+    try {
+      if (!localStorage.getItem("pupsi_event_modal_seen_v1")) eventModal.classList.add("open");
+    } catch (e) {}
     document.getElementById("openEventModal").addEventListener("click", () => eventModal.classList.add("open"));
-    document.getElementById("closeEventModal").addEventListener("click", () => eventModal.classList.remove("open"));
+    document.getElementById("closeEventModal").addEventListener("click", () => {
+      eventModal.classList.remove("open");
+      try { localStorage.setItem("pupsi_event_modal_seen_v1", "1"); } catch (e) {}
+    });
     document.getElementById("sendEventInfoBtn").addEventListener("click", () => sendPayload({ action: "event_info" }));
 
     // Модалка шансов подарков
@@ -9343,11 +9359,23 @@
     function renderLuckFeed() {
       const box = document.getElementById("luckFeedList");
       if (!box) return;
+      box.textContent = "";
       if (!paramLuckFeed.length) {
-        box.innerHTML = '<div class="muted">Пока нет редких дропов — открой первый подарок!</div>';
+        const em = document.createElement("div");
+        em.className = "muted";
+        em.textContent = "Пока нет редких дропов — открой первый подарок!";
+        box.appendChild(em);
         return;
       }
-      box.innerHTML = paramLuckFeed.map((item) => `<div class="log-item">✨ <b>${item}</b></div>`).join("");
+      paramLuckFeed.forEach((item) => {
+        const row = document.createElement("div");
+        row.className = "log-item";
+        row.textContent = "✨ ";
+        const b = document.createElement("b");
+        b.textContent = item;
+        row.appendChild(b);
+        box.appendChild(row);
+      });
     }
 
     function renderBossCard() {
@@ -9754,7 +9782,7 @@
     const wishBtn = document.getElementById("sendWishBtn");
     const wishStatus = document.getElementById("santaWishStatus");
     if (wishStatus && paramSantaWish) {
-      wishStatus.innerHTML = `✨ Твоё сохранённое желание: <b>«${paramSantaWish}»</b>`;
+      wishStatus.textContent = "✨ Твоё сохранённое желание: "; const _wb = document.createElement("b"); _wb.textContent = `«${paramSantaWish}»`; wishStatus.appendChild(_wb);
     }
     if (wishBtn && wishInput) {
       wishBtn.addEventListener("click", () => {
@@ -10016,7 +10044,27 @@
       }).join("");
     }
 
+    function getSkillCdLeft(gameId) {
+      return Math.max(0, (skillUnlockTs[gameId] || 0) - Math.floor(Date.now() / 1000));
+    }
+    function updateSkillGameCooldowns() {
+      const memLeft = getSkillCdLeft("memory");
+      const catchLeft = getSkillCdLeft("catch");
+      const safeLeft = getSkillCdLeft("safe");
+      const memBtn = document.getElementById("memClaimBtn");
+      if (memBtn && memLeft > 0) { memBtn.disabled = true; memBtn.textContent = `⏳ КД: ${formatCountdown(memLeft, true)}`; }
+      const cBtn = document.getElementById("catchStartBtn");
+      if (cBtn && catchTimeLeft <= 0 && catchLeft > 0) { cBtn.disabled = true; cBtn.textContent = `⏳ КД: ${formatCountdown(catchLeft, true)}`; }
+      const sGuess = document.getElementById("safeGuessBtn");
+      const sClaim = document.getElementById("safeClaimBtn");
+      if (sGuess) sGuess.disabled = safeLeft > 0;
+      if (sClaim && safeLeft > 0) { sClaim.disabled = true; sClaim.textContent = `⏳ КД: ${formatCountdown(safeLeft, true)}`; }
+    }
+    setInterval(updateSkillGameCooldowns, 1000);
+    setTimeout(updateSkillGameCooldowns, 0);
+
     window.flipMemCard = function (idx) {
+      if (getSkillCdLeft("memory") > 0) return;
       if (memLock || memCards[idx] === null || memOpenIdx.includes(idx)) return;
       getAudioCtx();
       playTick();
@@ -10117,6 +10165,7 @@
     const catchStartBtn = document.getElementById("catchStartBtn");
     if (catchStartBtn) {
       catchStartBtn.addEventListener("click", () => {
+        if (getSkillCdLeft("catch") > 0) return;
         catchScore = 0;
         catchTimeLeft = 15;
         catchStartBtn.disabled = true;
@@ -10154,7 +10203,7 @@
       const hint = document.getElementById("safeHintText");
       const claimBtn = document.getElementById("safeClaimBtn");
       const inp = document.getElementById("safeGuessInput");
-      if (badge) badge.textContent = "Попытки: 0 / 8";
+      if (badge) badge.textContent = "Попытки: 0 / 10";
       if (hint) hint.textContent = "Введи число от 100 до 999!";
       if (inp) inp.value = "";
       if (claimBtn) {
@@ -10166,7 +10215,8 @@
     const safeGuessBtn = document.getElementById("safeGuessBtn");
     if (safeGuessBtn) {
       safeGuessBtn.addEventListener("click", () => {
-        if (safeSolved || safeTries >= 8) return;
+        if (getSkillCdLeft("safe") > 0) return;
+        if (safeSolved || safeTries >= 10) return;
         const inp = document.getElementById("safeGuessInput");
         const hint = document.getElementById("safeHintText");
         const badge = document.getElementById("safeTriesBadge");
@@ -10176,7 +10226,7 @@
           return;
         }
         safeTries += 1;
-        if (badge) badge.textContent = `Попытки: ${safeTries} / 8`;
+        if (badge) badge.textContent = `Попытки: ${safeTries} / 10`;
         getAudioCtx();
         playTick();
 
@@ -10194,7 +10244,7 @@
               sendPayload({ action: "skill_game_win", game_id: "safe", reward });
             };
           }
-        } else if (safeTries >= 8) {
+        } else if (safeTries >= 10) {
           if (hint) hint.innerHTML = `❌ Попытки кончились! Код был <b>${safeSecret}</b>. Жми «Новый код».`;
         } else {
           if (hint) hint.innerHTML = val < safeSecret ? `⬆️ Загаданный код <b>БОЛЬШЕ</b> ${val}` : `⬇️ Загаданный код <b>МЕНЬШЕ</b> ${val}`;
