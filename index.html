@@ -776,24 +776,18 @@
 
     .gifts-grid {
       display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-template-columns: minmax(0, 1fr);
       gap: 10px;
       margin-bottom: 12px;
       width: 100%;
       box-sizing: border-box;
     }
 
-    @media (max-width: 340px) {
-      .gifts-grid {
-        grid-template-columns: 1fr;
-      }
-    }
-
     .gift-card {
       background: linear-gradient(180deg, #1d2230, #161a24);
       border: 1px solid rgba(116,215,255,0.18);
       border-radius: 16px;
-      padding: 10px;
+      padding: 12px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
@@ -879,34 +873,34 @@
     .gift-actions {
       display: flex;
       flex-wrap: wrap;
-      gap: 6px;
-      align-items: stretch;
-      margin-top: 2px;
+      gap: 8px;
+      align-items: center;
+      margin-top: 4px;
     }
 
     .gift-actions .btn-open {
-      flex: 1 1 100%;
+      flex: 1 1 170px;
       min-width: 0;
       border: none;
       border-radius: 10px;
-      padding: 8px 8px;
-      font-size: 11.5px;
+      padding: 10px 12px;
+      font-size: 13px;
       font-weight: 800;
       line-height: 1.2;
       text-align: center;
-      white-space: normal;
+      white-space: nowrap;
       cursor: pointer;
       color: #fff;
       background: linear-gradient(135deg, var(--accent), #00a8ff);
     }
 
     .gift-card.mega .gift-actions {
-      flex-wrap: nowrap;
+      flex-wrap: wrap;
       align-items: center;
     }
 
     .gift-card.mega .gift-actions .btn-open {
-      flex: 1 1 auto;
+      flex: 1 1 170px;
       background: linear-gradient(135deg, #f59e0b, #ffd166);
       color: #191303;
       font-size: 13.5px;
@@ -914,16 +908,17 @@
     }
 
     .gift-actions .btn-chances {
-      flex: 1 1 100%;
+      flex: 0 0 auto;
       background: rgba(255,255,255,0.08);
       color: var(--text);
       border: 1px solid rgba(255,255,255,0.12);
       border-radius: 10px;
-      padding: 7px 9px;
-      font-size: 11.5px;
+      padding: 10px 12px;
+      font-size: 12.5px;
       font-weight: 700;
       cursor: pointer;
       text-align: center;
+      white-space: nowrap;
     }
 
     .gift-card.mega .gift-actions .btn-chances {
@@ -1018,11 +1013,14 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
+      flex-wrap: wrap;
       gap: 10px;
       padding: 10px 12px;
       border-radius: 12px;
       background: var(--card-2);
       margin-bottom: 8px;
+      width: 100%;
+      box-sizing: border-box;
     }
 
     .list-row:last-child {
@@ -1038,6 +1036,7 @@
       display: flex;
       align-items: center;
       gap: 11px;
+      flex: 1 1 180px;
       min-width: 0;
     }
 
