@@ -776,20 +776,32 @@
 
     .gifts-grid {
       display: grid;
-      grid-template-columns: 1fr 1fr;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 10px;
       margin-bottom: 12px;
+      width: 100%;
+      box-sizing: border-box;
+    }
+
+    @media (max-width: 340px) {
+      .gifts-grid {
+        grid-template-columns: 1fr;
+      }
     }
 
     .gift-card {
       background: linear-gradient(180deg, #1d2230, #161a24);
       border: 1px solid rgba(116,215,255,0.18);
       border-radius: 16px;
-      padding: 12px;
+      padding: 10px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
       gap: 8px;
+      min-width: 0;
+      width: 100%;
+      box-sizing: border-box;
+      overflow: hidden;
       transition: transform 0.18s ease, box-shadow 0.18s ease;
     }
 
@@ -847,6 +859,8 @@
       font-size: 13.5px;
       font-weight: 800;
       line-height: 1.25;
+      overflow-wrap: anywhere;
+      word-break: break-word;
     }
 
     .gift-card.mega .gift-name {
@@ -858,28 +872,41 @@
       font-size: 11.5px;
       color: var(--muted);
       line-height: 1.35;
+      overflow-wrap: anywhere;
+      word-break: break-word;
     }
 
     .gift-actions {
       display: flex;
+      flex-wrap: wrap;
       gap: 6px;
-      align-items: center;
+      align-items: stretch;
       margin-top: 2px;
     }
 
     .gift-actions .btn-open {
-      flex: 1;
+      flex: 1 1 100%;
+      min-width: 0;
       border: none;
       border-radius: 10px;
-      padding: 9px 8px;
-      font-size: 12px;
+      padding: 8px 8px;
+      font-size: 11.5px;
       font-weight: 800;
+      line-height: 1.2;
+      text-align: center;
+      white-space: normal;
       cursor: pointer;
       color: #fff;
       background: linear-gradient(135deg, var(--accent), #00a8ff);
     }
 
+    .gift-card.mega .gift-actions {
+      flex-wrap: nowrap;
+      align-items: center;
+    }
+
     .gift-card.mega .gift-actions .btn-open {
+      flex: 1 1 auto;
       background: linear-gradient(135deg, #f59e0b, #ffd166);
       color: #191303;
       font-size: 13.5px;
@@ -887,14 +914,21 @@
     }
 
     .gift-actions .btn-chances {
+      flex: 1 1 100%;
       background: rgba(255,255,255,0.08);
       color: var(--text);
       border: 1px solid rgba(255,255,255,0.12);
       border-radius: 10px;
-      padding: 9px 9px;
+      padding: 7px 9px;
       font-size: 11.5px;
       font-weight: 700;
       cursor: pointer;
+      text-align: center;
+    }
+
+    .gift-card.mega .gift-actions .btn-chances {
+      flex: 0 0 auto;
+      padding: 11px 12px;
     }
 
     .wheel-box {
@@ -9852,11 +9886,11 @@
         const useTicket = g.allowTicket && freeTicketsCount > 0;
         const btnLabel = useTicket ? "Открыть (🎫 Билет)" : `Открыть (${g.price} ПС)`;
         const ticketHint = g.allowTicket
-          ? `<div style="font-size:10.5px; color:var(--ice); font-weight:700;">🎫 Можно за билет</div>`
-          : (g.mega ? `<div style="font-size:11px; color:var(--gold); font-weight:800;">👑 САМЫЕ СЛАДКИЕ НАГРАДЫ</div>` : "");
+          ? `<div style="font-size:10.5px; color:var(--ice); font-weight:700; text-align:right; line-height:1.2; min-width:0; flex:1;">🎫 Можно за билет</div>`
+          : (g.mega ? `<div style="font-size:11px; color:var(--gold); font-weight:800; text-align:right; line-height:1.2; min-width:0; flex:1;">👑 САМЫЕ СЛАДКИЕ НАГРАДЫ</div>` : "");
         return `
           <div id="gift-card-${g.id}" class="gift-card ${g.mega ? "mega" : ""}">
-            <div>
+            <div style="min-width:0;">
               <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:6px; margin-bottom:8px;">
                 ${getWinterGiftArt(g.id)}
                 ${ticketHint}
