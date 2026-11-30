@@ -1423,6 +1423,13 @@
       </div>
     </div>
 
+    <div id="dailyModBanner" class="event-banner" style="background:linear-gradient(135deg, rgba(168,85,247,0.22), rgba(56,189,248,0.18)); border-color:rgba(168,85,247,0.45);">
+      <div>
+        <div class="event-banner-title" id="dailyModText">🎡 Событие дня загружается...</div>
+        <div class="event-banner-sub">Действует для всех игроков до 00:00</div>
+      </div>
+    </div>
+
     <div class="balance-bar">
       <div class="balance-main">
         <span class="balance-label">💵 На счету:</span>
@@ -1574,6 +1581,29 @@
           <span id="streakBadge" class="pct">0 дн.</span>
         </div>
         <div id="streakInfoText" class="muted">Забирай /daily каждый день: множитель до x3.00 и бесплатные яйца на 7-й и 30-й день!</div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">📺 Живая лента рекордов</div>
+        <div id="worldFeedList" class="muted">Пока нет событий...</div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">🏦 Банковский вклад (+12% за 24ч)</div>
+        <div class="input-row">
+          <input id="depositAmountInput" type="number" min="200" max="100000" value="1000" placeholder="Сумма ПС" />
+          <button id="depositOpenBtn" class="btn-buy" type="button">Открыть</button>
+          <button id="depositClaimBtn" class="btn-gold" type="button">Забрать</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">📜 Контракты дня</div>
+        <div class="game-btns" style="flex-wrap:wrap;">
+          <button class="btn-sec" type="button" onclick="sendPayload({action:'complete_contract',cid:'c_flakes'})">❄️ 10 ❄️ → 2500 ПС</button>
+          <button class="btn-sec" type="button" onclick="sendPayload({action:'complete_contract',cid:'c_crystals'})">💎 5 💎 → 3500 ПС</button>
+          <button class="btn-sec" type="button" onclick="sendPayload({action:'complete_contract',cid:'c_work'})">💼 500 → 1500 ПС + 🎫</button>
+        </div>
       </div>
 
       <div class="card">
@@ -1756,6 +1786,58 @@
 
       <div class="card">
         <div class="card-title">
+          <span>👹 Мировой Босс Крампус</span>
+          <span id="krampusLvlBadge" class="pct">Ур. 1</span>
+        </div>
+        <div class="progress-track"><div id="krampusHpFill" class="progress-fill" style="width:100%; background:linear-gradient(90deg,#ef4444,#f97316);"></div></div>
+        <div id="krampusHpText" class="muted" style="margin-bottom:8px;">100 000 / 100 000 HP</div>
+        <button class="btn-primary" type="button" onclick="sendPayload({action:'krampus_hit'})">👹 Ударить Крампуса</button>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span>🐾 Арена Питомцев & Лиги</span>
+          <span id="arenaLeagueBadge" class="pct">1000</span>
+        </div>
+        <button class="btn-gold" type="button" onclick="sendPayload({action:'arena_fight'})">⚔️ В бой на Арену!</button>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span>❄️ Ледяное Подземелье</span>
+          <span id="dungeonStatusBadge" class="pct">Этаж 0/5</span>
+        </div>
+        <div class="game-btns">
+          <button class="btn-primary" type="button" onclick="sendPayload({action:'dungeon_step',choice:'fight'})">⚔️ Бой</button>
+          <button class="btn-gold" type="button" onclick="sendPayload({action:'dungeon_step',choice:'chest'})">🧰 Сундук</button>
+          <button class="btn-sec" type="button" onclick="sendPayload({action:'dungeon_step',choice:'altar'})">✨ Алтарь</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">⛏ Сапёр в сугробах & 🚀 Ракета Санты</div>
+        <div class="input-row" style="margin-bottom:8px;">
+          <input id="v2GameBet" type="number" min="50" max="25000" value="200" placeholder="Ставка ПС" />
+          <select id="minesStepsSel" style="padding:8px;border-radius:10px;background:rgba(255,255,255,0.06);color:#fff;border:1px solid rgba(255,255,255,0.14);">
+            <option value="2">⛏ 2 кл. (x1.44)</option>
+            <option value="4">⛏ 4 кл. (x1.88)</option>
+            <option value="6">⛏ 6 кл. (x2.32)</option>
+          </select>
+          <button id="playMinesBtn" class="btn-buy" type="button">⛏ Копать</button>
+        </div>
+        <div class="input-row" style="margin-bottom:8px;">
+          <select id="crashTargetSel" style="flex:1;padding:8px;border-radius:10px;background:rgba(255,255,255,0.06);color:#fff;border:1px solid rgba(255,255,255,0.14);">
+            <option value="1.5">🚀 Ракета x1.5</option>
+            <option value="2.0">🚀 Ракета x2.0</option>
+            <option value="3.5">🚀 Ракета x3.5</option>
+          </select>
+          <button id="playCrashBtn" class="btn-gold" type="button">🚀 Запуск</button>
+        </div>
+        <button class="btn-sec" type="button" onclick="sendPayload({action:'minigame_sled'})">🏁 Гонки на санях (КД 15м)</button>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
           <span>⚔️ Война кланов (Топ недели)</span>
           <span class="pct">🏆 +10 000 ПС клану</span>
         </div>
@@ -1905,6 +1987,23 @@
         <div id="petEvolveInfo" class="muted" style="font-size:11.5px; margin-top:6px;"></div>
       </div>
       <div class="card">
+        <div class="card-title">
+          <span>🥚 Инкубатор и Уход</span>
+          <span id="incubatorBadge" class="pct">0/2</span>
+        </div>
+        <div class="game-btns" style="flex-wrap:wrap; margin-bottom:8px;">
+          <button class="btn-gold" type="button" onclick="sendPayload({action:'pet_feed'})">🍖 Покормить (x1.5)</button>
+          <button class="btn-sec" type="button" onclick="sendPayload({action:'pet_explore'})">🎒 Разведка</button>
+          <button class="btn-sec" type="button" onclick="sendPayload({action:'pet_bestiary'})">📖 Бестиарий</button>
+        </div>
+        <div class="game-btns" style="flex-wrap:wrap;">
+          <button class="btn-buy" type="button" onclick="sendPayload({action:'pet_incubate',egg_id:'snow_egg'})">🥚 В инкубатор (-30%)</button>
+          <button class="btn-primary" type="button" onclick="sendPayload({action:'pet_hatch',speed:false})">🐣 Вылупить</button>
+          <button class="btn-sec" type="button" onclick="sendPayload({action:'pet_hatch',speed:true})">❄️ Ускорить (3 ❄️)</button>
+        </div>
+      </div>
+
+      <div class="card">
         <div class="card-title">🥚 Новогодние Яйца-Боксы</div>
         <div class="muted" style="margin-bottom:10px;">Выбивай редких, легендарных и мифических питомцев! Дубликат повышает уровень.</div>
         <div id="petEggsList"></div>
@@ -1960,6 +2059,29 @@
         <div class="list-row">
           <div><div class="item-name">👑 Титул «Ледяной Алхимик»</div><div class="item-sub">Цена: 20 ❄️ (повтор +2000 ПС)</div></div>
           <button class="btn-buy" type="button" onclick="craftRecipe('title')">Крафт (20 ❄️)</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span>🏙 Зимний Город & ⛏ Шахта</span>
+          <span id="crystalsBadge" class="pct">💎 0</span>
+        </div>
+        <div id="cityBuildingsList" style="margin-bottom:10px;"></div>
+        <button class="btn-gold" type="button" onclick="sendPayload({action:'mine_collect'})">⛏ Добыть кристаллы и ❄️ в Шахте</button>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span>📈 Биржа PUPSI-COIN</span>
+          <span id="coinPriceBadge" class="pct">145 ПС</span>
+        </div>
+        <svg id="coinChartSvg" viewBox="0 0 260 64" style="width:100%;height:64px;margin-bottom:8px;background:rgba(0,0,0,0.2);border-radius:10px;"></svg>
+        <div id="coinHoldingsText" class="muted" style="margin-bottom:8px;">У тебя: 0 PC</div>
+        <div class="input-row">
+          <input id="coinQtyInput" type="number" min="1" max="10000" value="1" placeholder="Кол-во" />
+          <button id="coinBuyBtn" class="btn-buy" type="button">Купить</button>
+          <button id="coinSellBtn" class="btn-sec" type="button">Продать</button>
         </div>
       </div>
 
@@ -2122,6 +2244,23 @@
       const [id, kind, item, qty, lvl, price, mine] = s.split(":");
       return id ? { id, kind, item, qty: Number(qty || 1), lvl: Number(lvl || 1), price: Number(price || 0), mine: mine === "1" } : null;
     }).filter(Boolean);
+    const paramCrystals = urlParams.has("crystals") ? Number(urlParams.get("crystals")) : 0;
+    const paramCoins = urlParams.has("coins") ? Number(urlParams.get("coins")) : 0;
+    const paramCoinPx = urlParams.has("coin_px") ? Number(urlParams.get("coin_px")) : 145;
+    const paramArenaR = urlParams.has("arena_r") ? Number(urlParams.get("arena_r")) : 1000;
+    const paramDngFl = urlParams.has("dng_fl") ? Number(urlParams.get("dng_fl")) : 0;
+    const paramDngHp = urlParams.has("dng_hp") ? Number(urlParams.get("dng_hp")) : 100;
+    const paramIncCnt = urlParams.has("inc_cnt") ? Number(urlParams.get("inc_cnt")) : 0;
+    const paramDmod = urlParams.get("dmod") || "❄️ Зимний бонус";
+    const paramCity = {};
+    (urlParams.get("city") || "").split(",").forEach((part) => {
+      const [k, v] = part.split(":");
+      if (k) paramCity[k] = Number(v || 0);
+    });
+    const paramCoinHist = (urlParams.get("coin_hist") || "120,135,150,140,165,155,145").split(",").map(Number).filter(Number.isFinite);
+    const krampParts = (urlParams.get("kramp") || "1:100000:100000").split(":");
+    const paramKramp = { lvl: Number(krampParts[0] || 1), hp: Number(krampParts[1] || 100000), max: Number(krampParts[2] || 100000) };
+    const paramWfeed = (urlParams.get("wfeed") || "").split("||").map((x) => x.trim()).filter(Boolean);
     const skillUnlockTs = {
       memory: Math.floor(Date.now() / 1000) + (paramSkillCds.memory || 0),
       catch: Math.floor(Date.now() / 1000) + (paramSkillCds.catch || 0),
@@ -5525,6 +5664,202 @@
     [
       "Промокод на честь релиза",
       "Промокод на честь релізу"
+    ],
+    [
+      "📺 Живая лента рекордов",
+      "📺 Жива стрічка рекордів"
+    ],
+    [
+      "Пока нет событий...",
+      "Поки немає подій..."
+    ],
+    [
+      "Действует для всех игроков до 00:00",
+      "Діє для всіх гравців до 00:00"
+    ],
+    [
+      "🏦 Банковский вклад (+12% за 24ч)",
+      "🏦 Банківський вклад (+12% за 24год)"
+    ],
+    [
+      "📜 Контракты дня",
+      "📜 Контракти дня"
+    ],
+    [
+      "🥚 Инкубатор и Уход",
+      "🥚 Інкубатор та Догляд"
+    ],
+    [
+      "🍖 Покормить (x1.5)",
+      "🍖 Погодувати (x1.5)"
+    ],
+    [
+      "🎒 Разведка",
+      "🎒 Розвідка"
+    ],
+    [
+      "📖 Бестиарий",
+      "📖 Бестіарій"
+    ],
+    [
+      "🥚 В инкубатор (-30%)",
+      "🥚 В інкубатор (-30%)"
+    ],
+    [
+      "🐣 Вылупить",
+      "🐣 Вилупити"
+    ],
+    [
+      "❄️ Ускорить (3 ❄️)",
+      "❄️ Прискорити (3 ❄️)"
+    ],
+    [
+      "👹 Мировой Босс Крампус",
+      "👹 Світовий Бос Крампус"
+    ],
+    [
+      "👹 Ударить Крампуса",
+      "👹 Вдарити Крампуса"
+    ],
+    [
+      "🐾 Арена Питомцев & Лиги",
+      "🐾 Арена Улюбленців & Ліги"
+    ],
+    [
+      "⚔️ В бой на Арену!",
+      "⚔️ У бій на Арену!"
+    ],
+    [
+      "❄️ Ледяное Подземелье",
+      "❄️ Крижане Підземелля"
+    ],
+    [
+      "Этаж",
+      "Поверх"
+    ],
+    [
+      "⚔️ Бой",
+      "⚔️ Бій"
+    ],
+    [
+      "🧰 Сундук",
+      "🧰 Скриня"
+    ],
+    [
+      "✨ Алтарь",
+      "✨ Вівтар"
+    ],
+    [
+      "⛏ Сапёр в сугробах & 🚀 Ракета Санты",
+      "⛏ Сапер у заметах & 🚀 Ракета Санти"
+    ],
+    [
+      "⛏ Копать",
+      "⛏ Копати"
+    ],
+    [
+      "🚀 Запуск",
+      "🚀 Запуск"
+    ],
+    [
+      "🏁 Гонки на санях (КД 15м)",
+      "🏁 Перегони на санях (КД 15хв)"
+    ],
+    [
+      "🏙 Зимний Город & ⛏ Шахта",
+      "🏙 Зимове Місто & ⛏ Шахта"
+    ],
+    [
+      "⛏ Добыть кристаллы и ❄️ в Шахте",
+      "⛏ Добути кристали та ❄️ у Шахті"
+    ],
+    [
+      "📈 Биржа PUPSI-COIN",
+      "📈 Біржа PUPSI-COIN"
+    ],
+    [
+      "У тебя:",
+      "У тебе:"
+    ],
+    [
+      "Продать",
+      "Продати"
+    ],
+    [
+      "🏦 Банк",
+      "🏦 Банк"
+    ],
+    [
+      "🚂 Вокзал",
+      "🚂 Вокзал"
+    ],
+    [
+      "🐾 Питомник",
+      "🐾 Розплідник"
+    ],
+    [
+      "⛏ Шахта",
+      "⛏ Шахта"
+    ],
+    [
+      "🎁 Фабрика",
+      "🎁 Фабрика"
+    ],
+    [
+      "Зимний Город: постройка и улучшение зданий",
+      "Зимове Місто: будівництво та покращення"
+    ],
+    [
+      "Кристальная Шахта: добыча кристаллов и ❄️",
+      "Кристальна Шахта: видобуток кристалів та ❄️"
+    ],
+    [
+      "Биржа PUPSI-COIN: купить/продать монеты",
+      "Біржа PUPSI-COIN: купити/продати монети"
+    ],
+    [
+      "Банковский вклад под % на 24ч",
+      "Банківський вклад під % на 24год"
+    ],
+    [
+      "Контракты дня за ПС и билеты",
+      "Контракти дня за ПС та квитки"
+    ],
+    [
+      "Реферальная система (+500 ПС)",
+      "Реферальна система (+500 ПС)"
+    ],
+    [
+      "Выборы Президента Сквада",
+      "Вибори Президента Скваду"
+    ],
+    [
+      "Арена битв питомцев и Лиги",
+      "Арена битв улюбленців та Ліги"
+    ],
+    [
+      "Ледяное Подземелье (5 этажей)",
+      "Крижане Підземелля (5 поверхів)"
+    ],
+    [
+      "Мировой Босс Крампус",
+      "Світовий Бос Крампус"
+    ],
+    [
+      "Инвентарь артефактов",
+      "Інвентар артефактів"
+    ],
+    [
+      "ПОБЕДА НА АРЕНЕ!",
+      "ПЕРЕМОГА НА АРЕНІ!"
+    ],
+    [
+      "Поражение на Арене",
+      "Поразка на Арені"
+    ],
+    [
+      "5-Й ЭТАЖ ПРОЙДЕН!",
+      "5-Й ПОВЕРХ ПРОЙДЕНО!"
     ]
   ],
   "en": [
@@ -8883,6 +9218,202 @@
     [
       "Промокод на честь релиза",
       "Release promo code"
+    ],
+    [
+      "📺 Живая лента рекордов",
+      "📺 Live World Feed"
+    ],
+    [
+      "Пока нет событий...",
+      "No events yet..."
+    ],
+    [
+      "Действует для всех игроков до 00:00",
+      "Active for all players until 00:00"
+    ],
+    [
+      "🏦 Банковский вклад (+12% за 24ч)",
+      "🏦 Bank Deposit (+12% / 24h)"
+    ],
+    [
+      "📜 Контракты дня",
+      "📜 Daily Contracts"
+    ],
+    [
+      "🥚 Инкубатор и Уход",
+      "🥚 Incubator & Care"
+    ],
+    [
+      "🍖 Покормить (x1.5)",
+      "🍖 Feed Pets (x1.5)"
+    ],
+    [
+      "🎒 Разведка",
+      "🎒 Explore"
+    ],
+    [
+      "📖 Бестиарий",
+      "📖 Bestiary"
+    ],
+    [
+      "🥚 В инкубатор (-30%)",
+      "🥚 Incubate (-30%)"
+    ],
+    [
+      "🐣 Вылупить",
+      "🐣 Hatch"
+    ],
+    [
+      "❄️ Ускорить (3 ❄️)",
+      "❄️ Speed Up (3 ❄️)"
+    ],
+    [
+      "👹 Мировой Босс Крампус",
+      "👹 World Boss Krampus"
+    ],
+    [
+      "👹 Ударить Крампуса",
+      "👹 Hit Krampus"
+    ],
+    [
+      "🐾 Арена Питомцев & Лиги",
+      "🐾 Pet Arena & Leagues"
+    ],
+    [
+      "⚔️ В бой на Арену!",
+      "⚔️ Fight in Arena!"
+    ],
+    [
+      "❄️ Ледяное Подземелье",
+      "❄️ Ice Dungeon"
+    ],
+    [
+      "Этаж",
+      "Floor"
+    ],
+    [
+      "⚔️ Бой",
+      "⚔️ Fight"
+    ],
+    [
+      "🧰 Сундук",
+      "🧰 Chest"
+    ],
+    [
+      "✨ Алтарь",
+      "✨ Altar"
+    ],
+    [
+      "⛏ Сапёр в сугробах & 🚀 Ракета Санты",
+      "⛏ Snow Mines & 🚀 Santa Crash"
+    ],
+    [
+      "⛏ Копать",
+      "⛏ Dig"
+    ],
+    [
+      "🚀 Запуск",
+      "🚀 Launch"
+    ],
+    [
+      "🏁 Гонки на санях (КД 15м)",
+      "🏁 Sled Race (15m CD)"
+    ],
+    [
+      "🏙 Зимний Город & ⛏ Шахта",
+      "🏙 Winter City & ⛏ Mine"
+    ],
+    [
+      "⛏ Добыть кристаллы и ❄️ в Шахте",
+      "⛏ Collect Crystals & ❄️"
+    ],
+    [
+      "📈 Биржа PUPSI-COIN",
+      "📈 PUPSI-COIN Exchange"
+    ],
+    [
+      "У тебя:",
+      "You have:"
+    ],
+    [
+      "Продать",
+      "Sell"
+    ],
+    [
+      "🏦 Банк",
+      "🏦 Bank"
+    ],
+    [
+      "🚂 Вокзал",
+      "🚂 Station"
+    ],
+    [
+      "🐾 Питомник",
+      "🐾 Nursery"
+    ],
+    [
+      "⛏ Шахта",
+      "⛏ Mine"
+    ],
+    [
+      "🎁 Фабрика",
+      "🎁 Factory"
+    ],
+    [
+      "Зимний Город: постройка и улучшение зданий",
+      "Winter City: build & upgrade buildings"
+    ],
+    [
+      "Кристальная Шахта: добыча кристаллов и ❄️",
+      "Crystal Mine: mine crystals & ❄️"
+    ],
+    [
+      "Биржа PUPSI-COIN: купить/продать монеты",
+      "PUPSI-COIN Exchange: trade coins"
+    ],
+    [
+      "Банковский вклад под % на 24ч",
+      "24h bank deposit with interest"
+    ],
+    [
+      "Контракты дня за ПС и билеты",
+      "Daily contracts for PS & tickets"
+    ],
+    [
+      "Реферальная система (+500 ПС)",
+      "Referral system (+500 PS)"
+    ],
+    [
+      "Выборы Президента Сквада",
+      "Squad President Elections"
+    ],
+    [
+      "Арена битв питомцев и Лиги",
+      "Pet Battle Arena & Leagues"
+    ],
+    [
+      "Ледяное Подземелье (5 этажей)",
+      "Ice Dungeon (5 floors)"
+    ],
+    [
+      "Мировой Босс Крампус",
+      "World Boss Krampus"
+    ],
+    [
+      "Инвентарь артефактов",
+      "Artifacts Inventory"
+    ],
+    [
+      "ПОБЕДА НА АРЕНЕ!",
+      "ARENA VICTORY!"
+    ],
+    [
+      "Поражение на Арене",
+      "Arena Defeat"
+    ],
+    [
+      "5-Й ЭТАЖ ПРОЙДЕН!",
+      "5TH FLOOR CLEARED!"
     ]
   ]
 };
@@ -9005,7 +9536,7 @@
     }
 
     function rerenderDynamicBlocks() {
-      ["renderPass", "renderShop", "renderWinterGifts", "renderPetsTab", "renderBizCraftLottery", "renderTrainExpress", "renderV1Features", "updateNicholasCard", "updateLiveWeather", "updateTreeUI"].forEach((fn) => {
+      ["renderPass", "renderShop", "renderWinterGifts", "renderPetsTab", "renderBizCraftLottery", "renderTrainExpress", "renderV1Features", "renderV2Features", "updateNicholasCard", "updateLiveWeather", "updateTreeUI"].forEach((fn) => {
         try { if (typeof window[fn] === "function") window[fn](); else if (typeof eval("typeof " + fn) === "string" && eval("typeof " + fn) === "function") eval(fn + "()"); } catch (e) {}
       });
     }
@@ -11250,6 +11781,104 @@
       }
     }
     renderV1Features();
+
+    function renderV2Features() {
+      const dm = document.getElementById("dailyModText");
+      if (dm) dm.textContent = translateString(paramDmod, currentLang);
+
+      const wfBox = document.getElementById("worldFeedList");
+      if (wfBox) {
+        wfBox.textContent = "";
+        if (!paramWfeed.length) wfBox.textContent = translateString("Пока нет событий...", currentLang);
+        else paramWfeed.forEach((txt) => {
+          const r = document.createElement("div");
+          r.className = "rank-row";
+          r.textContent = "🌍 " + txt;
+          wfBox.appendChild(r);
+        });
+      }
+
+      const depOpen = document.getElementById("depositOpenBtn");
+      const depClaim = document.getElementById("depositClaimBtn");
+      if (depOpen) depOpen.onclick = () => sendPayload({ action: "deposit_action", arg: String((document.getElementById("depositAmountInput") || {}).value || "1000") });
+      if (depClaim) depClaim.onclick = () => sendPayload({ action: "deposit_action", arg: "claim" });
+
+      const incB = document.getElementById("incubatorBadge");
+      if (incB) incB.textContent = `${paramIncCnt}/2`;
+
+      const kLvl = document.getElementById("krampusLvlBadge");
+      const kFill = document.getElementById("krampusHpFill");
+      const kTxt = document.getElementById("krampusHpText");
+      if (kLvl) kLvl.textContent = `${translateString("Ур.", currentLang)} ${paramKramp.lvl}`;
+      if (kFill) kFill.style.width = `${Math.max(0, Math.min(100, Math.round((paramKramp.hp / Math.max(1, paramKramp.max)) * 100)))}%`;
+      if (kTxt) kTxt.textContent = `${paramKramp.hp} / ${paramKramp.max} HP`;
+
+      const aB = document.getElementById("arenaLeagueBadge");
+      if (aB) aB.textContent = `${paramArenaR} 🏆`;
+
+      const dB = document.getElementById("dungeonStatusBadge");
+      if (dB) dB.textContent = `${translateString("Этаж", currentLang)} ${paramDngFl}/5 • ${paramDngHp} HP`;
+
+      const mBtn = document.getElementById("playMinesBtn");
+      if (mBtn) mBtn.onclick = () => sendPayload({ action: "minigame_mines", bet: Number((document.getElementById("v2GameBet") || {}).value || 200), steps: Number((document.getElementById("minesStepsSel") || {}).value || 2) });
+      const cBtn = document.getElementById("playCrashBtn");
+      if (cBtn) cBtn.onclick = () => sendPayload({ action: "minigame_crash", bet: Number((document.getElementById("v2GameBet") || {}).value || 200), target_x: Number((document.getElementById("crashTargetSel") || {}).value || 1.5) });
+
+      const crB = document.getElementById("crystalsBadge");
+      if (crB) crB.textContent = `💎 ${paramCrystals}`;
+
+      const cityBox = document.getElementById("cityBuildingsList");
+      if (cityBox) {
+        const bMeta = [
+          { id: "bank", name: "🏦 Банк", cost: 1500 },
+          { id: "station", name: "🚂 Вокзал", cost: 2000 },
+          { id: "nursery", name: "🐾 Питомник", cost: 1800 },
+          { id: "mine", name: "⛏ Шахта", cost: 1600 },
+          { id: "factory", name: "🎁 Фабрика", cost: 2200 }
+        ];
+        cityBox.textContent = "";
+        bMeta.forEach((b) => {
+          const lvl = paramCity[b.id] || 0;
+          const row = document.createElement("div");
+          row.className = "list-row";
+          const left = document.createElement("div");
+          const nm = document.createElement("div");
+          nm.className = "item-name";
+          nm.textContent = `${translateString(b.name, currentLang)} (${translateString("Ур.", currentLang)} ${lvl}/5)`;
+          left.appendChild(nm);
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "btn-buy";
+          btn.disabled = lvl >= 5;
+          btn.textContent = lvl >= 5 ? "MAX" : `${b.cost * (lvl + 1)} ${currentLang === "en" ? "PS" : "ПС"}`;
+          btn.onclick = () => sendPayload({ action: "city_upgrade", building: b.id });
+          row.appendChild(left);
+          row.appendChild(btn);
+          cityBox.appendChild(row);
+        });
+      }
+
+      const cpB = document.getElementById("coinPriceBadge");
+      const chT = document.getElementById("coinHoldingsText");
+      if (cpB) cpB.textContent = `${paramCoinPx} ${currentLang === "en" ? "PS" : "ПС"}`;
+      if (chT) chT.textContent = `${translateString("У тебя:", currentLang)} ${paramCoins} PC`;
+      const svg = document.getElementById("coinChartSvg");
+      if (svg && paramCoinHist.length >= 2) {
+        const mn = Math.min(...paramCoinHist) - 5;
+        const mx = Math.max(...paramCoinHist) + 5;
+        const pts = paramCoinHist.map((v, i) => {
+          const x = Math.round((i / (paramCoinHist.length - 1)) * 246 + 7);
+          const y = Math.round(56 - ((v - mn) / Math.max(1, mx - mn)) * 48);
+          return `${x},${y}`;
+        }).join(" ");
+        svg.innerHTML = `<polyline fill="none" stroke="#34d399" stroke-width="2.5" points="${pts}" />`;
+      }
+      const cbBtn = document.getElementById("coinBuyBtn");
+      const csBtn = document.getElementById("coinSellBtn");
+      if (cbBtn) cbBtn.onclick = () => sendPayload({ action: "coin_trade", side: "buy", qty: Number((document.getElementById("coinQtyInput") || {}).value || 1) });
+      if (csBtn) csBtn.onclick = () => sendPayload({ action: "coin_trade", side: "sell", qty: Number((document.getElementById("coinQtyInput") || {}).value || 1) });
+    }
+    renderV2Features();
 
     const langToggleBtn = document.getElementById("langToggleBtn");
     if (langToggleBtn) {
