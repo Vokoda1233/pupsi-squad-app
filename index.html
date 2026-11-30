@@ -1528,7 +1528,7 @@
       margin: 0 auto !important;
       z-index: 70 !important;
       display: grid !important;
-      grid-template-columns: repeat(5, 1fr) !important;
+      grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
       gap: 4px !important;
       padding: 6px !important;
       border-radius: 20px !important;
@@ -1545,11 +1545,18 @@
       align-items: center !important;
       justify-content: center !important;
       gap: 2px !important;
+      min-width: 0 !important;
       padding: 7px 2px !important;
-      font-size: 10.5px !important;
+      font-size: 10px !important;
       line-height: 1.15 !important;
       border-radius: 14px !important;
       white-space: nowrap !important;
+    }
+    .tabs.bottom-nav .tab-btn span:last-child {
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      display: block;
     }
     .tabs.bottom-nav .tab-btn .nav-ico {
       font-size: 17px;
@@ -10193,12 +10200,12 @@
     renderBossCard();
 
     if (winterActive) {
-      mainLuckyTabBtn.textContent = "🎁 Подарки";
+      mainLuckyTabBtn.innerHTML = '<span class="nav-ico">🎁</span><span>Подарки</span>';
       winterGiftsContainer.style.display = "block";
       wheelModeContainer.style.display = "none";
       renderWinterGifts();
     } else {
-      mainLuckyTabBtn.textContent = "🎡 Колесо";
+      mainLuckyTabBtn.innerHTML = '<span class="nav-ico">🎡</span><span>Колесо</span>';
       winterGiftsContainer.style.display = "none";
       wheelModeContainer.style.display = "block";
       document.getElementById("eventBannerTitle").textContent = "🎪 Ивент: Битва за Казну";
