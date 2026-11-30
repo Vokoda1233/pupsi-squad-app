@@ -1681,10 +1681,11 @@
       <div class="header-actions">
         <button id="themeToggleBtn" class="btn-mini" type="button" title="Тема">🎨</button>
         <button id="langToggleBtn" class="btn-mini" type="button">🌐 RU</button>
-        <button id="musicToggle" class="btn-mini" type="button">🎵 Трек</button>
+        <span id="eqBars" style="display:inline-flex;gap:2px;align-items:flex-end;height:14px;margin-right:2px;"><i style="width:2px;height:6px;background:#38bdf8;"></i><i style="width:2px;height:12px;background:#a855f7;"></i><i style="width:2px;height:8px;background:#ffd166;"></i></span><button id="musicToggle" class="btn-mini" type="button">🎵 Трек</button>
         <button id="nextTrackBtn" class="btn-mini" type="button" title="Следующая песня">⏭</button>
         <button id="fireworksBtn" class="btn-mini" type="button">🎆 Салют</button>
         <button id="soundToggle" class="btn-mini" type="button">🔊 Звук</button>
+        <button id="bellBtn" class="btn-mini" type="button" title="Уведомления">🔔</button>
         <button id="openEventModal" class="btn-mini" type="button">🎪 Ивент</button>
       </div>
     </div>
@@ -1738,6 +1739,11 @@
         <div class="hero-chip" id="heroStreakChip">🔥 0 дн.</div>
       </div>
     </div>
+
+    <div class="input-row" style="margin-bottom:8px;">
+      <input id="globalSearchInput" type="text" placeholder="🔎 Поиск по Mini App (сапёр, яйца, город, robux...)" />
+    </div>
+    <div id="globalSearchResults" style="margin-bottom:8px;"></div>
 
     <div class="tabs">
       <button class="tab-btn active" data-tab="tree">🎄 Ёлка</button>
@@ -1863,6 +1869,11 @@
       </div>
 
       <div class="card">
+        <div class="card-title"><span>⚡ Кликер-комбо 10с (Rush Mode)</span><span id="rushBadge" class="pct">x1</span></div>
+        <button id="rushStartBtn" class="btn-primary" type="button">⚡ Начать 10-сек безумие!</button>
+      </div>
+
+      <div class="card">
         <div class="card-title">
           <span>🎄 Общая Ёлка Сквада</span>
           <span id="squadTreeLvlBadge" class="pct">Ур. 1/10</span>
@@ -1889,8 +1900,14 @@
         <div id="worldFeedList" class="muted">Пока нет событий...</div>
       </div>
 
+      <div id="tutorialCard" class="card" style="display:none;border-color:rgba(255,209,102,0.5);">
+        <div class="card-title">🧭 Гид новичка (+400 ПС)</div>
+        <div class="muted" style="margin-bottom:8px;">1) Тапай ёлку 🎄 • 2) Играй в 🎮 Игры • 3) Купи 🐾 Питомца • 4) Копи на 💎 Robux!</div>
+        <button id="claimTutBtn" class="btn-gold" type="button">✅ Я всё понял, забрать +400 ПС!</button>
+      </div>
+
       <div class="card">
-        <div class="card-title">🏦 Банковский вклад (+12% за 24ч)</div>
+        <div class="card-title"><span>🏦 Банковский вклад (+12% за 24ч)</span><span id="depositStatusBadge" class="pct">0 ПС</span></div>
         <div class="input-row">
           <input id="depositAmountInput" type="number" min="200" max="100000" value="1000" placeholder="Сумма ПС" />
           <button id="depositOpenBtn" class="btn-buy" type="button">Открыть</button>
@@ -1904,6 +1921,15 @@
           <button class="btn-sec" type="button" onclick="sendPayload({action:'complete_contract',cid:'c_flakes'})">❄️ 10 ❄️ → 2500 ПС</button>
           <button class="btn-sec" type="button" onclick="sendPayload({action:'complete_contract',cid:'c_crystals'})">💎 5 💎 → 3500 ПС</button>
           <button class="btn-sec" type="button" onclick="sendPayload({action:'complete_contract',cid:'c_work'})">💼 500 → 1500 ПС + 🎫</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">🎁 Подарить ПС другу</div>
+        <div class="input-row">
+          <input id="giftTargetInput" type="text" placeholder="@ник или ID" style="flex:1;" />
+          <input id="giftAmtInput" type="number" min="1" value="200" style="width:80px;" />
+          <button id="giftSendBtn" class="btn-buy" type="button">Отправить</button>
         </div>
       </div>
 
@@ -2008,6 +2034,7 @@
         <div class="muted" style="margin-bottom:10px;">
           После заявки администратор вышлет код в течение 5 минут.
         </div>
+        <div style="margin-bottom:10px;"><div class="muted" id="robuxTrackerText" style="font-size:12px;margin-bottom:4px;">До 50 Robux: —</div><div class="progress-track"><div id="robuxTrackerFill" class="progress-fill" style="width:0%;"></div></div></div>
         <div id="robuxList"></div>
       </div>
     </div>
@@ -2091,6 +2118,7 @@
           <span id="krampusLvlBadge" class="pct">Ур. 1</span>
         </div>
         <div class="progress-track"><div id="krampusHpFill" class="progress-fill" style="width:100%; background:linear-gradient(90deg,#ef4444,#f97316);"></div></div>
+        <div id="bossWeakBadge" class="muted" style="font-size:12px;margin-bottom:4px;">🎯 Слабость сегодня: —</div>
         <div id="krampusHpText" class="muted" style="margin-bottom:8px;">100 000 / 100 000 HP</div>
         <button class="btn-primary" type="button" onclick="sendPayload({action:'krampus_hit'})">👹 Ударить Крампуса</button>
       </div>
@@ -2106,6 +2134,7 @@
           <div style="text-align:center;"><div id="arenaOppPet">🐉</div><div class="progress-track" style="width:76px;height:6px;"><div id="arenaOppHp" class="progress-fill" style="width:100%;background:#ef4444;"></div></div></div>
         </div>
         <button id="arenaFightBtn" class="btn-gold" type="button">⚔️ В бой на Арену!</button>
+        <div id="arenaLogsBox" class="muted" style="margin-top:8px;font-size:11.5px;"></div>
       </div>
 
       <div class="card">
@@ -2113,6 +2142,7 @@
           <span>❄️ Ледяное Подземелье</span>
           <span id="dungeonStatusBadge" class="pct">Этаж 0/5</span>
         </div>
+        <div id="dungeonVisualMap" style="display:flex;justify-content:space-between;margin:8px 0;font-size:16px;"></div>
         <div class="game-btns">
           <button class="btn-primary" type="button" onclick="sendPayload({action:'dungeon_step',choice:'fight'})">⚔️ Бой</button>
           <button class="btn-gold" type="button" onclick="sendPayload({action:'dungeon_step',choice:'chest'})">🧰 Сундук</button>
@@ -2155,6 +2185,59 @@
           <button id="sledLeftBtn" class="btn-sec" type="button">⬅️</button>
           <button id="sledStartBtn" class="btn-primary" type="button">▶️ Старт</button>
           <button id="sledRightBtn" class="btn-sec" type="button">➡️</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">🎰 Слоты 3×3 & 🪙 Плинко & 🎲 Кости</div>
+        <div id="slotsDisplay" style="text-align:center;font-size:28px;letter-spacing:8px;padding:8px;background:rgba(0,0,0,0.28);border-radius:12px;margin-bottom:8px;">❄️ | 🎁 | 🎄</div>
+        <div class="game-btns" style="flex-wrap:wrap;">
+          <button id="playSlotsBtn" class="btn-gold" type="button">🎰 Крутить</button>
+          <button id="playPlinkoBtn" class="btn-primary" type="button">🪙 Плинко</button>
+          <button id="playDiceBtn" class="btn-sec" type="button">🎲 Кости</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span>🃏 Блэкджек 21 со Снеговиком</span>
+          <span id="bjScoreBadge" class="pct">0</span>
+        </div>
+        <div id="bjCardsText" class="muted" style="margin-bottom:8px;">Нажми «Раздать», чтобы начать</div>
+        <div class="game-btns">
+          <button id="bjDealBtn" class="btn-buy" type="button">🃏 Раздать</button>
+          <button id="bjHitBtn" class="btn-sec" type="button" disabled>➕ Ещё</button>
+          <button id="bjStandBtn" class="btn-gold" type="button" disabled>✋ Хватит</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span>🎯 Снежный Тир</span>
+          <span id="targetScoreBadge" class="pct">0</span>
+        </div>
+        <canvas id="targetCanvas" width="280" height="120" style="width:100%;height:120px;border-radius:12px;background:rgba(10,16,32,0.85);display:block;margin-bottom:8px;"></canvas>
+        <button id="targetStartBtn" class="btn-primary" type="button">🎯 Старт Тир (12с)</button>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span>🧩 Подарки 2048 & 🗝 Simon Says</span>
+          <span id="g2048Badge" class="pct">0</span>
+        </div>
+        <div id="g2048Grid" style="display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-bottom:8px;"></div>
+        <div class="game-btns" style="margin-bottom:10px;">
+          <button class="btn-sec" type="button" onclick="move2048('left')">⬅️</button>
+          <button class="btn-sec" type="button" onclick="move2048('up')">⬆️</button>
+          <button class="btn-sec" type="button" onclick="move2048('down')">⬇️</button>
+          <button class="btn-sec" type="button" onclick="move2048('right')">➡️</button>
+        </div>
+        <div class="game-btns">
+          <button id="simonPlayBtn" class="btn-buy" type="button">🗝 Показать код</button>
+          <button class="btn-sec simon-pad" data-pad="0" type="button">🔴</button>
+          <button class="btn-sec simon-pad" data-pad="1" type="button">🟢</button>
+          <button class="btn-sec simon-pad" data-pad="2" type="button">🔵</button>
+          <button class="btn-sec simon-pad" data-pad="3" type="button">🟡</button>
         </div>
       </div>
 
@@ -2293,10 +2376,47 @@
       </div>
 
       <div class="card">
+        <div class="card-title">📊 Диаграмма Богатства & 🎭 Скин</div>
+        <div style="display:flex;align-items:center;gap:14px;margin-bottom:10px;">
+          <div id="wealthPie" style="width:58px;height:58px;border-radius:50%;background:conic-gradient(#10b981 0 60%,#3b82f6 60% 85%,#ffd166 85% 100%);flex-shrink:0;"></div>
+          <div id="wealthLegend" class="muted" style="font-size:12px;">Кошелёк / Вклад / PUPSI-COIN</div>
+        </div>
+        <div class="game-btns" style="flex-wrap:wrap;">
+          <button class="btn-sec" type="button" onclick="sendPayload({action:'set_avatar_skin',skin:'default'})">👤</button>
+          <button class="btn-sec" type="button" onclick="sendPayload({action:'set_avatar_skin',skin:'elf'})">🧝</button>
+          <button class="btn-sec" type="button" onclick="sendPayload({action:'set_avatar_skin',skin:'santa'})">🎅</button>
+          <button class="btn-sec" type="button" onclick="sendPayload({action:'set_avatar_skin',skin:'penguin'})">🐧</button>
+          <button class="btn-sec" type="button" onclick="sendPayload({action:'set_avatar_skin',skin:'knight'})">❄️</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">📋 Команды бота (1 тап)</div>
+        <div class="game-btns" style="flex-wrap:wrap;">
+          <button class="btn-sec" type="button" onclick="copyCmd('/work')">/work</button>
+          <button class="btn-sec" type="button" onclick="copyCmd('/daily')">/daily</button>
+          <button class="btn-sec" type="button" onclick="copyCmd('/city')">/city</button>
+          <button class="btn-sec" type="button" onclick="copyCmd('/arena')">/arena</button>
+          <button class="btn-sec" type="button" onclick="copyCmd('/dungeon')">/dungeon</button>
+          <button class="btn-sec" type="button" onclick="copyCmd('/market')">/market</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">⚡ Дерево Навыков & 🛸 Дрон-сборщик</div>
+        <div id="talentsRow" class="game-btns" style="margin-bottom:8px;"></div>
+        <div class="game-btns">
+          <button id="droneBuyBtn" class="btn-buy" type="button">🛸 Улучшить Дрона</button>
+          <button id="droneCollectBtn" class="btn-gold" type="button">💰 Собрать с Дрона</button>
+        </div>
+      </div>
+
+      <div class="card">
         <div class="card-title">
           <span>🏆 Сезонный рейтинг (Топ-5)</span>
           <span id="seasonPtsBadge" class="pct">Твои очки: 0</span>
         </div>
+        <div class="game-btns" style="margin-bottom:8px;"><button id="lbSeasonBtn" class="btn-sec" type="button">🏆 Сезон</button><button id="lbRichBtn" class="btn-sec" type="button">💰 Богачи</button></div>
         <div id="seasonLeaderboardList" class="muted">Загрузка рейтинга...</div>
       </div>
     </div>
@@ -2327,6 +2447,11 @@
           <button id="evolvePetBtn" class="btn-primary" type="button" disabled>🧬 Эволюция</button>
         </div>
         <div id="petEvolveInfo" class="muted" style="font-size:11.5px; margin-top:6px;"></div>
+        <div id="tamagotchiRoom" style="margin-top:8px;padding:10px;border-radius:12px;background:rgba(15,23,42,0.7);display:flex;justify-content:space-between;align-items:center;">
+          <span id="tamaPetSprite" style="font-size:28px;">🐾</span>
+          <span id="tamaMoodText" class="muted" style="font-size:12px;">Питомец в домике</span>
+          <button id="fuseMutBtn" class="btn-buy" type="button">🧪 Слияние мутации</button>
+        </div>
       </div>
       <div class="card">
         <div class="card-title">
@@ -2349,6 +2474,7 @@
         <div class="card-title">🥚 Новогодние Яйца-Боксы</div>
         <div class="muted" style="margin-bottom:10px;">Выбивай редких, легендарных и мифических питомцев! Дубликат повышает уровень.</div>
         <div id="petEggsList"></div>
+        <button id="open5EggsBtn" class="btn-primary" type="button" style="margin-top:8px;">📦 Открыть 5× Снежных Яиц (-10%)</button>
       </div>
       <div class="card">
         <div class="card-title">📖 Бестиарий (Коллекция 2×4)</div>
@@ -2425,12 +2551,26 @@
           <span id="coinPriceBadge" class="pct">145 ПС</span>
         </div>
         <svg id="coinChartSvg" viewBox="0 0 260 64" style="width:100%;height:64px;margin-bottom:8px;background:rgba(0,0,0,0.2);border-radius:10px;"></svg>
-        <div id="coinHoldingsText" class="muted" style="margin-bottom:8px;">У тебя: 0 PC</div>
+        <div id="coinHoldingsText" class="muted" style="margin-bottom:6px;">У тебя: 0 PC</div>
+        <div class="game-btns" style="margin-bottom:8px;">
+          <button class="btn-sec" type="button" onclick="setCoinPct(0.25)">25%</button>
+          <button class="btn-sec" type="button" onclick="setCoinPct(0.5)">50%</button>
+          <button class="btn-sec" type="button" onclick="setCoinPct(1)">MAX</button>
+        </div>
         <div class="input-row">
           <input id="coinQtyInput" type="number" min="1" max="10000" value="1" placeholder="Кол-во" />
           <button id="coinBuyBtn" class="btn-buy" type="button">Купить</button>
           <button id="coinSellBtn" class="btn-sec" type="button">Продать</button>
         </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">⚡ Быстрый обменник & 🛒 Секретный магазин (-40%)</div>
+        <div class="game-btns" style="margin-bottom:10px;">
+          <button class="btn-sec" type="button" onclick="sendPayload({action:'exchange_res',mode:'cryst_to_flakes'})">3 💎 → 6 ❄️</button>
+          <button class="btn-sec" type="button" onclick="sendPayload({action:'exchange_res',mode:'flakes_to_ticket'})">8 ❄️ → 1 🎫</button>
+        </div>
+        <div id="secretShopList" class="muted"></div>
       </div>
 
       <div class="card">
@@ -2639,6 +2779,16 @@
     const krampParts = (urlParams.get("kramp") || "1:100000:100000").split(":");
     const paramKramp = { lvl: Number(krampParts[0] || 1), hp: Number(krampParts[1] || 100000), max: Number(krampParts[2] || 100000) };
     const paramWfeed = (urlParams.get("wfeed") || "").split("||").map((x) => x.trim()).filter(Boolean);
+    const paramTal = (urlParams.get("tal") || "0:0:0").split(":").map(Number);
+    const paramDroneLvl = Number(urlParams.get("drn") || 0);
+    const paramSkin = urlParams.get("skin") || "default";
+    const paramTut = urlParams.get("tut") === "1";
+    const paramBossWeak = urlParams.get("bweak") || "fire";
+    const paramSshop = (urlParams.get("sshop") || "").split(",").filter(Boolean).map((x) => { const [id, pr] = x.split(":"); return { id, price: Number(pr || 0) }; });
+    const paramArenaLogs = (urlParams.get("alogs") || "").split("~").filter(Boolean);
+    const depParts = (urlParams.get("dep") || "0:0").split(":");
+    const paramDep = { amt: Number(depParts[0] || 0), ts: Number(depParts[1] || 0) };
+    const paramRich = (urlParams.get("rich") || "").split("~").filter(Boolean).map((x) => { const i = x.lastIndexOf(":"); return i > 0 ? { name: x.slice(0, i), bal: Number(x.slice(i + 1) || 0) } : null; }).filter(Boolean);
     const paramArts = (urlParams.get("arts") || "").split(",").filter(Boolean);
     const eqParts = (urlParams.get("eq_arts") || "::").split(":");
     const paramEqArts = { amulet: eqParts[0] || "", ring: eqParts[1] || "", staff: eqParts[2] || "" };
@@ -6293,6 +6443,102 @@
     [
       "Отмена",
       "Скасувати"
+    ],
+    [
+      "Слоты 3×3 & 🪙 Плинко & 🎲 Кости",
+      "Слоти 3×3 & 🪙 Плінко & 🎲 Кості"
+    ],
+    [
+      "Крутить",
+      "Крутити"
+    ],
+    [
+      "Плинко",
+      "Плінко"
+    ],
+    [
+      "Кости",
+      "Кості"
+    ],
+    [
+      "Блэкджек 21 со Снеговиком",
+      "Блекджек 21 зі Сніговиком"
+    ],
+    [
+      "Раздать",
+      "Роздати"
+    ],
+    [
+      "Ещё",
+      "Ще"
+    ],
+    [
+      "Хватит",
+      "Досить"
+    ],
+    [
+      "Снежный Тир",
+      "Сніжний Тир"
+    ],
+    [
+      "Старт Тир (12с)",
+      "Старт Тир (12с)"
+    ],
+    [
+      "Кликер-комбо 10с (Rush Mode)",
+      "Клікер-комбо 10с (Rush Mode)"
+    ],
+    [
+      "Начать 10-сек безумие!",
+      "Почати 10-сек божевілля!"
+    ],
+    [
+      "Подарить ПС другу",
+      "Подарувати ПС другу"
+    ],
+    [
+      "Гид новичка (+400 ПС)",
+      "Гід новачка (+400 ПС)"
+    ],
+    [
+      "Быстрый обменник & 🛒 Секретный магазин (-40%)",
+      "Швидкий обмінник & 🛒 Секретна крамниця (-40%)"
+    ],
+    [
+      "Открыть 5× Снежных Яиц (-10%)",
+      "Відкрити 5× Снігових Яєць (-10%)"
+    ],
+    [
+      "Диаграмма Богатства & 🎭 Скин",
+      "Діаграма Багатства & 🎭 Скін"
+    ],
+    [
+      "Команды бота (1 тап)",
+      "Команди бота (1 тап)"
+    ],
+    [
+      "Дерево Навыков & 🛸 Дрон-сборщик",
+      "Дерево Навичок & 🛸 Дрон-збирач"
+    ],
+    [
+      "Улучшить Дрона",
+      "Покращити Дрона"
+    ],
+    [
+      "Собрать с Дрона",
+      "Зібрати з Дрона"
+    ],
+    [
+      "Слияние мутации",
+      "Злиття мутації"
+    ],
+    [
+      "Питомец в домике",
+      "Улюбленець у будиночку"
+    ],
+    [
+      "Богачи",
+      "Багатії"
     ]
   ],
   "en": [
@@ -9899,6 +10145,102 @@
     [
       "Отмена",
       "Cancel"
+    ],
+    [
+      "Слоты 3×3 & 🪙 Плинко & 🎲 Кости",
+      "3×3 Slots & 🪙 Plinko & 🎲 Dice"
+    ],
+    [
+      "Крутить",
+      "Spin"
+    ],
+    [
+      "Плинко",
+      "Plinko"
+    ],
+    [
+      "Кости",
+      "Dice"
+    ],
+    [
+      "Блэкджек 21 со Снеговиком",
+      "Blackjack 21 vs Snowman"
+    ],
+    [
+      "Раздать",
+      "Deal"
+    ],
+    [
+      "Ещё",
+      "Hit"
+    ],
+    [
+      "Хватит",
+      "Stand"
+    ],
+    [
+      "Снежный Тир",
+      "Snow Target Range"
+    ],
+    [
+      "Старт Тир (12с)",
+      "Start Range (12s)"
+    ],
+    [
+      "Кликер-комбо 10с (Rush Mode)",
+      "10s Clicker Rush Mode"
+    ],
+    [
+      "Начать 10-сек безумие!",
+      "Start 10s Rush!"
+    ],
+    [
+      "Подарить ПС другу",
+      "Gift PS to a Friend"
+    ],
+    [
+      "Гид новичка (+400 ПС)",
+      "Beginner Guide (+400 PS)"
+    ],
+    [
+      "Быстрый обменник & 🛒 Секретный магазин (-40%)",
+      "Quick Exchange & 🛒 Secret Shop (-40%)"
+    ],
+    [
+      "Открыть 5× Снежных Яиц (-10%)",
+      "Open 5× Snow Eggs (-10%)"
+    ],
+    [
+      "Диаграмма Богатства & 🎭 Скин",
+      "Wealth Chart & 🎭 Skin"
+    ],
+    [
+      "Команды бота (1 тап)",
+      "Bot Commands (1-tap)"
+    ],
+    [
+      "Дерево Навыков & 🛸 Дрон-сборщик",
+      "Skill Tree & 🛸 Collector Drone"
+    ],
+    [
+      "Улучшить Дрона",
+      "Upgrade Drone"
+    ],
+    [
+      "Собрать с Дрона",
+      "Collect from Drone"
+    ],
+    [
+      "Слияние мутации",
+      "Fuse Mutation"
+    ],
+    [
+      "Питомец в домике",
+      "Pet in Room"
+    ],
+    [
+      "Богачи",
+      "Richest"
     ]
   ]
 };
@@ -12593,6 +12935,398 @@
       }
     }
     renderStage3();
+
+    // ===== v3.0 Stage 4 JS: Bell, Search, Tutorial, Deposit badge, Gift Friend, 5 Eggs, Robux tracker, Secret Shop, Pie, LB Tabs, Commands =====
+    window.copyCmd = function (cmd) {
+      try { navigator.clipboard && navigator.clipboard.writeText(cmd); } catch (e) {}
+      showToast(`📋 Скопировано: ${cmd}`);
+    };
+    window.setCoinPct = function (pct) {
+      const inp = document.getElementById("coinQtyInput");
+      if (!inp) return;
+      const bal = Math.max(0, Number(urlParams.get("balance") || 0));
+      const maxBuy = Math.max(1, Math.floor((bal * pct) / Math.max(1, paramCoinPx)));
+      inp.value = String(maxBuy);
+    };
+    (function initV3Stage4() {
+      const bell = document.getElementById("bellBtn");
+      if (bell) bell.onclick = () => showToast(`🔔 Билеты: ${freeTicketsCount} • Босс готов: ${urlParams.get("boss_ready") === "1" ? "Да" : "КД"}`);
+
+      // Global Search
+      const gs = document.getElementById("globalSearchInput");
+      const gsr = document.getElementById("globalSearchResults");
+      const IDX = [
+        { k: "сапёр краш слоты кости блэкджек арена данж крампус босс", tab: "games", lbl: "🎮 Игры, Арена, Данж и Боссы" },
+        { k: "яйца питомец бестиарий инкубатор бизнес эволюция", tab: "pets", lbl: "🐾 Питомцы, Яйца и Бизнес" },
+        { k: "город шахта биржа coin рынок крафт поезд лотерея", tab: "market", lbl: "🧪 Город, Шахта, Биржа и Рынок" },
+        { k: "подарки колесо лента", tab: "lucky", lbl: "🎁 Зимние подарки" },
+        { k: "robux робуксы", tab: "robux", lbl: "💎 Вывод Robux" },
+        { k: "профиль достижения таланты дрон артефакты скин команды", tab: "profile", lbl: "👤 Профиль, Таланты и Артефакты" },
+        { k: "ёлка вклад депозит контракты подарить", tab: "tree", lbl: "🎄 Главная, Ёлка и Вклады" }
+      ];
+      if (gs && gsr) {
+        gs.oninput = () => {
+          const q = gs.value.trim().toLowerCase();
+          gsr.textContent = "";
+          if (!q) return;
+          IDX.filter((x) => x.k.includes(q) || x.lbl.toLowerCase().includes(q)).slice(0, 3).forEach((x) => {
+            const b = document.createElement("button");
+            b.type = "button"; b.className = "btn-sec"; b.style.marginRight = "6px";
+            b.textContent = x.lbl;
+            b.onclick = () => { switchAppTab(x.tab); gs.value = ""; gsr.textContent = ""; };
+            gsr.appendChild(b);
+          });
+        };
+      }
+
+      // Tutorial
+      const tc = document.getElementById("tutorialCard");
+      const tb = document.getElementById("claimTutBtn");
+      if (tc && paramTut) tc.style.display = "block";
+      if (tb) tb.onclick = () => sendPayload({ action: "claim_tutorial" });
+
+      // Deposit badge
+      const depB = document.getElementById("depositStatusBadge");
+      if (depB) depB.textContent = paramDep.amt > 0 ? `${paramDep.amt} ПС` : "0 ПС";
+
+      // Gift friend
+      const gSend = document.getElementById("giftSendBtn");
+      if (gSend) gSend.onclick = () => sendPayload({
+        action: "gift_friend",
+        target: (document.getElementById("giftTargetInput") || {}).value || "",
+        amount: Number((document.getElementById("giftAmtInput") || {}).value || 0)
+      });
+
+      // Open 5 eggs
+      const o5 = document.getElementById("open5EggsBtn");
+      if (o5) o5.onclick = () => askConfirm("Открыть 5 Снежных Яиц за 5400 ПС?", () => sendPayload({ action: "open_5_eggs", egg_id: "snow_egg" }));
+
+      // Robux tracker
+      const bal = Math.max(0, Number(urlParams.get("balance") || 0));
+      const rt = document.getElementById("robuxTrackerText");
+      const rf = document.getElementById("robuxTrackerFill");
+      const pctR = Math.min(100, Math.round((bal / 20000) * 100));
+      if (rt) rt.textContent = bal >= 20000 ? "✅ Хватает на 50 Robux!" : `До 50 Robux осталось: ${20000 - bal} ПС (${pctR}%)`;
+      if (rf) rf.style.width = `${pctR}%`;
+
+      // Secret Shop
+      const ssBox = document.getElementById("secretShopList");
+      const SS_NAMES = {
+        ss_ticket3: "🎟 3 билета (-35%)", ss_flakes10: "❄️ 10 снежинок (-30%)",
+        ss_boost6: "⚡ Буст 6ч (-40%)", ss_cryst8: "💎 8 кристаллов (-35%)",
+        ss_xp300: "🌟 +300 XP (-30%)", ss_egg: "🎁 Подарочное Яйцо (-30%)"
+      };
+      if (ssBox) {
+        ssBox.textContent = "";
+        paramSshop.forEach((it) => {
+          const row = document.createElement("div");
+          row.className = "list-row";
+          const nm = document.createElement("div");
+          nm.className = "item-name"; nm.textContent = SS_NAMES[it.id] || it.id;
+          const btn = document.createElement("button");
+          btn.type = "button"; btn.className = "btn-buy"; btn.textContent = `${it.price} ПС`;
+          btn.onclick = () => sendPayload({ action: "secret_shop_buy", item_id: it.id });
+          row.appendChild(nm); row.appendChild(btn); ssBox.appendChild(row);
+        });
+      }
+
+      // Avatar skin + Wealth Pie
+      const skinMap = { default: "👤", elf: "🧝", santa: "🎅", penguin: "🐧", knight: "❄️" };
+      const fb = document.getElementById("profAvatarFallback");
+      if (fb && skinMap[paramSkin]) fb.textContent = skinMap[paramSkin];
+      const pie = document.getElementById("wealthPie");
+      const leg = document.getElementById("wealthLegend");
+      const coinVal = Math.max(0, paramCoins * paramCoinPx);
+      const totW = Math.max(1, bal + paramDep.amt + coinVal);
+      const p1 = Math.round((bal / totW) * 100);
+      const p2 = p1 + Math.round((paramDep.amt / totW) * 100);
+      if (pie) pie.style.background = `conic-gradient(#10b981 0 ${p1}%,#3b82f6 ${p1}% ${p2}%,#ffd166 ${p2}% 100%)`;
+      if (leg) leg.textContent = `💵 ${bal} • 🏦 ${paramDep.amt} • 📈 ${coinVal}`;
+
+      // Leaderboard Tabs
+      const lbs = document.getElementById("lbSeasonBtn");
+      const lbr = document.getElementById("lbRichBtn");
+      const lbBox = document.getElementById("seasonLeaderboardList");
+      if (lbr && lbBox) lbr.onclick = () => {
+        lbBox.textContent = "";
+        paramRich.forEach((p, i) => {
+          const r = document.createElement("div");
+          r.className = "rank-row"; r.textContent = `${i + 1}. ${p.name} — ${p.bal} ПС`;
+          lbBox.appendChild(r);
+        });
+      };
+      if (lbs) lbs.onclick = () => renderV1Features();
+    })();
+
+
+    // ===== v3.0 Stage 3 JS: Aurora/Parallax, Swipes, Equalizer, Tama, Dungeon Map, Arena Logs, Talents, Drone =====
+    (function initV3Stage3() {
+      // Swipe navigation between main tabs
+      const TAB_ORDER = ["tree", "lucky", "games", "pets", "profile"];
+      let swX = 0;
+      document.addEventListener("touchstart", (e) => { if (e.touches && e.touches[0]) swX = e.touches[0].clientX; }, { passive: true });
+      document.addEventListener("touchend", (e) => {
+        if (!e.changedTouches || !e.changedTouches[0]) return;
+        const dx = e.changedTouches[0].clientX - swX;
+        if (Math.abs(dx) < 85) return;
+        const activeBtn = document.querySelector(".dock-btn.active");
+        const cur = activeBtn ? activeBtn.dataset.tab : "tree";
+        const idx = TAB_ORDER.indexOf(cur);
+        if (idx < 0) return;
+        const nxt = TAB_ORDER[(idx + (dx < 0 ? 1 : -1) + TAB_ORDER.length) % TAB_ORDER.length];
+        switchAppTab(nxt);
+      }, { passive: true });
+
+      // Aurora pointer shift + Equalizer animation
+      const aur = document.querySelector(".aurora");
+      document.addEventListener("pointermove", (e) => {
+        if (aur) aur.style.transform = `translate(${((e.clientX / window.innerWidth) - 0.5) * 18}px, 0px)`;
+      }, { passive: true });
+      setInterval(() => {
+        const eq = document.getElementById("eqBars");
+        if (!eq) return;
+        Array.from(eq.children).forEach((bar) => {
+          bar.style.height = musicEnabled ? `${4 + Math.floor(Math.random() * 11)}px` : "3px";
+        });
+      }, 240);
+
+      // Boss weak element + Dungeon 5-floor visual map + Arena logs
+      const elemMap = { fire: "🔥 Огонь (x1.5)", ice: "❄️ Лёд (x1.5)", light: "✨ Свет (x1.5)", dark: "🌑 Тьма (x1.5)" };
+      const bw = document.getElementById("bossWeakBadge");
+      if (bw) bw.textContent = `🎯 Слабость сегодня: ${elemMap[paramBossWeak] || paramBossWeak}`;
+
+      const dm = document.getElementById("dungeonVisualMap");
+      if (dm) {
+        dm.innerHTML = [1, 2, 3, 4, 5].map((fl) => {
+          const cur = paramDngFl === fl;
+          const ico = fl === 5 ? "👹" : (fl % 2 === 0 ? "🧰" : "⚔️");
+          return `<span style="padding:4px 8px;border-radius:8px;${cur ? 'background:rgba(56,189,248,0.35);border:1px solid #38bdf8;' : 'opacity:0.6;'}">${ico}${fl}</span>`;
+        }).join("→");
+      }
+
+      const alBox = document.getElementById("arenaLogsBox");
+      if (alBox) {
+        alBox.textContent = paramArenaLogs.length ? "📜 " + paramArenaLogs.slice(0, 3).join(" • ") : "📜 Боёв на Арене пока не было";
+      }
+
+      // Tamagotchi & Mutation Lab
+      const curP = PETS_LIST.find((p) => p.id === paramPetId);
+      const tSpr = document.getElementById("tamaPetSprite");
+      if (tSpr && curP) tSpr.textContent = curP.name.split(" ")[0];
+      const fBtn = document.getElementById("fuseMutBtn");
+      if (fBtn) fBtn.onclick = () => {
+        if (!paramPetId) { showToast("❌ Сначала выбери питомца!"); return; }
+        askConfirm("Улучшить мутацию активного питомца за ПС и ❄️?", () => sendPayload({ action: "fuse_pet_mut", pet_id: paramPetId }));
+      };
+
+      // Talents & Drone
+      const tRow = document.getElementById("talentsRow");
+      if (tRow) {
+        tRow.innerHTML = [
+          { b: "eco", lbl: `💰 Эко (${paramTal[0] || 0}/5)` },
+          { b: "atk", lbl: `⚔️ Бой (${paramTal[1] || 0}/5)` },
+          { b: "luck", lbl: `🍀 Удача (${paramTal[2] || 0}/5)` }
+        ].map((t) => `<button class="btn-sec" type="button" onclick="sendPayload({action:'talent_up',branch:'${t.b}'})">${t.lbl}</button>`).join("");
+      }
+      const dbBtn = document.getElementById("droneBuyBtn");
+      const dcBtn = document.getElementById("droneCollectBtn");
+      if (dbBtn) {
+        dbBtn.textContent = paramDroneLvl >= 5 ? "🛸 Дрон MAX" : `🛸 Дрон Ур.${paramDroneLvl}→${paramDroneLvl + 1}`;
+        dbBtn.disabled = paramDroneLvl >= 5;
+        dbBtn.onclick = () => sendPayload({ action: "drone_action", mode: "buy" });
+      }
+      if (dcBtn) dcBtn.onclick = () => sendPayload({ action: "drone_action", mode: "collect" });
+    })();
+
+
+    // ===== v3.0 Stage 2 JS: 8 New Interactive Games =====
+    (function initV3Games() {
+      const getBet = () => Number((document.getElementById("v2GameBet") || {}).value || 200);
+      const sl = document.getElementById("playSlotsBtn");
+      const pl = document.getElementById("playPlinkoBtn");
+      const dc = document.getElementById("playDiceBtn");
+      if (sl) sl.onclick = () => {
+        const disp = document.getElementById("slotsDisplay");
+        const syms = ["❄️", "🎁", "🎄", "💎", "👑"];
+        if (disp) disp.textContent = `${syms[Math.floor(Math.random()*5)]} | ${syms[Math.floor(Math.random()*5)]} | ${syms[Math.floor(Math.random()*5)]}`;
+        playCoinSfx();
+        setTimeout(() => sendPayload({ action: "minigame_slots", bet: getBet() }), 320);
+      };
+      if (pl) pl.onclick = () => { playCoinSfx(); sendPayload({ action: "minigame_plinko", bet: getBet() }); };
+      if (dc) dc.onclick = () => { playCoinSfx(); sendPayload({ action: "minigame_dice", bet: getBet() }); };
+
+      // Blackjack 21
+      let bjSum = 0, bjCards = [];
+      const bjDeal = document.getElementById("bjDealBtn");
+      const bjHit = document.getElementById("bjHitBtn");
+      const bjStand = document.getElementById("bjStandBtn");
+      const bjTxt = document.getElementById("bjCardsText");
+      const bjB = document.getElementById("bjScoreBadge");
+      const drawCard = () => Math.min(10, 2 + Math.floor(Math.random() * 10));
+      const updBj = () => {
+        if (bjTxt) bjTxt.textContent = `Карты: ${bjCards.join(" + ")}`;
+        if (bjB) bjB.textContent = String(bjSum);
+      };
+      if (bjDeal && bjHit && bjStand) {
+        bjDeal.onclick = () => {
+          bjCards = [drawCard(), drawCard()]; bjSum = bjCards[0] + bjCards[1];
+          bjHit.disabled = false; bjStand.disabled = false; updBj();
+        };
+        bjHit.onclick = () => {
+          const c = drawCard(); bjCards.push(c); bjSum += c; updBj();
+          if (bjSum >= 21) {
+            bjHit.disabled = true; bjStand.disabled = true;
+            sendPayload({ action: "minigame_blackjack", bet: getBet(), score: bjSum });
+          }
+        };
+        bjStand.onclick = () => {
+          bjHit.disabled = true; bjStand.disabled = true;
+          sendPayload({ action: "minigame_blackjack", bet: getBet(), score: bjSum });
+        };
+      }
+
+      // Target Shooting Range (Canvas)
+      const tCanv = document.getElementById("targetCanvas");
+      const tBtn = document.getElementById("targetStartBtn");
+      const tBadge = document.getElementById("targetScoreBadge");
+      if (tCanv && tBtn) {
+        const ctx = tCanv.getContext("2d");
+        let tRun = false, tScore = 0, tx = 140, ty = 60, tLoop = null;
+        tCanv.onclick = (ev) => {
+          if (!tRun) return;
+          const r = tCanv.getBoundingClientRect();
+          const cx = (ev.clientX - r.left) * (280 / r.width);
+          const cy = (ev.clientY - r.top) * (120 / r.height);
+          if (Math.hypot(cx - tx, cy - ty) < 28) {
+            tScore += 1; playCoinSfx();
+            tx = 30 + Math.random() * 220; ty = 25 + Math.random() * 70;
+            if (tBadge) tBadge.textContent = String(tScore);
+          }
+        };
+        tBtn.onclick = () => {
+          if (tRun) return;
+          tRun = true; tScore = 0; tBtn.disabled = true;
+          let ticks = 0;
+          tLoop = setInterval(() => {
+            ticks++;
+            if (ticks % 20 === 0) { tx = 30 + Math.random() * 220; ty = 25 + Math.random() * 70; }
+            ctx.clearRect(0, 0, 280, 120);
+            ctx.font = "28px sans-serif"; ctx.textAlign = "center";
+            ctx.fillText("🎯", tx, ty + 10);
+            if (ticks >= 120) {
+              clearInterval(tLoop); tRun = false; tBtn.disabled = false;
+              showToast(`🎯 Тир завершён! Попаданий: ${tScore}`);
+              if (tScore >= 3) sendPayload({ action: "minigame_target" });
+            }
+          }, 100);
+        };
+      }
+
+      // 2048 Mini
+      let board = Array(16).fill(0);
+      const spawn2048 = () => {
+        const emp = board.map((v, i) => v === 0 ? i : -1).filter((i) => i >= 0);
+        if (emp.length) board[emp[Math.floor(Math.random() * emp.length)]] = 2;
+      };
+      spawn2048(); spawn2048();
+      function draw2048() {
+        const g = document.getElementById("g2048Grid");
+        const b = document.getElementById("g2048Badge");
+        if (!g) return;
+        g.textContent = "";
+        let maxV = 0;
+        const ico = { 0: "·", 2: "❄️", 4: "🎁", 8: "🎄", 16: "👑", 32: "💎", 64: "🔥" };
+        board.forEach((v) => {
+          if (v > maxV) maxV = v;
+          const c = document.createElement("div");
+          c.style.cssText = "padding:8px 0;text-align:center;border-radius:8px;background:rgba(255,255,255,0.06);font-weight:800;font-size:14px;";
+          c.textContent = ico[v] || String(v);
+          g.appendChild(c);
+        });
+        if (b) b.textContent = String(maxV);
+      }
+      draw2048();
+      window.move2048 = function (dir) {
+        const slide = (arr) => {
+          let f = arr.filter((x) => x > 0);
+          for (let i = 0; i < f.length - 1; i++) {
+            if (f[i] === f[i + 1]) { f[i] *= 2; f[i + 1] = 0; }
+          }
+          f = f.filter((x) => x > 0);
+          while (f.length < 4) f.push(0);
+          return f;
+        };
+        for (let r = 0; r < 4; r++) {
+          let line = [];
+          for (let c = 0; c < 4; c++) {
+            const idx = (dir === "left" || dir === "right") ? r * 4 + c : c * 4 + r;
+            line.push(board[idx]);
+          }
+          if (dir === "right" || dir === "down") line.reverse();
+          line = slide(line);
+          if (dir === "right" || dir === "down") line.reverse();
+          for (let c = 0; c < 4; c++) {
+            const idx = (dir === "left" || dir === "right") ? r * 4 + c : c * 4 + r;
+            board[idx] = line[c];
+          }
+        }
+        spawn2048(); draw2048();
+        if (Math.max(...board) >= 32) {
+          showToast("🧩 2048: Собрана супер-плитка!");
+          sendPayload({ action: "minigame_2048" });
+        }
+      };
+
+      // Simon Says
+      let simSeq = [], simIdx = 0;
+      const sBtn = document.getElementById("simonPlayBtn");
+      if (sBtn) {
+        sBtn.onclick = () => {
+          simSeq = [0, 1, 2, 3].sort(() => Math.random() - 0.5).slice(0, 4);
+          simIdx = 0;
+          const icons = ["🔴", "🟢", "🔵", "🟡"];
+          showToast("🗝 Запомни: " + simSeq.map((i) => icons[i]).join(" "));
+        };
+      }
+      document.querySelectorAll(".simon-pad").forEach((pad) => {
+        pad.onclick = () => {
+          if (!simSeq.length) return;
+          const v = Number(pad.dataset.pad);
+          if (v === simSeq[simIdx]) {
+            simIdx++; playCoinSfx();
+            if (simIdx >= simSeq.length) {
+              simSeq = [];
+              showToast("🗝 Сундук взломан!");
+              sendPayload({ action: "minigame_simon" });
+            }
+          } else {
+            simSeq = []; showToast("❌ Неверная комбинация!");
+          }
+        };
+      });
+
+      // Tree Rush Mode 10s
+      const rBtn = document.getElementById("rushStartBtn");
+      const rBadge = document.getElementById("rushBadge");
+      if (rBtn) {
+        let rActive = false, rClicks = 0;
+        rBtn.onclick = () => {
+          if (!rActive) {
+            rActive = true; rClicks = 1;
+            rBtn.textContent = "⚡ ТАПАЙ БЫСТРЕЕ! (10с)";
+            setTimeout(() => {
+              rActive = false; rBtn.textContent = "⚡ Начать 10-сек безумие!";
+              if (rClicks >= 15) sendPayload({ action: "tree_rush" });
+              else showToast(`⚡ Сделано ${rClicks} тапов (нужно 15+)`);
+            }, 10000);
+          } else {
+            rClicks++; playCoinSfx();
+            if (rBadge) rBadge.textContent = `${rClicks} тапов`;
+          }
+        };
+      }
+    })();
+
 
     // 5. Live Pet Pending Ticker (раз в секунду)
     let livePetPend = Math.max(0, Number.isFinite(paramPetPending) ? paramPetPending : 0);
