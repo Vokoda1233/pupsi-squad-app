@@ -2151,6 +2151,11 @@
           </div>
         </div>
       </div>
+
+      <div class="card" id="clanCard">
+        <div class="card-title">🏰 Кланы Сквада</div>
+        <div id="clanContent"></div>
+      </div>
 <div class="card">
         <div class="card-title">
           <span id="passSeasonTitle">🎟 Сезон 1 — Боевой Пасс (10 ур.)</span>
@@ -2302,6 +2307,24 @@
       safe: Math.floor(Date.now() / 1000) + (paramSkillCds.safe || 0),
     };
     const paramLang = urlParams.get("lang") || "";
+    const paramClanId = urlParams.get("clan_id") || "";
+    const paramClanName = urlParams.get("clan_name") || "";
+    const paramClanLvl = urlParams.has("clan_lvl") ? Number(urlParams.get("clan_lvl")) : 0;
+    const paramClanTreasury = urlParams.has("clan_treasury") ? Number(urlParams.get("clan_treasury")) : 0;
+    const paramClanMembers = urlParams.has("clan_members") ? Number(urlParams.get("clan_members")) : 0;
+    const paramClansList = (urlParams.get("clans_list") || "")
+      .split("||")
+      .map((row) => {
+        const [name, lvl, members, treasury] = row.split("~");
+        if (!name) return null;
+        return {
+          name,
+          level: Math.max(1, Number(lvl) || 1),
+          members: Math.max(1, Number(members) || 1),
+          treasury: Math.max(0, Number(treasury) || 0),
+        };
+      })
+      .filter(Boolean);
 
     const WINTER_END_TS = Number.isFinite(paramWinterEndTs) && paramWinterEndTs > 0
       ? paramWinterEndTs
@@ -8859,7 +8882,7 @@
     }
 
     function rerenderDynamicBlocks() {
-      ["renderPass", "renderShop", "renderWinterGifts", "renderPetsTab", "renderBizCraftLottery", "renderTrainExpress", "updateNicholasCard", "updateLiveWeather", "updateTreeUI"].forEach((fn) => {
+      ["renderPass", "renderShop", "renderWinterGifts", "renderPetsTab", "renderBizCraftLottery", "renderTrainExpress", "renderClanCard", "updateNicholasCard", "updateLiveWeather", "updateTreeUI"].forEach((fn) => {
         try { if (typeof window[fn] === "function") window[fn](); } catch (e) {}
       });
     }
@@ -10780,6 +10803,130 @@
     }
 
     renderBizCraftLottery();
+
+    function escapeClanHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function renderClanCard() {
+      const box = document.getElementById("clanContent");
+      if (!box) return;
+      if (paramClanId && paramClanName) {
+        const lvl = Math.max(1, Math.min(6, Number(paramClanLvl) || 1));
+        const bonusPct = (lvl - 1) * 5;
+        const upgradeCost = 5000 * lvl;
+        const canUpgrade = lvl < 6;
+        const safeName = escapeClanHtml(paramClanName);
+        box.innerHTML = `
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:8px;">
+            <div style="font-size:15px; font-weight:800; color:var(--gold);">🏰 ${safeName}</div>
+            <span class="winter-pill">Ур. ${lvl}/6 • +${bonusPct}% доход</span>
+          </div>
+          <div class="profile-grid" style="margin-bottom:8px;">
+            <div class="profile-stat">
+              <div class="profile-stat-label">💰 Казна клана</div>
+              <div class="profile-stat-val">${paramClanTreasury} ПС</div>
+            </div>
+            <div class="profile-stat">
+              <div class="profile-stat-label">👥 Участников</div>
+              <div class="profile-stat-val">${paramClanMembers}</div>
+            </div>
+          </div>
+          <div class="muted" style="margin-bottom:10px;">🏛 30% от налогов с <code>/work</code> и <code>/taxpay</code> автоматически идут в казну клана.</div>
+          <div class="input-row" style="margin-bottom:8px;">
+            <input id="clanDepositInput" type="number" min="1" placeholder="Пополнить казну (ПС)..." />
+            <button class="btn-buy" type="button" onclick="clanDepositAction()">Внести</button>
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:8px;">
+            <button class="btn-mini" type="button" onclick="clanQuickDeposit(500)">+500 ПС</button>
+            <button class="btn-mini" type="button" onclick="clanQuickDeposit(1000)">+1000 ПС</button>
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            ${canUpgrade
+              ? `<button class="btn-gold" style="flex:1 1 160px;" type="button" onclick="clanUpgradeAction()">⬆️ Улучшить (${upgradeCost} ПС)</button>`
+              : `<button class="btn-sec" style="flex:1 1 160px;" type="button" disabled>👑 Макс. уровень (6/6)</button>`}
+            <button class="btn-sec" style="flex:0 0 auto;" type="button" onclick="clanLeaveAction()">🚪 Выйти</button>
+          </div>
+        `;
+      } else {
+        const listHtml = paramClansList.length
+          ? paramClansList.map((c, idx) => `
+              <div class="list-row">
+                <div class="item-row-left">
+                  <div>
+                    <div class="item-name">🏰 ${escapeClanHtml(c.name)}</div>
+                    <div class="item-sub">Ур. ${c.level}/6 • ${c.members} чел. • Казна ${c.treasury} ПС</div>
+                  </div>
+                </div>
+                <button class="btn-buy" type="button" data-clan-idx="${idx}" onclick="clanJoinByIdx(${idx})">Вступить</button>
+              </div>
+            `).join("")
+          : `<div class="muted">Пока нет открытых кланов — создай первый!</div>`;
+
+        box.innerHTML = `
+          <div class="muted" style="margin-bottom:10px;">Вступи в клан или создай свой: участники получают бонус к доходу и 30% их налогов идут в казну клана.</div>
+          <div class="input-row" style="margin-bottom:8px;">
+            <input id="clanCreateInput" type="text" maxlength="24" placeholder="Название нового клана..." />
+            <button class="btn-gold" type="button" onclick="clanCreateAction()">Создать (3000 ПС)</button>
+          </div>
+          <div class="input-row" style="margin-bottom:10px;">
+            <input id="clanJoinInput" type="text" maxlength="24" placeholder="Вступить по названию..." />
+            <button class="btn-primary" type="button" onclick="clanJoinAction()">Вступить</button>
+          </div>
+          <div style="font-size:12px; font-weight:700; margin-bottom:6px; color:var(--muted);">Топ кланов:</div>
+          <div>${listHtml}</div>
+        `;
+      }
+    }
+
+    window.renderClanCard = renderClanCard;
+    window.clanCreateAction = function () {
+      const inp = document.getElementById("clanCreateInput");
+      const name = inp ? inp.value.trim() : "";
+      if (name.length < 2) {
+        alert("Введи название клана от 2 до 24 символов.");
+        return;
+      }
+      sendPayload({ action: "clan_create", name });
+    };
+    window.clanJoinAction = function () {
+      const inp = document.getElementById("clanJoinInput");
+      const name = inp ? inp.value.trim() : "";
+      if (!name) {
+        alert("Введи название клана.");
+        return;
+      }
+      sendPayload({ action: "clan_join", name });
+    };
+    window.clanJoinByIdx = function (idx) {
+      const c = paramClansList[idx];
+      if (!c) return;
+      sendPayload({ action: "clan_join", name: c.name });
+    };
+    window.clanDepositAction = function () {
+      const inp = document.getElementById("clanDepositInput");
+      const amt = Math.floor(Number(inp ? inp.value : 0));
+      if (!Number.isFinite(amt) || amt <= 0) {
+        alert("Укажи сумму больше 0.");
+        return;
+      }
+      sendPayload({ action: "clan_deposit", amount: amt });
+    };
+    window.clanQuickDeposit = function (amt) {
+      sendPayload({ action: "clan_deposit", amount: amt });
+    };
+    window.clanUpgradeAction = function () {
+      sendPayload({ action: "clan_upgrade" });
+    };
+    window.clanLeaveAction = function () {
+      sendPayload({ action: "clan_leave" });
+    };
+    renderClanCard();
 
     // День святого Николая (6 декабря) + тряска подушки
     let pillowShakes = 0;
