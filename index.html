@@ -1190,6 +1190,75 @@
       margin: 10px 0 14px;
       padding-left: 18px;
     }
+
+    /* ===== v1.0 Glass & Neon UI Overhaul ===== */
+    @keyframes tabFadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .section.active {
+      animation: tabFadeIn 0.22s ease-out;
+    }
+    .card {
+      background: linear-gradient(160deg, rgba(22, 34, 62, 0.88), rgba(13, 21, 41, 0.94));
+      border: 1px solid rgba(116, 215, 255, 0.16);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
+    .balance-bar {
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.18), rgba(59, 130, 246, 0.16));
+      border: 1px solid rgba(52, 211, 153, 0.34);
+      box-shadow: 0 6px 20px rgba(16, 185, 129, 0.12);
+    }
+    .tabs {
+      gap: 6px;
+      padding: 6px;
+      background: rgba(11, 18, 36, 0.78);
+      border: 1px solid rgba(116, 215, 255, 0.14);
+      border-radius: 16px;
+      backdrop-filter: blur(10px);
+    }
+    .tab-btn {
+      border-radius: 11px;
+      transition: all 0.18s ease;
+    }
+    .tab-btn.active {
+      background: linear-gradient(135deg, #3b82f6, #06b6d4);
+      color: #fff;
+      box-shadow: 0 4px 14px rgba(59, 130, 246, 0.45);
+      border-color: transparent;
+    }
+    .btn-primary, .btn-gold, .btn-buy, .btn-sec {
+      transition: transform 0.12s ease, filter 0.15s ease;
+    }
+    .btn-primary:active, .btn-gold:active, .btn-buy:active, .btn-sec:active {
+      transform: scale(0.97);
+    }
+    .progress-track {
+      width: 100%;
+      height: 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      overflow: hidden;
+      margin: 6px 0;
+    }
+    .progress-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #10b981, #38bdf8, #ffd166);
+      transition: width 0.35s ease;
+    }
+    .rank-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 7px 10px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.04);
+      margin-bottom: 6px;
+      font-size: 13px;
+    }
   </style>
 </head>
 <body>
@@ -1486,6 +1555,28 @@
       </div>
 
       <div class="card">
+        <div class="card-title">
+          <span>🎄 Общая Ёлка Сквада</span>
+          <span id="squadTreeLvlBadge" class="pct">Ур. 1/10</span>
+        </div>
+        <div id="squadTreeBonusText" class="muted" style="margin-bottom:6px;">Бонус ко всем сменам /work: <b>x1.00</b></div>
+        <div class="progress-track"><div id="squadTreeProgressFill" class="progress-fill" style="width:0%;"></div></div>
+        <div id="squadTreeProgressText" class="muted" style="font-size:11.5px; margin-bottom:10px;">0 / 3000 очков роста</div>
+        <div class="game-btns">
+          <button id="donateTreePsBtn" class="btn-gold" type="button">🎄 Вложить 500 ПС</button>
+          <button id="donateTreeFlakesBtn" class="btn-sec" type="button">❄️ Вложить 5 ❄️</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span>🔥 Серия ежедневных входов</span>
+          <span id="streakBadge" class="pct">0 дн.</span>
+        </div>
+        <div id="streakInfoText" class="muted">Забирай /daily каждый день: множитель до x3.00 и бесплатные яйца на 7-й и 30-й день!</div>
+      </div>
+
+      <div class="card">
         <div class="card-title">🎅 Письмо Деду Морозу</div>
         <div class="muted" style="margin-bottom:8px;">Напиши, что хочешь на Новый год — за первое письмо получишь <b>+300 ПС и +25 XP</b>!</div>
         <div class="input-row">
@@ -1659,8 +1750,16 @@
           <button id="coinHeadsBtn" class="btn-sec" type="button">Орёл</button>
           <button id="coinTailsBtn" class="btn-sec" type="button">Решка</button>
         </div>
-        <div class="item-name" style="margin-bottom:6px;">🎁 Коробка удачи (x0 / x0.5 / x1.5 / x2.5)</div>
+        <div class="item-name" style="margin-bottom:6px;">🎁 Коробка удачи (x0 / x0.5 / x1 / x1.5 / x3)</div>
         <button id="openBoxBtn" class="btn-primary" type="button">Открыть коробку удачи</button>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span>⚔️ Война кланов (Топ недели)</span>
+          <span class="pct">🏆 +10 000 ПС клану</span>
+        </div>
+        <div id="clanWarList" class="muted">Загрузка рейтинга кланов...</div>
       </div>
     </div>
 
@@ -1768,6 +1867,14 @@
           </div>
         </div>
       </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span>🏆 Сезонный рейтинг (Топ-5)</span>
+          <span id="seasonPtsBadge" class="pct">Твои очки: 0</span>
+        </div>
+        <div id="seasonLeaderboardList" class="muted">Загрузка рейтинга...</div>
+      </div>
     </div>
 
     <!-- ВКЛАДКА 8: ДОСТИЖЕНИЯ (АЧИВКИ) -->
@@ -1793,7 +1900,9 @@
         <div class="game-btns">
           <button id="claimPetBtn" class="btn-gold" type="button" disabled>💰 Собрать доход</button>
           <button id="upgradePetBtn" class="btn-sec" type="button" disabled>⬆️ Улучшить</button>
+          <button id="evolvePetBtn" class="btn-primary" type="button" disabled>🧬 Эволюция</button>
         </div>
+        <div id="petEvolveInfo" class="muted" style="font-size:11.5px; margin-top:6px;"></div>
       </div>
       <div class="card">
         <div class="card-title">🥚 Новогодние Яйца-Боксы</div>
@@ -1851,6 +1960,23 @@
         <div class="list-row">
           <div><div class="item-name">👑 Титул «Ледяной Алхимик»</div><div class="item-sub">Цена: 20 ❄️ (повтор +2000 ПС)</div></div>
           <button class="btn-buy" type="button" onclick="craftRecipe('title')">Крафт (20 ❄️)</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span>🛒 Рынок игроков</span>
+          <span class="pct">Комиссия 10%</span>
+        </div>
+        <div id="playerMarketList" class="muted" style="margin-bottom:10px;">Загрузка лотов...</div>
+        <div class="input-row" style="gap:6px; flex-wrap:wrap;">
+          <select id="mktSellKind" style="flex:1; min-width:110px; padding:8px; border-radius:10px; background:rgba(255,255,255,0.06); color:#fff; border:1px solid rgba(255,255,255,0.14);">
+            <option value="tickets">🎟 Билеты</option>
+            <option value="flakes">❄️ Снежинки</option>
+          </select>
+          <input id="mktSellQty" type="number" min="1" value="1" placeholder="Кол-во" style="width:76px;" />
+          <input id="mktSellPrice" type="number" min="10" max="1000000" value="500" placeholder="Цена ПС" style="width:96px;" />
+          <button id="mktSellBtn" class="btn-buy" type="button">Выставить</button>
         </div>
       </div>
 
@@ -1972,6 +2098,30 @@
       const [gid, sec] = part.split(":");
       if (gid) paramSkillCds[gid] = Math.max(0, Number(sec || 0));
     });
+    const paramStreak = urlParams.has("streak") ? Math.max(0, Number(urlParams.get("streak"))) : 0;
+    const paramSeasonPts = urlParams.has("season_pts") ? Math.max(0, Number(urlParams.get("season_pts"))) : 0;
+    const paramTreeLvl = urlParams.has("tree_lvl") ? Math.max(1, Number(urlParams.get("tree_lvl"))) : 1;
+    const paramTreeXp = urlParams.has("tree_xp") ? Math.max(0, Number(urlParams.get("tree_xp"))) : 0;
+    const paramTreeNeed = urlParams.has("tree_need") ? Math.max(1, Number(urlParams.get("tree_need"))) : 3000;
+    const paramPetsEvo = {};
+    (urlParams.get("pets_evo") || "").split(",").forEach((part) => {
+      const [pair, fl, ps] = part.split(":");
+      if (!pair || !pair.includes(">")) return;
+      const [fromId, toId] = pair.split(">");
+      paramPetsEvo[fromId] = { to: toId, flakes: Number(fl || 0), ps: Number(ps || 0) };
+    });
+    const paramClanWar = (urlParams.get("cwar") || "").split("~").filter(Boolean).map((s) => {
+      const idx = s.lastIndexOf(":");
+      return idx > 0 ? { name: s.slice(0, idx), dmg: Number(s.slice(idx + 1) || 0) } : null;
+    }).filter(Boolean);
+    const paramLeaderboard = (urlParams.get("lb") || "").split("~").filter(Boolean).map((s) => {
+      const idx = s.lastIndexOf(":");
+      return idx > 0 ? { name: s.slice(0, idx), pts: Number(s.slice(idx + 1) || 0) } : null;
+    }).filter(Boolean);
+    const paramMarket = (urlParams.get("mkt") || "").split("~").filter(Boolean).map((s) => {
+      const [id, kind, item, qty, lvl, price, mine] = s.split(":");
+      return id ? { id, kind, item, qty: Number(qty || 1), lvl: Number(lvl || 1), price: Number(price || 0), mine: mine === "1" } : null;
+    }).filter(Boolean);
     const skillUnlockTs = {
       memory: Math.floor(Date.now() / 1000) + (paramSkillCds.memory || 0),
       catch: Math.floor(Date.now() / 1000) + (paramSkillCds.catch || 0),
@@ -5215,6 +5365,166 @@
     [
       "НОВОЕ ОБНОВЛЕНИЕ v5.3 — НОВОГОДНИЕ ЯЙЦА-БОКСЫ И РЕДКОСТИ ПИТОМЦЕВ!",
       "НОВЕ ОНОВЛЕННЯ v5.3 — НОВОРІЧНІ ЯЙЦЯ-БОКСИ ТА РІДКІСТЬ УЛЮБЛЕНЦІВ!"
+    ],
+    [
+      "🎄 Общая Ёлка Сквада",
+      "🎄 Спільна Ялинка Скваду"
+    ],
+    [
+      "ОБЩАЯ ЁЛКА СКВАДА",
+      "СПІЛЬНА ЯЛИНКА СКВАДУ"
+    ],
+    [
+      "Бонус ко всем сменам /work:",
+      "Бонус до всіх змін /work:"
+    ],
+    [
+      "Вложить 500 ПС",
+      "Вкласти 500 ПС"
+    ],
+    [
+      "Вложить 5 ❄️",
+      "Вкласти 5 ❄️"
+    ],
+    [
+      "🔥 Серия ежедневных входов",
+      "🔥 Серія щоденних входів"
+    ],
+    [
+      "Множитель /daily:",
+      "Множник /daily:"
+    ],
+    [
+      "Забирай /daily каждый день — на 7-й и 30-й день бесплатные яйца!",
+      "Забирай /daily щодня — на 7-й та 30-й день безкоштовні яйця!"
+    ],
+    [
+      "⚔️ Война кланов (Топ недели)",
+      "⚔️ Війна кланів (Топ тижня)"
+    ],
+    [
+      "ВОЙНА КЛАНОВ",
+      "ВІЙНА КЛАНІВ"
+    ],
+    [
+      "Пока нет ударов кланов. Бей Босса в клане!",
+      "Поки немає ударів кланів. Бий Боса в клані!"
+    ],
+    [
+      "🏆 Сезонный рейтинг (Топ-5)",
+      "🏆 Сезонний рейтинг (Топ-5)"
+    ],
+    [
+      "Твои очки:",
+      "Твої очки:"
+    ],
+    [
+      "Пока нет очков в этом сезоне.",
+      "Поки немає очок у цьому сезоні."
+    ],
+    [
+      "🧬 Эволюция",
+      "🧬 Еволюція"
+    ],
+    [
+      "Этот питомец уже на вершине эволюции!",
+      "Цей улюбленець уже на вершині еволюції!"
+    ],
+    [
+      "Эволюция на 10 ур.",
+      "Еволюція на 10 рів."
+    ],
+    [
+      "🛒 Рынок игроков",
+      "🛒 Ринок гравців"
+    ],
+    [
+      "РЫНОК ИГРОКОВ",
+      "РИНОК ГРАВЦІВ"
+    ],
+    [
+      "Комиссия 10%",
+      "Комісія 10%"
+    ],
+    [
+      "Пока нет активных лотов.",
+      "Поки немає активних лотів."
+    ],
+    [
+      "Выставить",
+      "Виставити"
+    ],
+    [
+      "Купить",
+      "Купити"
+    ],
+    [
+      "Снять",
+      "Зняти"
+    ],
+    [
+      "Рынок игроков: купить и продать питомцев, билеты, снежинки",
+      "Ринок гравців: купити та продати улюбленців, квитки, сніжинки"
+    ],
+    [
+      "Серия ежедневных входов и награды",
+      "Серія щоденних входів та нагороди"
+    ],
+    [
+      "Сезон: рейтинг и награды месяца",
+      "Сезон: рейтинг та нагороди місяця"
+    ],
+    [
+      "Война кланов: недельный рейтинг урона",
+      "Війна кланів: тижневий рейтинг шкоди"
+    ],
+    [
+      "Общая Ёлка Сквада: вложить ПС или снежинки",
+      "Спільна Ялинка Скваду: вкласти ПС або сніжинки"
+    ],
+    [
+      "ЭВОЛЮЦИЯ!",
+      "ЕВОЛЮЦІЯ!"
+    ],
+    [
+      "Лот выставлен!",
+      "Лот виставлено!"
+    ],
+    [
+      "Твой лот",
+      "Твій лот"
+    ],
+    [
+      "куплен! Получено",
+      "куплено! Отримано"
+    ],
+    [
+      "Лот не найден (возможно, уже куплен).",
+      "Лот не знайдено (можливо, вже куплено)."
+    ],
+    [
+      "Лот снят с продажи и возвращён тебе.",
+      "Лот знято з продажу та повернуто тобі."
+    ],
+    [
+      "Ты вложил",
+      "Ти вклав"
+    ],
+    [
+      "в Общую Ёлку Сквада",
+      "у Спільну Ялинку Скваду"
+    ],
+    [
+      "Ёлка Сквада выросла до",
+      "Ялинка Скваду виросла до"
+    ],
+    [
+      "Серия входов:",
+      "Серія входів:"
+    ],
+    [
+      "Промокод на честь релиза",
+      "Промокод на честь релізу"
     ]
   ],
   "en": [
@@ -8413,6 +8723,166 @@
     [
       "НОВОЕ ОБНОВЛЕНИЕ v5.3 — НОВОГОДНИЕ ЯЙЦА-БОКСЫ И РЕДКОСТИ ПИТОМЦЕВ!",
       "NEW UPDATE v5.3 — NEW YEAR PET EGG BOXES & RARITIES!"
+    ],
+    [
+      "🎄 Общая Ёлка Сквада",
+      "🎄 Squad Tree"
+    ],
+    [
+      "ОБЩАЯ ЁЛКА СКВАДА",
+      "SQUAD TREE"
+    ],
+    [
+      "Бонус ко всем сменам /work:",
+      "Bonus to all /work shifts:"
+    ],
+    [
+      "Вложить 500 ПС",
+      "Donate 500 PS"
+    ],
+    [
+      "Вложить 5 ❄️",
+      "Donate 5 ❄️"
+    ],
+    [
+      "🔥 Серия ежедневных входов",
+      "🔥 Daily Login Streak"
+    ],
+    [
+      "Множитель /daily:",
+      "/daily multiplier:"
+    ],
+    [
+      "Забирай /daily каждый день — на 7-й и 30-й день бесплатные яйца!",
+      "Claim /daily every day — free eggs on day 7 & 30!"
+    ],
+    [
+      "⚔️ Война кланов (Топ недели)",
+      "⚔️ Clan War (Weekly Top)"
+    ],
+    [
+      "ВОЙНА КЛАНОВ",
+      "CLAN WAR"
+    ],
+    [
+      "Пока нет ударов кланов. Бей Босса в клане!",
+      "No clan hits yet. Attack the Boss in a clan!"
+    ],
+    [
+      "🏆 Сезонный рейтинг (Топ-5)",
+      "🏆 Season Leaderboard (Top-5)"
+    ],
+    [
+      "Твои очки:",
+      "Your pts:"
+    ],
+    [
+      "Пока нет очков в этом сезоне.",
+      "No points this season yet."
+    ],
+    [
+      "🧬 Эволюция",
+      "🧬 Evolve"
+    ],
+    [
+      "Этот питомец уже на вершине эволюции!",
+      "This pet is already at max evolution!"
+    ],
+    [
+      "Эволюция на 10 ур.",
+      "Evolve at Lv. 10"
+    ],
+    [
+      "🛒 Рынок игроков",
+      "🛒 Player Market"
+    ],
+    [
+      "РЫНОК ИГРОКОВ",
+      "PLAYER MARKET"
+    ],
+    [
+      "Комиссия 10%",
+      "10% Fee"
+    ],
+    [
+      "Пока нет активных лотов.",
+      "No active listings yet."
+    ],
+    [
+      "Выставить",
+      "List"
+    ],
+    [
+      "Купить",
+      "Buy"
+    ],
+    [
+      "Снять",
+      "Cancel"
+    ],
+    [
+      "Рынок игроков: купить и продать питомцев, билеты, снежинки",
+      "Player market: buy & sell pets, tickets, snowflakes"
+    ],
+    [
+      "Серия ежедневных входов и награды",
+      "Daily login streak & rewards"
+    ],
+    [
+      "Сезон: рейтинг и награды месяца",
+      "Season: monthly leaderboard & prizes"
+    ],
+    [
+      "Война кланов: недельный рейтинг урона",
+      "Clan war: weekly boss damage race"
+    ],
+    [
+      "Общая Ёлка Сквада: вложить ПС или снежинки",
+      "Squad Tree: donate PS or snowflakes"
+    ],
+    [
+      "ЭВОЛЮЦИЯ!",
+      "EVOLUTION!"
+    ],
+    [
+      "Лот выставлен!",
+      "Listing created!"
+    ],
+    [
+      "Твой лот",
+      "Your listing"
+    ],
+    [
+      "куплен! Получено",
+      "sold! Received"
+    ],
+    [
+      "Лот не найден (возможно, уже куплен).",
+      "Listing not found (maybe already sold)."
+    ],
+    [
+      "Лот снят с продажи и возвращён тебе.",
+      "Listing cancelled and returned."
+    ],
+    [
+      "Ты вложил",
+      "You donated"
+    ],
+    [
+      "в Общую Ёлку Сквада",
+      "to the Squad Tree"
+    ],
+    [
+      "Ёлка Сквада выросла до",
+      "Squad Tree leveled up to"
+    ],
+    [
+      "Серия входов:",
+      "Login streak:"
+    ],
+    [
+      "Промокод на честь релиза",
+      "Release promo code"
     ]
   ]
 };
@@ -8535,7 +9005,7 @@
     }
 
     function rerenderDynamicBlocks() {
-      ["renderPass", "renderShop", "renderWinterGifts", "renderPetsTab", "renderBizCraftLottery", "renderTrainExpress", "updateNicholasCard", "updateLiveWeather", "updateTreeUI"].forEach((fn) => {
+      ["renderPass", "renderShop", "renderWinterGifts", "renderPetsTab", "renderBizCraftLottery", "renderTrainExpress", "renderV1Features", "updateNicholasCard", "updateLiveWeather", "updateTreeUI"].forEach((fn) => {
         try { if (typeof window[fn] === "function") window[fn](); else if (typeof eval("typeof " + fn) === "string" && eval("typeof " + fn) === "function") eval(fn + "()"); } catch (e) {}
       });
     }
@@ -10361,6 +10831,21 @@
             upgBtn.onclick = () => sendPayload({ action: "upgrade_pet" });
           }
         }
+        const evoBtn = document.getElementById("evolvePetBtn");
+        const evoInfo = document.getElementById("petEvolveInfo");
+        const evo = paramPetsEvo[curPet.id];
+        if (evoBtn && evoInfo) {
+          if (!evo) {
+            evoBtn.disabled = true;
+            evoInfo.textContent = "👑 Этот питомец уже на вершине эволюции!";
+          } else {
+            const targetCfg = PETS_LIST.find((x) => x.id === evo.to);
+            const targetName = targetCfg ? targetCfg.name : evo.to;
+            evoInfo.textContent = `Эволюция на 10 ур. → ${targetName} (${evo.ps} ПС + ${evo.flakes} ❄️)`;
+            evoBtn.disabled = lvl < 10;
+            evoBtn.onclick = () => sendPayload({ action: "evolve_pet", pet_id: curPet.id });
+          }
+        }
       }
 
       const eggsEl = document.getElementById("petEggsList");
@@ -10639,6 +11124,132 @@
 
     renderTrainExpress();
     setInterval(renderTrainExpress, 1000);
+
+    function renderV1Features() {
+      // 1. Общая Ёлка Сквада
+      const tBadge = document.getElementById("squadTreeLvlBadge");
+      const tBonus = document.getElementById("squadTreeBonusText");
+      const tFill = document.getElementById("squadTreeProgressFill");
+      const tText = document.getElementById("squadTreeProgressText");
+      const mult = (1 + (Math.min(10, paramTreeLvl) - 1) * 0.03).toFixed(2);
+      if (tBadge) tBadge.textContent = `${translateString("Уровень", currentLang)} ${paramTreeLvl}/10`;
+      if (tBonus) tBonus.innerHTML = `${translateString("Бонус ко всем сменам /work:", currentLang)} <b>x${mult}</b>`;
+      if (tFill) tFill.style.width = `${Math.min(100, Math.round((paramTreeXp / paramTreeNeed) * 100))}%`;
+      if (tText) tText.textContent = `${paramTreeXp} / ${paramTreeNeed}`;
+
+      const dPsBtn = document.getElementById("donateTreePsBtn");
+      const dFlBtn = document.getElementById("donateTreeFlakesBtn");
+      if (dPsBtn) dPsBtn.onclick = () => sendPayload({ action: "tree_donate", currency: "ps", amount: 500 });
+      if (dFlBtn) dFlBtn.onclick = () => sendPayload({ action: "tree_donate", currency: "flakes", amount: 5 });
+
+      // 2. Серия входов
+      const sBadge = document.getElementById("streakBadge");
+      const sText = document.getElementById("streakInfoText");
+      if (sBadge) sBadge.textContent = `${paramStreak} ${currentLang === "en" ? "d." : "дн."}`;
+      if (sText) {
+        const sMult = Math.min(3.0, 1 + Math.max(0, paramStreak - 1) * 0.25).toFixed(2);
+        sText.textContent = `${translateString("Множитель /daily:", currentLang)} x${sMult} • ${translateString("Забирай /daily каждый день — на 7-й и 30-й день бесплатные яйца!", currentLang)}`;
+      }
+
+      // 3. Война кланов
+      const cwBox = document.getElementById("clanWarList");
+      if (cwBox) {
+        cwBox.textContent = "";
+        if (!paramClanWar.length) {
+          cwBox.textContent = translateString("Пока нет ударов кланов. Бей Босса в клане!", currentLang);
+        } else {
+          paramClanWar.forEach((c, idx) => {
+            const row = document.createElement("div");
+            row.className = "rank-row";
+            const left = document.createElement("span");
+            left.textContent = `${idx + 1}. 🏰 ${c.name}`;
+            const right = document.createElement("b");
+            right.textContent = `${c.dmg}`;
+            row.appendChild(left);
+            row.appendChild(right);
+            cwBox.appendChild(row);
+          });
+        }
+      }
+
+      // 4. Сезонный рейтинг
+      const spBadge = document.getElementById("seasonPtsBadge");
+      if (spBadge) spBadge.textContent = `${translateString("Твои очки:", currentLang)} ${paramSeasonPts}`;
+      const lbBox = document.getElementById("seasonLeaderboardList");
+      if (lbBox) {
+        lbBox.textContent = "";
+        if (!paramLeaderboard.length) {
+          lbBox.textContent = translateString("Пока нет очков в этом сезоне.", currentLang);
+        } else {
+          paramLeaderboard.forEach((p, idx) => {
+            const row = document.createElement("div");
+            row.className = "rank-row";
+            const left = document.createElement("span");
+            left.textContent = `${idx + 1}. ${p.name}`;
+            const right = document.createElement("b");
+            right.textContent = `${p.pts}`;
+            row.appendChild(left);
+            row.appendChild(right);
+            lbBox.appendChild(row);
+          });
+        }
+      }
+
+      // 5. Рынок игроков
+      const mktBox = document.getElementById("playerMarketList");
+      if (mktBox) {
+        mktBox.textContent = "";
+        if (!paramMarket.length) {
+          mktBox.textContent = translateString("Пока нет активных лотов.", currentLang);
+        } else {
+          paramMarket.forEach((l) => {
+            const row = document.createElement("div");
+            row.className = "list-row";
+            const info = document.createElement("div");
+            const title = document.createElement("div");
+            title.className = "item-name";
+            if (l.kind === "pet") {
+              const pCfg = PETS_LIST.find((x) => x.id === l.item);
+              title.textContent = `${pCfg ? pCfg.name : l.item} (${translateString("Ур.", currentLang)} ${l.lvl})`;
+            } else if (l.kind === "tickets") {
+              title.textContent = `🎟 x${l.qty}`;
+            } else {
+              title.textContent = `❄️ x${l.qty}`;
+            }
+            const sub = document.createElement("div");
+            sub.className = "item-sub";
+            sub.textContent = `${l.price} ${currentLang === "en" ? "PS" : "ПС"}`;
+            info.appendChild(title);
+            info.appendChild(sub);
+
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "btn-buy";
+            if (l.mine) {
+              btn.textContent = translateString("Снять", currentLang);
+              btn.onclick = () => sendPayload({ action: "market_cancel", id: l.id });
+            } else {
+              btn.textContent = translateString("Купить", currentLang);
+              btn.onclick = () => sendPayload({ action: "market_buy", id: l.id });
+            }
+            row.appendChild(info);
+            row.appendChild(btn);
+            mktBox.appendChild(row);
+          });
+        }
+      }
+
+      const sellBtn = document.getElementById("mktSellBtn");
+      if (sellBtn) {
+        sellBtn.onclick = () => {
+          const kind = (document.getElementById("mktSellKind") || {}).value || "tickets";
+          const qty = Number((document.getElementById("mktSellQty") || {}).value || 1);
+          const price = Number((document.getElementById("mktSellPrice") || {}).value || 500);
+          sendPayload({ action: "market_list", kind, item: kind, qty, price });
+        };
+      }
+    }
+    renderV1Features();
 
     const langToggleBtn = document.getElementById("langToggleBtn");
     if (langToggleBtn) {
